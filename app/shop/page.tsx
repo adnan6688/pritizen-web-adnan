@@ -1,10 +1,8 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import ProductActions from "../components/ui/ProductActions";
-import ProductTags, { type ProductTag } from "../components/ui/ProductTags";
+import ProductCard from "../components/ui/ProductCard";
+import type { ProductTag } from "../components/ui/ProductTags";
 
 type Product = {
   id: number;
@@ -19,25 +17,25 @@ type Product = {
 };
 
 const products: Product[] = [
-  { id: 1, name: "Barcelona Home 25/26", category: "Jerseys", subcategory: "Club Jersey", club: "FC Barcelona", price: 1490, oldPrice: 1790, image: "/images/homekitbarca.png", tags: ["Popular", "Trending", "Offer"] },
+  { id: 1, name: "Barcelona Home 25/26", category: "Jerseys", subcategory: "Club Jersey", club: "FC Barcelona", price: 1490, oldPrice: 1790, image: "/images/homekitbarca.png", tags: ["Popular", "Trending"] },
   { id: 3, name: "Real Madrid Home Kit", category: "Jerseys", subcategory: "Club Jersey", club: "Real Madrid", price: 1790, image: "/images/realhome.png", tags: ["Popular", "New"] },
-  { id: 4, name: "AC Milan Retro Kit", category: "Jerseys", subcategory: "Retro Edition", club: "AC Milan", price: 1390, oldPrice: 1590, image: "/images/image copy 6.png", tags: ["Trending", "Offer"] },
+  { id: 4, name: "AC Milan Retro Kit", category: "Jerseys", subcategory: "Retro Edition", club: "AC Milan", price: 1390, oldPrice: 1590, image: "/images/image copy 6.png", tags: ["Trending"] },
   { id: 13, name: "Real Madrid Away Kit", category: "Jerseys", subcategory: "Away Jersey", club: "Real Madrid", price: 1690, image: "/images/realawaykit.png", tags: ["Trending", "New"] },
   { id: 14, name: "Barcelona Away Kit", category: "Jerseys", subcategory: "Away Jersey", club: "FC Barcelona", price: 1490, image: "/images/barca.png", tags: ["Popular", "New"] },
   { id: 15, name: "Bayern Munich Home Kit", category: "Jerseys", subcategory: "Club Jersey", club: "Bayern Munich", price: 1590, image: "/images/bayarnhome.png", tags: ["Popular", "Trending"] },
   { id: 16, name: "Arsenal Home Jersey", category: "Jerseys", subcategory: "Club Jersey", club: "Arsenal", price: 1590, image: "/images/arsenal.png", tags: ["New"] },
-  { id: 5, name: "Pearl Flower Bracelet", category: "Jewellery", subcategory: "Bracelets", price: 520, oldPrice: 620, image: "/images/image copy 3.png", tags: ["Popular", "Offer"] },
+  { id: 5, name: "Pearl Flower Bracelet", category: "Jewellery", subcategory: "Bracelets", price: 520, oldPrice: 620, image: "/images/image copy 3.png", tags: ["Popular"] },
   { id: 6, name: "Golden Charm Bracelet", category: "Jewellery", subcategory: "Bracelets", price: 680, image: "/images/image copy 2.png", tags: ["Trending", "New"] },
-  { id: 7, name: "Pink Bloom Bouquet", category: "Bouquets", subcategory: "Hand Bouquets", price: 890, oldPrice: 1050, image: "/images/image copy 4.png", tags: ["Popular", "Trending", "Offer"] },
+  { id: 7, name: "Pink Bloom Bouquet", category: "Bouquets", subcategory: "Hand Bouquets", price: 890, oldPrice: 1050, image: "/images/image copy 4.png", tags: ["Popular", "Trending"] },
   { id: 8, name: "Morning Tulip Bouquet", category: "Bouquets", subcategory: "Hand Bouquets", price: 760, image: "/images/image copy 4.png", tags: ["New"] },
   { id: 9, name: "Pressed Flower Frame", category: "Crafts", subcategory: "Aesthetic Crafts", price: 760, image: "/images/image copy 4.png", tags: ["Trending"] },
-  { id: 10, name: "Handmade Memory Box", category: "Crafts", subcategory: "Gift Boxes", price: 980, oldPrice: 1190, image: "/images/craft.svg", tags: ["Popular", "Offer"] },
+  { id: 10, name: "Handmade Memory Box", category: "Crafts", subcategory: "Gift Boxes", price: 980, oldPrice: 1190, image: "/images/craft.svg", tags: ["Popular"] },
   { id: 11, name: "Floral Flower Keychain", category: "Crafts", subcategory: "Keychains", price: 260, image: "/images/kanerdul2.png", tags: ["Popular", "Trending"] },
   { id: 12, name: "Personalised Photo Frame", category: "Crafts", subcategory: "Aesthetic Crafts", price: 1100, image: "/images/image copy 4.png", tags: ["New"] },
 ];
 
 const categories = ["All", "Jerseys", "Jewellery", "Bouquets", "Crafts"];
-const tags = ["All", "Popular", "Trending", "New", "Offer"];
+const tags = ["All", "Popular", "Trending", "New"];
 const clubs = ["All Clubs", "FC Barcelona", "Real Madrid", "AC Milan", "Bayern Munich", "Arsenal"];
 
 export default function ShopPage() {
@@ -155,23 +153,13 @@ export default function ShopPage() {
           {filtered.length ? (
             <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
               {filtered.map((product) => (
-                <article key={product.id} className="group overflow-hidden rounded-2xl border border-border bg-white">
-                  <Link href={`/product/${product.id}`} className="block">
-                    <div className="relative aspect-[4/4.2] overflow-hidden bg-[#edf0e9]">
-                      <Image src={product.image} alt={product.name} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" />
-                      <ProductTags tags={product.tags} />
-                    </div>
-                  </Link>
-                  <div className="p-3 sm:p-4">
-                    <p className="text-[11px] text-muted">{product.subcategory}</p>
-                    <Link href={`/product/${product.id}`}><h2 className="mt-1 min-h-10 text-sm font-bold leading-5 transition hover:text-[#789536] sm:text-base">{product.name}</h2></Link>
-                    <div className="mt-3 flex items-center gap-2">
-                      <p className="font-bold">৳{product.price.toLocaleString("en-US")}</p>
-                      {product.oldPrice && <p className="text-xs text-muted line-through">৳{product.oldPrice.toLocaleString("en-US")}</p>}
-                    </div>
-                    <ProductActions id={`product-${product.id}`} name={product.name} price={product.price} image={product.image} compact />
-                  </div>
-                </article>
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  href={`/product/${product.id}`}
+                  cartId={`product-${product.id}`}
+                  sizes="(max-width: 768px) 50vw, 25vw"
+                />
               ))}
             </div>
           ) : (
