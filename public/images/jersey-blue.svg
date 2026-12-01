@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
+  <rect width="800" height="800" fill="#edf0f2"/>
+  <circle cx="400" cy="390" r="290" fill="#dce6ec"/>
+  <path d="M275 176l125 50 125-50 155 88-98 145-72-48v331H290V361l-72 48-98-145 155-88z" fill="#214f76"/>
+  <path d="M400 226l82-36 42 24v478H276V214l42-24 82 36z" fill="#316b96"/>
+  <path d="M356 196l44 30 44-30c-9 70-79 70-88 0z" fill="#dceaf1"/>
+  <path d="M290 370h220v34H290zm0 64h220v34H290zm0 64h220v34H290z" fill="#f1c96b" opacity=".75"/>
+  <circle cx="400" cy="328" r="58" fill="#f6f5ec"/>
+  <text x="400" y="342" text-anchor="middle" font-family="Arial" font-size="48" font-weight="700" fill="#254f70">ARG</text>
+</svg>

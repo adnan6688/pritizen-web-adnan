@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
+  <rect width="800" height="800" fill="#edf0e9"/>
+  <circle cx="400" cy="390" r="290" fill="#e5e1dc"/>
+  <path d="M275 176l125 50 125-50 155 88-98 145-72-48v331H290V361l-72 48-98-145 155-88z" fill="#db0007" stroke="#ae0006" stroke-width="8"/>
+  <path d="M275 176l-155 88 98 145 72-48V221zm250 0l155 88-98 145-72-48V221z" fill="#f6f5f0"/>
+  <path d="M318 225l82 34 82-34v433H318z" fill="#db0007"/>
+  <path d="M356 196l44 30 44-30c-9 70-79 70-88 0z" fill="#f6f5f0"/>
+  <circle cx="400" cy="334" r="47" fill="#f7f5ef"/>
+  <text x="400" y="346" text-anchor="middle" font-family="Arial" font-size="38" font-weight="700" fill="#db0007">AFC</text>
+</svg>

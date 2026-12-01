@@ -1,0 +1,188 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useStore } from "@/app/context/StoreContext";
+
+const starterCategories = [
+  {
+    name: "Match-day kits",
+    category: "Jerseys",
+    href: "/shop?category=jerseys",
+    image: "/images/homekitbarca.png",
+    imageAlt: "Barcelona home jersey",
+    className: "left-[6%] top-[12%] w-[46%]",
+  },
+  {
+    name: "Little keepsakes",
+    category: "Jewellery",
+    href: "/shop?category=jewellery",
+    image: "/images/image copy 3.png",
+    imageAlt: "Handmade bracelet",
+    className: "right-[5%] top-[22%] w-[37%]",
+  },
+  {
+    name: "Made with care",
+    category: "Bouquets",
+    href: "/shop?category=bouquets",
+    image: "/images/image copy 4.png",
+    imageAlt: "Handmade flowers",
+    className: "bottom-[8%] right-[14%] w-[46%]",
+  },
+];
+
+export default function CartPage() {
+  const { cart, removeFromCart, updateQuantity } = useStore();
+  const itemCount = cart.reduce((total, item) => total + item.quantity, 0);
+  const subtotal = cart.reduce((total, item) => total + item.price * item.quantity, 0);
+
+  return (
+    <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7e9d38]">Your selection</p>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Shopping cart</h1>
+          <p className="mt-2 text-sm text-muted">Good finds, all gathered in one place.</p>
+        </div>
+        <div className="rounded-full border border-border bg-white px-4 py-2 text-sm font-bold">
+          {itemCount} {itemCount === 1 ? "item" : "items"}
+        </div>
+      </div>
+
+      {cart.length === 0 ? (
+        <section className="grid overflow-hidden rounded-[2rem] border border-border bg-white lg:grid-cols-[0.9fr_1.1fr]">
+          <div className="relative flex min-h-[350px] flex-col justify-between overflow-hidden bg-[#171b18] p-7 text-white sm:p-10">
+            <div aria-hidden="true" className="absolute -right-24 -top-24 h-72 w-72 rounded-full border-[48px] border-white/[0.04]" />
+            <div aria-hidden="true" className="absolute -bottom-20 -left-20 h-56 w-56 rounded-full bg-primary/[0.08]" />
+            <div className="relative z-10">
+              <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
+                <span className="h-2 w-2 rounded-full bg-primary" />
+                A little room for something lovely
+              </p>
+              <h2 className="mt-6 max-w-md text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl">
+                Your next favourite starts <span className="text-primary">here.</span>
+              </h2>
+              <p className="mt-5 max-w-sm text-sm leading-6 text-white/65">
+                Pick a match-day essential or a handmade gift and make this space yours.
+              </p>
+              <Link
+                href="/shop"
+                className="mt-7 inline-flex items-center gap-3 rounded-full bg-primary px-5 py-3 text-sm font-bold text-[#171b18] transition hover:bg-[#b9dc62]"
+              >
+                Explore the shop <span aria-hidden="true">↗</span>
+              </Link>
+            </div>
+            <p className="relative z-10 mt-10 text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">
+              Kit&Craft · Find your kind of special
+            </p>
+          </div>
+
+          <div className="relative min-h-[370px] overflow-hidden bg-[#edf4df] sm:min-h-[430px]">
+            <div aria-hidden="true" className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/55 sm:h-80 sm:w-80" />
+            <p className="absolute right-6 top-6 z-10 text-[10px] font-bold uppercase tracking-[0.2em] text-[#687b45] sm:right-8 sm:top-8">
+              A few places to start
+            </p>
+            {starterCategories.map((item) => (
+              <Link
+                key={item.category}
+                href={item.href}
+                className={`group absolute ${item.className} z-10 rounded-2xl border border-white/80 bg-white p-2 shadow-[0_16px_40px_rgba(23,27,24,0.12)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(23,27,24,0.18)] sm:rounded-3xl sm:p-3`}
+              >
+                <div className="relative aspect-[1.3] overflow-hidden rounded-xl bg-[#e6e9df] sm:rounded-2xl">
+                  <Image
+                    src={item.image}
+                    alt={item.imageAlt}
+                    fill
+                    loading="eager"
+                    sizes="(max-width: 640px) 45vw, 260px"
+                    className="object-cover transition duration-500 group-hover:scale-105"
+                  />
+                </div>
+                <div className="flex items-center justify-between gap-2 px-1 pb-1 pt-2 sm:px-2 sm:pt-3">
+                  <span className="text-[10px] font-bold leading-tight sm:text-xs">{item.name}</span>
+                  <span aria-hidden="true" className="text-xs text-[#7e9d38]">↗</span>
+                </div>
+              </Link>
+            ))}
+            <p className="absolute bottom-5 left-5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#687b45]/70 sm:bottom-8 sm:left-8">
+              Kits · Keepsakes · Handmade joy
+            </p>
+          </div>
+        </section>
+      ) : (
+        <div className="grid items-start gap-8 lg:grid-cols-[1fr_350px]">
+          <section aria-label="Items in your cart" className="space-y-4">
+            {cart.map((item) => (
+              <article
+                key={item.id}
+                className="grid grid-cols-[88px_1fr] gap-4 rounded-3xl border border-border bg-white p-3 sm:grid-cols-[128px_1fr_auto] sm:gap-5 sm:p-5"
+              >
+                <div className="group relative aspect-square overflow-hidden rounded-2xl bg-[#edf0e9]">
+                  <Image
+                    src={item.image}
+                    alt={item.name}
+                    fill
+                    sizes="(max-width: 640px) 88px, 128px"
+                    className="object-cover transition duration-500 group-hover:scale-105"
+                  />
+                </div>
+                <div className="min-w-0 py-1">
+                  <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#7e9d38]">Your pick</p>
+                  <h2 className="mt-1 font-bold sm:text-lg">{item.name}</h2>
+                  <p className="mt-1 text-sm font-bold">৳{item.price.toLocaleString("en-US")}</p>
+                  <div className="mt-4 flex flex-wrap items-center gap-3">
+                    <div className="flex items-center rounded-full border border-border bg-[#f7f8f4] p-1">
+                      <button
+                        type="button"
+                        aria-label={`Decrease quantity of ${item.name}`}
+                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                        className="grid h-8 w-8 place-items-center rounded-full text-lg transition hover:bg-white"
+                      >
+                        −
+                      </button>
+                      <span className="w-8 text-center text-sm font-bold">{item.quantity}</span>
+                      <button
+                        type="button"
+                        aria-label={`Increase quantity of ${item.name}`}
+                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                        className="grid h-8 w-8 place-items-center rounded-full text-lg transition hover:bg-white"
+                      >
+                        +
+                      </button>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeFromCart(item.id)}
+                      className="text-xs font-bold text-muted transition hover:text-[#181a18]"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
+                <p className="col-span-2 self-end text-sm font-bold sm:col-span-1 sm:self-start sm:pt-1">
+                  ৳{(item.price * item.quantity).toLocaleString("en-US")}
+                </p>
+              </article>
+            ))}
+          </section>
+
+          <aside className="h-fit rounded-3xl bg-[#171b18] p-6 text-white lg:sticky lg:top-24">
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">Almost yours</p>
+            <h2 className="mt-2 text-xl font-bold">Order summary</h2>
+            <div className="mt-6 flex justify-between border-b border-white/10 pb-4 text-sm">
+              <span className="text-white/60">Subtotal · {itemCount} {itemCount === 1 ? "item" : "items"}</span>
+              <span className="font-bold">৳{subtotal.toLocaleString("en-US")}</span>
+            </div>
+            <p className="mt-4 text-xs leading-5 text-white/50">Shipping and any applicable fees are confirmed during checkout.</p>
+            <button type="button" className="mt-6 h-12 w-full rounded-full bg-primary text-sm font-bold text-[#171b18] transition hover:bg-[#b9dc62]">
+              Proceed to checkout <span aria-hidden="true">↗</span>
+            </button>
+            <Link href="/shop" className="mt-4 block text-center text-xs font-bold text-white/70 transition hover:text-white">
+              Continue browsing
+            </Link>
+          </aside>
+        </div>
+      )}
+    </div>
+  );
+}

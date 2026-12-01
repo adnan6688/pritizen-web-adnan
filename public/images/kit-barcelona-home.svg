@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
+  <rect width="800" height="800" fill="#edf0e9"/>
+  <circle cx="400" cy="390" r="290" fill="#dde5e4"/>
+  <path d="M275 176l125 50 125-50 155 88-98 145-72-48v331H290V361l-72 48-98-145 155-88z" fill="#004d98" stroke="#003b72" stroke-width="8"/>
+  <path d="M338 211v481h42V229zm82 33v447h42V211z" fill="#a50044"/>
+  <path d="M356 196l44 30 44-30c-9 70-79 70-88 0z" fill="#d9b45b"/>
+  <circle cx="400" cy="334" r="47" fill="#f7f5ef"/>
+  <text x="400" y="346" text-anchor="middle" font-family="Arial" font-size="38" font-weight="700" fill="#004d98">FCB</text>
+</svg>
