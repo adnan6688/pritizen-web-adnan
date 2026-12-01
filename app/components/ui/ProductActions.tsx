@@ -7,21 +7,22 @@ type Props = {
   name: string;
   price: number;
   image: string;
-  compact?: boolean;
 };
 
-export default function ProductActions({ id, name, price, image, compact = false }: Props) {
+export default function ProductActions({ id, name, price, image }: Props) {
   const { addToCart } = useStore();
 
   return (
-    <div className="mt-4">
-      <button
-        type="button"
-        onClick={() => addToCart({ id, name, price, image })}
-        className={`w-full rounded-full bg-[#171b18] px-3 text-xs font-bold text-white transition hover:bg-primary hover:text-[#171b18] ${compact ? "h-9" : "h-11"}`}
-      >
-        Add to cart
-      </button>
-    </div>
+    <button
+      type="button"
+      aria-label={`Add ${name} to cart`}
+      onClick={() => addToCart({ id, name, price, image })}
+      className="glass-button grid size-10 shrink-0 place-items-center rounded-full bg-[#171b18] text-white transition hover:bg-primary hover:text-[#171b18]"
+    >
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="size-[18px]">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M5 8h14l-1 12H6L5 8Z" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M9 8V6a3 3 0 0 1 6 0v2" />
+      </svg>
+    </button>
   );
 }
