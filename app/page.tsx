@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import HeroBanner from "./components/ui/HeroBannar";
-import ProductActions from "./components/ui/ProductActions";
+import ProductCard from "./components/ui/ProductCard";
 import ProductTags, { type ProductTag } from "./components/ui/ProductTags";
 
 type FeaturedProduct = {
@@ -12,10 +12,12 @@ type FeaturedProduct = {
   oldPrice?: number;
   image: string;
   tags: ProductTag[];
+  rating?: number;
+  reviewCount?: number;
 };
 
 const jerseyProducts: FeaturedProduct[] = [
-  { id: "product-1", name: "Barcelona Home 25/26", category: "FC Barcelona", price: 1490, oldPrice: 1790, image: "/images/homekitbarca.png", tags: ["Popular", "Trending", "Offer"] },
+  { id: "product-1", name: "Barcelona Home 25/26", category: "FC Barcelona", price: 1490, oldPrice: 1790, image: "/images/homekitbarca.png", tags: ["Popular", "Trending"] },
   { id: "product-3", name: "Real Madrid Home Kit", category: "Real Madrid", price: 1790, image: "/images/realhome.png", tags: ["Popular", "New"] },
   { id: "product-13", name: "Real Madrid Away Kit", category: "Real Madrid", price: 1690, image: "/images/realawaykit.png", tags: ["Trending", "New"] },
   { id: "product-14", name: "Barcelona Away Kit", category: "FC Barcelona", price: 1490, image: "/images/barca.png", tags: ["Popular", "New"] },
@@ -24,11 +26,11 @@ const jerseyProducts: FeaturedProduct[] = [
 ];
 
 const craftProducts: FeaturedProduct[] = [
-  { id: "pink-bloom", name: "Pink Bloom Bouquet", category: "Hand bouquet", price: 890, oldPrice: 1050, image: "/images/image copy 4.png", tags: ["Popular", "Trending", "Offer"] },
-  { id: "pearl-bracelet", name: "Pearl Flower Bracelet", category: "Handmade jewellery", price: 520, oldPrice: 620, image: "/images/image copy 3.png", tags: ["Popular", "Offer"] },
-  { id: "flower-frame", name: "Pressed Flower Frame", category: "Aesthetic craft", price: 760, image: "/images/image copy 4.png", tags: ["Trending"] },
+  { id: "product-7", name: "Pink Bloom Bouquet", category: "Hand bouquet", price: 890, oldPrice: 1050, image: "/images/image copy 4.png", tags: ["Popular", "Trending"] },
+  { id: "product-5", name: "Pearl Flower Bracelet", category: "Handmade jewellery", price: 520, oldPrice: 620, image: "/images/image copy 3.png", tags: ["Popular"] },
+  { id: "product-9", name: "Pressed Flower Frame", category: "Aesthetic craft", price: 760, image: "/images/image copy 4.png", tags: ["Trending"] },
   { id: "product-11", name: "Floral Flower Keychain", category: "Handmade keychain", price: 260, image: "/images/kanerdul2.png", tags: ["Popular", "Trending"] },
-  { id: "product-10", name: "Handmade Memory Box", category: "Gift box", price: 980, oldPrice: 1190, image: "/images/craft.svg", tags: ["Popular", "Offer"] },
+  { id: "product-10", name: "Handmade Memory Box", category: "Gift box", price: 980, oldPrice: 1190, image: "/images/craft.svg", tags: ["Popular"] },
 ];
 
 export default function Home() {
@@ -154,27 +156,13 @@ export default function Home() {
         </div>
         <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
           {jerseyProducts.map((product) => (
-            <article key={product.name} className="group overflow-hidden rounded-[1.5rem] border border-border bg-white">
-              <Link href={`/product/${product.id.replace("product-", "")}`} className="block">
-                <div className="relative aspect-[4/5] overflow-hidden bg-[#edf0e9]">
-                  <Image src={product.image} alt={product.name} fill sizes="(max-width: 640px) 100vw, 25vw" className="object-cover transition duration-700 group-hover:scale-105" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#171b18]/75 via-transparent to-transparent" />
-                  <ProductTags tags={product.tags} />
-                  <span className="absolute right-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-bold text-[#181a18]">{product.category}</span>
-                  <p className="absolute bottom-4 left-4 right-4 text-lg font-bold text-white">{product.name}</p>
-                </div>
-              </Link>
-              <div className="p-4">
-                <div className="flex items-center justify-between">
-                  <p className="text-sm text-muted">{product.category}</p>
-                  <div className="flex items-center gap-2">
-                    <p className="font-bold text-[#181a18]">৳{product.price.toLocaleString("en-US")}</p>
-                    {product.oldPrice && <p className="text-xs text-muted line-through">৳{product.oldPrice.toLocaleString("en-US")}</p>}
-                  </div>
-                </div>
-                <ProductActions id={product.id} name={product.name} price={product.price} image={product.image} />
-              </div>
-            </article>
+            <ProductCard
+              key={product.id}
+              product={product}
+              href={`/product/${product.id.replace("product-", "")}`}
+              cartId={product.id}
+              sizes="(max-width: 640px) 50vw, 30vw"
+            />
           ))}
         </div>
       </section>
@@ -197,7 +185,6 @@ export default function Home() {
             <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7e9d38]">Coming soon</p>
             <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Upcoming kits & crafts</h2>
           </div>
-          <span className="rounded-full border border-border bg-white px-3 py-1.5 text-xs font-bold text-muted">Preview collection</span>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           {[
@@ -207,6 +194,7 @@ export default function Home() {
             <article key={item.title} className="group grid overflow-hidden rounded-2xl border border-border bg-white sm:grid-cols-[1fr_180px]">
               <div className="p-6 sm:p-7">
                 <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#7e9d38]">{item.date}</p>
+                <ProductTags tags={["Upcoming"]} inline />
                 <h3 className="mt-3 text-xl font-bold">{item.title}</h3>
                 <p className="mt-2 text-sm text-muted">{item.note}</p>
                 <button type="button" className="mt-6 rounded-full border border-[#181a18]/15 px-4 py-2 text-xs font-bold transition group-hover:border-primary group-hover:bg-primary">Notify me</button>
@@ -243,108 +231,16 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,0.86fr)_minmax(0,1.64fr)]">
-            {craftProducts.slice(0, 1).map((product) => (
-              <article
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4">
+            {craftProducts.map((product) => (
+              <ProductCard
                 key={product.id}
-                className="group flex flex-col overflow-hidden rounded-[1.75rem] bg-white shadow-[0_12px_35px_rgba(23,27,24,0.07)] ring-1 ring-[#171b18]/5 transition hover:shadow-[0_20px_50px_rgba(23,27,24,0.13)]"
-              >
-                <div className="relative aspect-[4/3] overflow-hidden bg-[#e8e4dc] lg:aspect-auto lg:min-h-[320px] lg:flex-1">
-                  <Image
-                    src={product.image}
-                    alt={product.name}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 35vw"
-                    className="object-cover transition duration-700 ease-out group-hover:scale-105"
-                  />
-                  <span className="absolute left-4 top-4 rounded-full bg-[#fffdf8]/90 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#171b18]">
-                    Maker&apos;s pick
-                  </span>
-                  <span className="absolute bottom-4 right-4 rounded-full border border-white/40 bg-[#171b18]/35 px-3 py-1.5 text-xs font-bold text-white backdrop-blur-md">
-                    01 / 05
-                  </span>
-                </div>
-
-                <div className="p-5 sm:p-6">
-                  <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#829842]">
-                    {product.category}
-                  </p>
-                  <h3 className="mt-2 text-xl font-extrabold tracking-tight text-[#171b18] sm:text-2xl">
-                    {product.name}
-                  </h3>
-                  <p className="mt-2 text-sm leading-6 text-muted">
-                    A fresh, hand-tied bouquet to bring a little joy to their day.
-                  </p>
-                  <div className="mt-5 flex items-center gap-2">
-                    <span className="text-lg font-extrabold text-[#171b18]">
-                      ৳{product.price.toLocaleString("en-US")}
-                    </span>
-                    {product.oldPrice && (
-                      <span className="text-sm text-muted line-through">
-                        ৳{product.oldPrice.toLocaleString("en-US")}
-                      </span>
-                    )}
-                  </div>
-                  <div className="pt-4">
-                    <ProductActions
-                      id={product.id}
-                      name={product.name}
-                      price={product.price}
-                      image={product.image}
-                      compact
-                    />
-                  </div>
-                </div>
-              </article>
+                product={product}
+                href={`/product/${product.id.replace("product-", "")}`}
+                cartId={product.id}
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+              />
             ))}
-
-            <div className="grid grid-cols-2 gap-3 sm:gap-4">
-              {craftProducts.slice(1, 5).map((product) => (
-                <article
-                  key={product.id}
-                  className="group flex flex-col overflow-hidden rounded-[1.5rem] bg-white shadow-sm ring-1 ring-[#171b18]/5 transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_35px_rgba(23,27,24,0.12)]"
-                >
-                  <div className="relative aspect-[16/10] overflow-hidden bg-[#e8e4dc]">
-                    <Image
-                      src={product.image}
-                      alt={product.name}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 30vw"
-                      className="object-cover transition duration-700 ease-out group-hover:scale-105"
-                    />
-                    <ProductTags tags={product.tags} />
-                  </div>
-
-                  <div className="flex flex-1 flex-col p-4">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#829842]">
-                      {product.category}
-                    </p>
-                    <h3 className="mt-1 text-base font-extrabold leading-snug text-[#171b18]">
-                      {product.name}
-                    </h3>
-                    <div className="mt-2 flex items-center gap-2">
-                      <span className="text-sm font-extrabold text-[#171b18]">
-                        ৳{product.price.toLocaleString("en-US")}
-                      </span>
-                      {product.oldPrice && (
-                        <span className="text-xs text-muted line-through">
-                          ৳{product.oldPrice.toLocaleString("en-US")}
-                        </span>
-                      )}
-                    </div>
-                    <div className="mt-auto pt-2">
-                      <ProductActions
-                        id={product.id}
-                        name={product.name}
-                        price={product.price}
-                        image={product.image}
-                        compact
-                      />
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
           </div>
         </div>
       </section>
@@ -361,15 +257,13 @@ export default function Home() {
           </div>
           <div className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3">
             {jerseyProducts.map((product) => (
-              <Link key={product.id} href={`/shop?category=jerseys&club=${encodeURIComponent(product.category)}`} className="group overflow-hidden rounded-2xl border border-border bg-white transition hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(23,27,24,0.08)]">
-                <div className="relative aspect-[4/3] overflow-hidden bg-[#edf0e9]">
-                  <Image src={product.image} alt={product.name} fill sizes="(max-width: 768px) 50vw, 33vw" className="object-cover transition duration-500 ease-out group-hover:scale-105" />
-                </div>
-                <div className="p-4">
-                  <p className="text-xs font-semibold text-muted">{product.category}</p>
-                  <h4 className="mt-1 font-bold">{product.name}</h4>
-                </div>
-              </Link>
+              <ProductCard
+                key={product.id}
+                product={product}
+                href={`/product/${product.id.replace("product-", "")}`}
+                cartId={product.id}
+                sizes="(max-width: 768px) 50vw, 33vw"
+              />
             ))}
           </div>
         </div>
