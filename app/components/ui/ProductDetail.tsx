@@ -138,10 +138,10 @@ export default function ProductDetail({ product }: { product: Product }) {
           )}
 
           <div className="mt-7 flex gap-3">
-            <div className="flex h-12 items-center rounded-full border border-border bg-white p-1">
-              <button type="button" aria-label="Decrease quantity" onClick={() => setQuantity((value) => Math.max(1, value - 1))} className="grid h-10 w-9 place-items-center rounded-full text-lg hover:bg-[#f1f3ed]">−</button>
+            <div className="flex h-12 items-center rounded-[1.25rem] border border-border bg-white p-1">
+              <button type="button" aria-label="Decrease quantity" onClick={() => setQuantity((value) => Math.max(1, value - 1))} className="grid h-10 w-9 place-items-center rounded-[0.75rem] text-lg hover:bg-[#f1f3ed]">−</button>
               <span className="w-8 text-center text-sm font-bold">{quantity}</span>
-              <button type="button" aria-label="Increase quantity" onClick={() => setQuantity((value) => value + 1)} className="grid h-10 w-9 place-items-center rounded-full text-lg hover:bg-[#f1f3ed]">+</button>
+              <button type="button" aria-label="Increase quantity" onClick={() => setQuantity((value) => value + 1)} className="grid h-10 w-9 place-items-center rounded-[0.75rem] text-lg hover:bg-[#f1f3ed]">+</button>
             </div>
             <button type="button" onClick={addItem} className="h-12 flex-1 rounded-full bg-[#181a18] px-5 text-sm font-bold text-white transition hover:bg-primary hover:text-[#181a18]">
               Add to cart

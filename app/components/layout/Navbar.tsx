@@ -17,7 +17,7 @@ export default function Navbar() {
             href="/"
             className="group flex items-center gap-2.5 text-xl font-bold tracking-tight text-white"
           >
-            <span className="grid h-9 w-9 place-items-center rounded-full border border-white/15 bg-primary text-sm text-[#171b18] shadow-[0_0_0_4px_rgba(168,207,69,0.08)]">
+            <span className="grid h-9 w-9 place-items-center rounded-[0.85rem] border border-white/15 bg-primary text-sm text-[#171b18] shadow-[0_0_0_4px_rgba(168,207,69,0.08)]">
               K
             </span>
             <span>
@@ -87,7 +87,7 @@ export default function Navbar() {
           <button
             onClick={() => setMenuOpen(!menuOpen)}
             aria-label="Toggle Menu"
-            className="grid h-9 w-9 place-items-center rounded-full border border-white/15 text-sm text-white"
+            className="grid h-9 w-9 place-items-center rounded-[0.85rem] border border-white/15 text-sm text-white"
           >
             {menuOpen ? "✕" : "☰"}
           </button>

@@ -134,12 +134,12 @@ export default function CartPage() {
                   )}
                   <p className="mt-1 text-sm font-bold">৳{item.price.toLocaleString("en-US")}</p>
                   <div className="mt-4 flex flex-wrap items-center gap-3">
-                    <div className="flex items-center rounded-full border border-border bg-[#f7f8f4] p-1">
+                    <div className="flex items-center rounded-[1.25rem] border border-border bg-[#f7f8f4] p-1">
                       <button
                         type="button"
                         aria-label={`Decrease quantity of ${item.name}`}
                         onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                        className="grid h-8 w-8 place-items-center rounded-full text-lg transition hover:bg-white"
+                        className="grid h-8 w-8 place-items-center rounded-[0.65rem] text-lg transition hover:bg-white"
                       >
                         −
                       </button>
@@ -148,7 +148,7 @@ export default function CartPage() {
                         type="button"
                         aria-label={`Increase quantity of ${item.name}`}
                         onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                        className="grid h-8 w-8 place-items-center rounded-full text-lg transition hover:bg-white"
+                        className="grid h-8 w-8 place-items-center rounded-[0.65rem] text-lg transition hover:bg-white"
                       >
                         +
                       </button>

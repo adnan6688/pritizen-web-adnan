@@ -148,7 +148,7 @@ export default function HeroBanner() {
                 type="button"
                 aria-label="Previous slide"
                 onClick={() => goToSlide(activeSlide - 1)}
-                className={`grid size-10 place-items-center rounded-full border transition ${
+                className={`grid size-10 place-items-center rounded-[0.9rem] border transition ${
                   slide.theme === "dark"
                     ? "border-white/25 text-white hover:bg-white/10"
                     : "border-[#171b18]/20 text-[#171b18] hover:bg-[#171b18]/5"
@@ -161,7 +161,7 @@ export default function HeroBanner() {
                 aria-label={isPaused ? "Play automatic slides" : "Pause automatic slides"}
                 aria-pressed={isPaused}
                 onClick={() => setIsPaused((paused) => !paused)}
-                className={`grid size-10 place-items-center rounded-full border transition ${
+                className={`grid size-10 place-items-center rounded-[0.9rem] border transition ${
                   slide.theme === "dark"
                     ? "border-white/25 text-white hover:bg-white/10"
                     : "border-[#171b18]/20 text-[#171b18] hover:bg-[#171b18]/5"
@@ -173,7 +173,7 @@ export default function HeroBanner() {
                 type="button"
                 aria-label="Next slide"
                 onClick={() => goToSlide(activeSlide + 1)}
-                className={`grid size-10 place-items-center rounded-full border transition ${
+                className={`grid size-10 place-items-center rounded-[0.9rem] border transition ${
                   slide.theme === "dark"
                     ? "border-white/25 text-white hover:bg-white/10"
                     : "border-[#171b18]/20 text-[#171b18] hover:bg-[#171b18]/5"

@@ -10,7 +10,7 @@ export default function Footer() {
               href="/"
               className="flex items-center gap-2.5 text-xl font-bold tracking-tight"
             >
-              <span className="grid h-9 w-9 place-items-center rounded-full bg-primary text-sm text-[#171b18]">K</span>
+              <span className="grid h-9 w-9 place-items-center rounded-[0.85rem] bg-primary text-sm text-[#171b18]">K</span>
               <span>
                 Kit<span className="text-secondary">&</span>Craft
               </span>
