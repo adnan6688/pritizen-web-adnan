@@ -155,13 +155,15 @@ export default function Home() {
         <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
           {jerseyProducts.map((product) => (
             <article key={product.name} className="group overflow-hidden rounded-[1.5rem] border border-border bg-white">
-              <div className="relative aspect-[4/5] overflow-hidden bg-[#edf0e9]">
-                <Image src={product.image} alt={product.name} fill sizes="(max-width: 640px) 100vw, 25vw" className="object-cover transition duration-700 group-hover:scale-105" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#171b18]/75 via-transparent to-transparent" />
-                <ProductTags tags={product.tags} />
-                <span className="absolute right-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-bold text-[#181a18]">{product.category}</span>
-                <p className="absolute bottom-4 left-4 right-4 text-lg font-bold text-white">{product.name}</p>
-              </div>
+              <Link href={`/product/${product.id.replace("product-", "")}`} className="block">
+                <div className="relative aspect-[4/5] overflow-hidden bg-[#edf0e9]">
+                  <Image src={product.image} alt={product.name} fill sizes="(max-width: 640px) 100vw, 25vw" className="object-cover transition duration-700 group-hover:scale-105" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#171b18]/75 via-transparent to-transparent" />
+                  <ProductTags tags={product.tags} />
+                  <span className="absolute right-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-bold text-[#181a18]">{product.category}</span>
+                  <p className="absolute bottom-4 left-4 right-4 text-lg font-bold text-white">{product.name}</p>
+                </div>
+              </Link>
               <div className="p-4">
                 <div className="flex items-center justify-between">
                   <p className="text-sm text-muted">{product.category}</p>

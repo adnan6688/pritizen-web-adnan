@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import ProductActions from "../components/ui/ProductActions";
 import ProductTags, { type ProductTag } from "../components/ui/ProductTags";
@@ -155,13 +156,15 @@ export default function ShopPage() {
             <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
               {filtered.map((product) => (
                 <article key={product.id} className="group overflow-hidden rounded-2xl border border-border bg-white">
-                  <div className="relative aspect-[4/4.2] overflow-hidden bg-[#edf0e9]">
-                    <Image src={product.image} alt={product.name} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" />
-                    <ProductTags tags={product.tags} />
-                  </div>
+                  <Link href={`/product/${product.id}`} className="block">
+                    <div className="relative aspect-[4/4.2] overflow-hidden bg-[#edf0e9]">
+                      <Image src={product.image} alt={product.name} fill sizes="(max-width: 768px) 50vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" />
+                      <ProductTags tags={product.tags} />
+                    </div>
+                  </Link>
                   <div className="p-3 sm:p-4">
                     <p className="text-[11px] text-muted">{product.subcategory}</p>
-                    <h2 className="mt-1 min-h-10 text-sm font-bold leading-5 sm:text-base">{product.name}</h2>
+                    <Link href={`/product/${product.id}`}><h2 className="mt-1 min-h-10 text-sm font-bold leading-5 transition hover:text-[#789536] sm:text-base">{product.name}</h2></Link>
                     <div className="mt-3 flex items-center gap-2">
                       <p className="font-bold">৳{product.price.toLocaleString("en-US")}</p>
                       {product.oldPrice && <p className="text-xs text-muted line-through">৳{product.oldPrice.toLocaleString("en-US")}</p>}

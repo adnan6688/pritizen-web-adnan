@@ -8,6 +8,7 @@ export type StoreItem = {
   price: number;
   image: string;
   quantity: number;
+  size?: string;
 };
 
 type StoreContextValue = {

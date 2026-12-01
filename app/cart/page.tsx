@@ -129,6 +129,9 @@ export default function CartPage() {
                 <div className="min-w-0 py-1">
                   <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#7e9d38]">Your pick</p>
                   <h2 className="mt-1 font-bold sm:text-lg">{item.name}</h2>
+                  {item.size && (
+                    <p className="mt-1 text-xs font-bold text-muted">Size: {item.size}</p>
+                  )}
                   <p className="mt-1 text-sm font-bold">৳{item.price.toLocaleString("en-US")}</p>
                   <div className="mt-4 flex flex-wrap items-center gap-3">
                     <div className="flex items-center rounded-full border border-border bg-[#f7f8f4] p-1">
