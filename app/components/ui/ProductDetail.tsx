@@ -9,6 +9,7 @@ import ProductCard from "./ProductCard";
 import ProductReviewForm from "./ProductReviewForm";
 import ProductTags from "./ProductTags";
 import { getProductOptions, getProductSpecifications } from "@/app/utils/productOptions";
+import { animateProductToCart } from "@/app/utils/cartFlyAnimation";
 
 export default function ProductDetail({ product }: { product: Product }) {
   const productOptions = getProductOptions(product);
@@ -58,7 +59,9 @@ export default function ProductDetail({ product }: { product: Product }) {
     setSelectedImage(Math.min(2, Math.max(0, Math.floor(position * 3))));
   };
 
-  const addItem = () => {
+  const addItem = (event: MouseEvent<HTMLButtonElement>) => {
+    const source = event.currentTarget.closest("[data-product-detail]")?.querySelector("[data-product-image]") ?? null;
+    animateProductToCart(source, product.image);
     const optionKey = Object.keys(selectedOptions).length
       ? `-options-${encodeURIComponent(JSON.stringify(selectedOptions))}`
       : "";
@@ -82,7 +85,7 @@ export default function ProductDetail({ product }: { product: Product }) {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
+    <div data-product-detail="true" className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
       <nav aria-label="Breadcrumb" className="mb-5 flex items-center gap-2 text-xs text-muted">
         <Link href="/" className="transition hover:text-[#181a18]">Home</Link>
         <span>/</span>
@@ -100,6 +103,7 @@ export default function ProductDetail({ product }: { product: Product }) {
             <Image
               src={product.images[selectedImage]}
               alt={`${product.name} view ${selectedImage + 1}`}
+              data-product-image={product.id}
               fill
               loading="eager"
               sizes="(max-width: 1024px) 100vw, 55vw"

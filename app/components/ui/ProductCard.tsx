@@ -29,6 +29,7 @@ type Props = {
   href: string;
   cartId: string;
   sizes?: string;
+  animationDelay?: number;
 };
 
 export default function ProductCard({
@@ -36,6 +37,7 @@ export default function ProductCard({
   href,
   cartId,
   sizes = "(max-width: 640px) 50vw, 25vw",
+  animationDelay,
 }: Props) {
   const discount = product.oldPrice && product.oldPrice > product.price
     ? Math.round(((product.oldPrice - product.price) / product.oldPrice) * 100)
@@ -52,12 +54,16 @@ export default function ProductCard({
     : "☆☆☆☆☆";
 
   return (
-    <article className="glass-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/80 bg-white/65 p-2.5 shadow-[0_8px_24px_rgba(23,27,24,0.06)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_34px_rgba(23,27,24,0.12)]">
+    <article
+      style={animationDelay === undefined ? undefined : { animationDelay: `${animationDelay}ms` }}
+      className={`glass-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/80 bg-white/65 p-2.5 shadow-[0_8px_24px_rgba(23,27,24,0.06)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_34px_rgba(23,27,24,0.12)] ${animationDelay === undefined ? "" : "home-product-card-enter"}`}
+    >
       <div className="relative aspect-square overflow-hidden rounded-xl bg-[#edf0e9]">
         <Link href={href} className="relative block aspect-square">
           <Image
             src={product.image}
             alt={product.name}
+            data-product-image={String(product.id)}
             fill
             sizes={sizes}
             className="object-cover transition duration-500 group-hover:scale-105"

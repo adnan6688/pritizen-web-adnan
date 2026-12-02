@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useStore } from "@/app/context/StoreContext";
+import { animateProductToCart } from "@/app/utils/cartFlyAnimation";
 
 type Props = {
   id: string;
@@ -38,7 +39,11 @@ export default function ProductActions({ id, productId, name, price, image, stoc
       type="button"
       aria-label={`Add ${name} to cart`}
       disabled={outOfStock}
-      onClick={() => addToCart({ id, productId, name, price, image, stock })}
+      onClick={(event) => {
+        const source = event.currentTarget.closest("article")?.querySelector("[data-product-image]") ?? null;
+        animateProductToCart(source, image);
+        addToCart({ id, productId, name, price, image, stock });
+      }}
       className="glass-button grid size-10 shrink-0 place-items-center rounded-full bg-[#171b18] text-white transition hover:bg-primary hover:text-[#171b18] disabled:cursor-not-allowed disabled:bg-[#d8dad4] disabled:text-[#777d73]"
     >
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="size-[18px]">

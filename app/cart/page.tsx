@@ -2,9 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useState, type MouseEvent } from "react";
 import { useStore } from "@/app/context/StoreContext";
 import { formatStoreItemOptions } from "@/app/utils/productOptions";
 import { useClientMounted } from "@/app/utils/useClientMounted";
+import { animateCartItemOut } from "@/app/utils/cartFlyAnimation";
 
 const starterCategories = [
   {
@@ -36,9 +38,20 @@ const starterCategories = [
 export default function CartPage() {
   const { cart, removeFromCart, updateQuantity, hydrated } = useStore();
   const mounted = useClientMounted();
+  const [removingItemId, setRemovingItemId] = useState<string | null>(null);
   const visibleCart = mounted && hydrated ? cart : [];
   const itemCount = visibleCart.reduce((total, item) => total + item.quantity, 0);
   const subtotal = visibleCart.reduce((total, item) => total + item.price * item.quantity, 0);
+
+  const removeItem = (itemId: string, image: string, event: MouseEvent<HTMLButtonElement>) => {
+    if (removingItemId === itemId) return;
+    setRemovingItemId(itemId);
+    const source = event.currentTarget.closest("article")?.querySelector("[data-cart-item-image]") ?? null;
+    animateCartItemOut(source, image, () => {
+      removeFromCart(itemId);
+      setRemovingItemId((current) => current === itemId ? null : current);
+    });
+  };
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
@@ -119,12 +132,14 @@ export default function CartPage() {
             {visibleCart.map((item) => (
               <article
                 key={item.id}
-                className="grid grid-cols-[88px_1fr] gap-4 rounded-3xl border border-border bg-white p-3 sm:grid-cols-[128px_1fr_auto] sm:gap-5 sm:p-5"
+                aria-busy={removingItemId === item.id}
+                className={`grid grid-cols-[88px_1fr] gap-4 rounded-3xl border border-border bg-white p-3 sm:grid-cols-[128px_1fr_auto] sm:gap-5 sm:p-5 ${removingItemId === item.id ? "cart-item-removing" : ""}`}
               >
                 <div className="group relative aspect-square overflow-hidden rounded-2xl bg-[#edf0e9]">
                   <Image
                     src={item.image}
                     alt={item.name}
+                    data-cart-item-image="true"
                     fill
                     sizes="(max-width: 640px) 88px, 128px"
                     className="object-cover transition duration-500 group-hover:scale-105"
@@ -143,7 +158,8 @@ export default function CartPage() {
                         type="button"
                         aria-label={`Decrease quantity of ${item.name}`}
                         onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                        className="grid h-8 w-8 place-items-center rounded-[0.65rem] text-lg transition hover:bg-white"
+                        disabled={removingItemId === item.id}
+                        className="grid h-8 w-8 place-items-center rounded-[0.65rem] text-lg transition hover:bg-white disabled:cursor-wait disabled:opacity-50"
                       >
                         −
                       </button>
@@ -152,15 +168,17 @@ export default function CartPage() {
                         type="button"
                         aria-label={`Increase quantity of ${item.name}`}
                         onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                        className="grid h-8 w-8 place-items-center rounded-[0.65rem] text-lg transition hover:bg-white"
+                        disabled={removingItemId === item.id}
+                        className="grid h-8 w-8 place-items-center rounded-[0.65rem] text-lg transition hover:bg-white disabled:cursor-wait disabled:opacity-50"
                       >
                         +
                       </button>
                     </div>
                     <button
                       type="button"
-                      onClick={() => removeFromCart(item.id)}
-                      className="text-xs font-bold text-muted transition hover:text-[#181a18]"
+                      onClick={(event) => removeItem(item.id, item.image, event)}
+                      disabled={removingItemId === item.id}
+                      className="text-xs font-bold text-muted transition hover:text-[#181a18] disabled:cursor-wait disabled:opacity-50"
                     >
                       Remove
                     </button>
