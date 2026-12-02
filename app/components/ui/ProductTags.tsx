@@ -1,10 +1,11 @@
-export type ProductTag = "Trending" | "Popular" | "New" | "Upcoming";
+export type ProductTag = "Trending" | "Popular" | "New" | "Upcoming" | "Best Selling";
 
 const tagStyles: Record<ProductTag, string> = {
   Trending: "border-[#b9d8fa] bg-[#dbeafe] text-[#1d4ed8]",
   Popular: "border-[#f3d996] bg-[#fef3c7] text-[#92400e]",
   New: "border-[#d3c7fa] bg-[#ede9fe] text-[#6d28d9]",
   Upcoming: "border-[#b8e4c4] bg-[#dcfce7] text-[#166534]",
+  "Best Selling": "border-[#f6c6d9] bg-[#fce7f3] text-[#9d174d]",
 };
 
 export default function ProductTags({

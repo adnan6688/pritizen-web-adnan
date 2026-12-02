@@ -3,91 +3,78 @@
 import { useEffect, useMemo, useState } from "react";
 import ProductCard from "../components/ui/ProductCard";
 import type { ProductTag } from "../components/ui/ProductTags";
+import { useStore } from "../context/StoreContext";
 
-type Product = {
-  id: number;
-  name: string;
-  category: "Jerseys" | "Jewellery" | "Bouquets" | "Crafts";
-  subcategory: string;
-  price: number;
-  oldPrice?: number;
-  image: string;
-  tags: ProductTag[];
-  club?: "FC Barcelona" | "Real Madrid" | "AC Milan" | "Bayern Munich" | "Arsenal";
-};
-
-const products: Product[] = [
-  { id: 1, name: "Barcelona Home 25/26", category: "Jerseys", subcategory: "Club Jersey", club: "FC Barcelona", price: 1490, oldPrice: 1790, image: "/images/homekitbarca.png", tags: ["Popular", "Trending"] },
-  { id: 3, name: "Real Madrid Home Kit", category: "Jerseys", subcategory: "Club Jersey", club: "Real Madrid", price: 1790, image: "/images/realhome.png", tags: ["Popular", "New"] },
-  { id: 4, name: "AC Milan Retro Kit", category: "Jerseys", subcategory: "Retro Edition", club: "AC Milan", price: 1390, oldPrice: 1590, image: "/images/image copy 6.png", tags: ["Trending"] },
-  { id: 13, name: "Real Madrid Away Kit", category: "Jerseys", subcategory: "Away Jersey", club: "Real Madrid", price: 1690, image: "/images/realawaykit.png", tags: ["Trending", "New"] },
-  { id: 14, name: "Barcelona Away Kit", category: "Jerseys", subcategory: "Away Jersey", club: "FC Barcelona", price: 1490, image: "/images/barca.png", tags: ["Popular", "New"] },
-  { id: 15, name: "Bayern Munich Home Kit", category: "Jerseys", subcategory: "Club Jersey", club: "Bayern Munich", price: 1590, image: "/images/bayarnhome.png", tags: ["Popular", "Trending"] },
-  { id: 16, name: "Arsenal Home Jersey", category: "Jerseys", subcategory: "Club Jersey", club: "Arsenal", price: 1590, image: "/images/arsenal.png", tags: ["New"] },
-  { id: 5, name: "Pearl Flower Bracelet", category: "Jewellery", subcategory: "Bracelets", price: 520, oldPrice: 620, image: "/images/image copy 3.png", tags: ["Popular"] },
-  { id: 6, name: "Golden Charm Bracelet", category: "Jewellery", subcategory: "Bracelets", price: 680, image: "/images/image copy 2.png", tags: ["Trending", "New"] },
-  { id: 7, name: "Pink Bloom Bouquet", category: "Bouquets", subcategory: "Hand Bouquets", price: 890, oldPrice: 1050, image: "/images/image copy 4.png", tags: ["Popular", "Trending"] },
-  { id: 8, name: "Morning Tulip Bouquet", category: "Bouquets", subcategory: "Hand Bouquets", price: 760, image: "/images/image copy 4.png", tags: ["New"] },
-  { id: 9, name: "Pressed Flower Frame", category: "Crafts", subcategory: "Aesthetic Crafts", price: 760, image: "/images/image copy 4.png", tags: ["Trending"] },
-  { id: 10, name: "Handmade Memory Box", category: "Crafts", subcategory: "Gift Boxes", price: 980, oldPrice: 1190, image: "/images/craft.svg", tags: ["Popular"] },
-  { id: 11, name: "Floral Flower Keychain", category: "Crafts", subcategory: "Keychains", price: 260, image: "/images/kanerdul2.png", tags: ["Popular", "Trending"] },
-  { id: 12, name: "Personalised Photo Frame", category: "Crafts", subcategory: "Aesthetic Crafts", price: 1100, image: "/images/image copy 4.png", tags: ["New"] },
-];
-
-const categories = ["All", "Jerseys", "Jewellery", "Bouquets", "Crafts"];
-const tags = ["All", "Popular", "Trending", "New"];
-const clubs = ["All Clubs", "FC Barcelona", "Real Madrid", "AC Milan", "Bayern Munich", "Arsenal"];
+const tags: ("All" | ProductTag)[] = ["All", "Popular", "Trending", "New", "Best Selling"];
+const clubs = ["All Clubs"];
 
 export default function ShopPage() {
+  const { products, categories } = useStore();
   const [category, setCategory] = useState("All");
-  const [tag, setTag] = useState("All");
+  const [subcategory, setSubcategory] = useState("All");
+  const [tag, setTag] = useState<"All" | ProductTag>("All");
   const [sort, setSort] = useState("Popular");
-  const [maxPrice, setMaxPrice] = useState(2000);
+  const [maxPrice, setMaxPrice] = useState(10000);
   const [search, setSearch] = useState("");
   const [club, setClub] = useState("All Clubs");
+  const availableClubs = useMemo(() => [
+    ...clubs,
+    ...new Set(products.map((product) => product.club).filter((value): value is string => Boolean(value))),
+  ], [products]);
+  const categoryNames = ["All", ...categories.map((item) => item.name)];
+  const subcategories = categories.find((item) => item.name === category)?.subcategories ?? [];
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const queryCategory = params.get("category");
-    const categoryMap: Record<string, string> = {
-      jerseys: "Jerseys",
-      jewellery: "Jewellery",
-      bouquets: "Bouquets",
-      crafts: "Crafts",
-    };
-    const nextCategory = queryCategory ? categoryMap[queryCategory] : undefined;
-    if (nextCategory) queueMicrotask(() => setCategory(nextCategory));
+    const matchingCategory = categories.find((item) =>
+      item.name.toLowerCase() === queryCategory?.toLowerCase()
+      || item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") === queryCategory?.toLowerCase(),
+    );
+    if (matchingCategory) queueMicrotask(() => setCategory(matchingCategory.name));
 
     const queryClub = params.get("club");
-    if (queryClub && clubs.includes(queryClub)) queueMicrotask(() => setClub(queryClub));
-  }, []);
+    if (queryClub && availableClubs.includes(queryClub)) queueMicrotask(() => setClub(queryClub));
+  }, [categories, availableClubs]);
 
   const filtered = useMemo(() => {
     const result = products.filter((product) => {
       const categoryMatch = category === "All" || product.category === category;
-      const tagMatch = tag === "All" || product.tags.includes(tag as Product["tags"][number]);
+      const subcategoryMatch = subcategory === "All" || product.subcategory === subcategory;
+      const tagMatch = tag === "All" || product.tags.includes(tag);
       const priceMatch = product.price <= maxPrice;
       const clubMatch = club === "All Clubs" || product.club === club;
-      const searchMatch = product.name.toLowerCase().includes(search.toLowerCase()) ||
-        product.subcategory.toLowerCase().includes(search.toLowerCase());
-      return categoryMatch && tagMatch && priceMatch && clubMatch && searchMatch;
+      const searchMatch = `${product.name} ${product.category} ${product.subcategory} ${product.subtitle ?? ""}`
+        .toLowerCase()
+        .includes(search.toLowerCase());
+      return categoryMatch && subcategoryMatch && tagMatch && priceMatch && clubMatch && searchMatch;
     });
 
     return [...result].sort((a, b) => {
       if (sort === "Price: Low") return a.price - b.price;
       if (sort === "Price: High") return b.price - a.price;
-      if (sort === "Newest") return b.id - a.id;
-      if (sort === "Trending") return (b.tags.includes("Trending") ? 1 : 0) - (a.tags.includes("Trending") ? 1 : 0);
+      if (sort === "Newest") return (b.createdAt ? Date.parse(b.createdAt) : Number(b.id)) - (a.createdAt ? Date.parse(a.createdAt) : Number(a.id));
+      if (sort === "Trending") return Number(b.tags.includes("Trending")) - Number(a.tags.includes("Trending"));
       if (sort === "Discount") return (b.oldPrice ? b.oldPrice - b.price : 0) - (a.oldPrice ? a.oldPrice - a.price : 0);
-      return (b.tags.includes("Popular") ? 1 : 0) - (a.tags.includes("Popular") ? 1 : 0);
+      return Number(b.tags.includes("Popular") || b.tags.includes("Best Selling"))
+        - Number(a.tags.includes("Popular") || a.tags.includes("Best Selling"));
     });
-  }, [category, tag, sort, maxPrice, search, club]);
+  }, [products, category, subcategory, tag, maxPrice, club, search, sort]);
+
+  const resetFilters = () => {
+    setCategory("All");
+    setSubcategory("All");
+    setTag("All");
+    setMaxPrice(10000);
+    setSearch("");
+    setClub("All Clubs");
+  };
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
       <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7e9d38]">Kit&Craft store</p>
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7e9d38]">Kit&amp;Craft store</p>
           <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Shop the collection</h1>
         </div>
         <label className="flex h-12 w-full items-center rounded-full border border-border bg-white px-4 sm:w-72">
@@ -96,17 +83,27 @@ export default function ShopPage() {
         </label>
       </div>
 
-      <div className="mb-8 flex gap-2 overflow-x-auto pb-2">
-        {categories.map((item) => (
-          <button key={item} type="button" onClick={() => setCategory(item)} className={`shrink-0 rounded-full px-4 py-2.5 text-sm font-bold transition ${category === item ? "bg-[#171b18] text-white" : "border border-border bg-white hover:border-primary"}`}>
+      <div className="mb-5 flex gap-2 overflow-x-auto pb-2">
+        {categoryNames.map((item) => (
+          <button key={item} type="button" onClick={() => { setCategory(item); setSubcategory("All"); }} className={`shrink-0 rounded-full px-4 py-2.5 text-sm font-bold transition ${category === item ? "bg-[#171b18] text-white" : "border border-border bg-white hover:border-primary"}`}>
             {item}
           </button>
         ))}
       </div>
 
-      {category === "Jerseys" && (
+      {subcategories.length > 0 && (
+        <div className="mb-5 flex gap-2 overflow-x-auto pb-2">
+          {["All", ...subcategories].map((item) => (
+            <button key={item} type="button" onClick={() => setSubcategory(item)} className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-bold transition ${subcategory === item ? "bg-primary text-[#171b18]" : "border border-border bg-white text-muted"}`}>
+              {item === "All" ? "All subcategories" : item}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {(category === "All" || category === "Jerseys") && availableClubs.length > 1 && (
         <div className="mb-6 flex gap-2 overflow-x-auto pb-2">
-          {clubs.map((item) => (
+          {availableClubs.map((item) => (
             <button key={item} type="button" onClick={() => setClub(item)} className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-bold transition ${club === item ? "bg-primary text-[#171b18]" : "border border-border bg-white text-muted"}`}>
               {item}
             </button>
@@ -129,12 +126,12 @@ export default function ShopPage() {
           </div>
           <div className="mt-6">
             <div className="mb-3 flex items-center justify-between">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Price</p>
-              <span className="text-xs font-bold">৳{maxPrice}</span>
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Price up to</p>
+              <span className="text-xs font-bold">৳{maxPrice.toLocaleString("en-US")}</span>
             </div>
-            <input type="range" min="300" max="2000" step="100" value={maxPrice} onChange={(event) => setMaxPrice(Number(event.target.value))} className="w-full accent-[#91b838]" />
+            <input type="range" min="0" max="10000" step="100" value={maxPrice} onChange={(event) => setMaxPrice(Number(event.target.value))} className="w-full accent-[#91b838]" />
           </div>
-          <button type="button" onClick={() => { setCategory("All"); setTag("All"); setMaxPrice(2000); setSearch(""); setClub("All Clubs"); }} className="mt-6 w-full rounded-full border border-border py-2.5 text-xs font-bold hover:border-primary">Reset filters</button>
+          <button type="button" onClick={resetFilters} className="mt-6 w-full rounded-full border border-border py-2.5 text-xs font-bold hover:border-primary">Reset filters</button>
         </aside>
 
         <main>
@@ -156,7 +153,7 @@ export default function ShopPage() {
                 <ProductCard
                   key={product.id}
                   product={product}
-                  href={`/product/${product.id}`}
+                  href={`/product/${encodeURIComponent(product.id)}`}
                   cartId={`product-${product.id}`}
                   sizes="(max-width: 768px) 50vw, 25vw"
                 />

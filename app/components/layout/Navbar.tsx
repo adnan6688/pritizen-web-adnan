@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useStore } from "@/app/context/StoreContext";
+import { useClientMounted } from "@/app/utils/useClientMounted";
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { cart } = useStore();
-  const cartCount = cart.reduce((total, item) => total + item.quantity, 0);
+  const mounted = useClientMounted();
+  const cartCount = mounted ? cart.reduce((total, item) => total + item.quantity, 0) : 0;
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-[#171b18]/95 shadow-[0_8px_30px_rgba(23,27,24,0.10)] backdrop-blur-xl">
@@ -50,6 +52,12 @@ export default function Navbar() {
             >
               Shop
             </Link>
+            <Link
+              href="/admin"
+              className="text-sm font-semibold text-white/75 transition hover:text-primary"
+            >
+              Admin
+            </Link>
           </div>
         </div>
 
@@ -62,6 +70,12 @@ export default function Navbar() {
             <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 text-xs text-primary">
               {cartCount}
             </span>
+          </Link>
+          <Link
+            href="/orders"
+            className="rounded-full px-3.5 py-2.5 text-sm font-semibold text-white/80 transition hover:text-white"
+          >
+            My Orders
           </Link>
           <Link
             href="/login"
@@ -101,7 +115,10 @@ export default function Navbar() {
             <Link href="/shop?category=jerseys" onClick={() => setMenuOpen(false)} className="text-sm font-semibold text-white/80">Football Jerseys</Link>
             <Link href="/shop?category=crafts" onClick={() => setMenuOpen(false)} className="text-sm font-semibold text-white/80">Handmade Gifts</Link>
             <Link href="/shop" onClick={() => setMenuOpen(false)} className="text-sm font-semibold text-white/80">All Products</Link>
+            <Link href="/admin" onClick={() => setMenuOpen(false)} className="text-sm font-semibold text-white/80">Admin</Link>
+            <Link href="/orders" onClick={() => setMenuOpen(false)} className="text-sm font-semibold text-white/80">My Orders</Link>
             <Link href="/login" onClick={() => setMenuOpen(false)} className="mt-2 rounded-full border border-white/15 py-2.5 text-center text-sm font-bold text-white">Login</Link>
+            <Link href="/register" onClick={() => setMenuOpen(false)} className="rounded-full bg-primary py-2.5 text-center text-sm font-bold text-[#171b18]">Create account</Link>
           </div>
         </div>
       )}

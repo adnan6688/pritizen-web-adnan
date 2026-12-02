@@ -3,6 +3,8 @@ import Link from "next/link";
 import ProductActions from "./ProductActions";
 import ProductFavoriteButton from "./ProductFavoriteButton";
 import ProductTags, { type ProductTag } from "./ProductTags";
+import type { Product } from "@/app/data/products";
+import { getProductOptions } from "@/app/utils/productOptions";
 
 type ProductCardItem = {
   id: string | number;
@@ -15,6 +17,11 @@ type ProductCardItem = {
   tags: readonly ProductTag[];
   rating?: number;
   reviewCount?: number;
+  stock?: number;
+  options?: { name: string; values: string[] }[];
+  specifications?: Product["specifications"];
+  sizes?: string[];
+  colors?: string[];
 };
 
 type Props = {
@@ -64,7 +71,12 @@ export default function ProductCard({
           )}
           {product.tags.length > 0 && <ProductTags tags={product.tags} inline />}
         </div>
-        <ProductFavoriteButton productName={product.name} />
+        {typeof product.stock === "number" && product.stock <= 0 && (
+          <span className="absolute bottom-2 left-2 z-10 rounded-full bg-[#c62828] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wide text-white shadow">
+            Out of stock
+          </span>
+        )}
+        {product.stock !== 0 && <ProductFavoriteButton productName={product.name} />}
       </div>
 
       <div className="flex flex-1 flex-col px-1 pb-1 pt-3">
@@ -94,7 +106,16 @@ export default function ProductCard({
               <p className="text-sm text-muted line-through">৳{product.oldPrice.toLocaleString("en-US")}</p>
             )}
           </div>
-          <ProductActions id={cartId} name={product.name} price={product.price} image={product.image} />
+          <ProductActions
+            id={cartId}
+            productId={String(product.id)}
+            name={product.name}
+            price={product.price}
+            image={product.image}
+            stock={product.stock}
+            href={href}
+            requiresOptions={getProductOptions(product).length > 0}
+          />
         </div>
       </div>
     </article>
