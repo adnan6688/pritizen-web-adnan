@@ -51,6 +51,21 @@ function CategoryCardSkeletons() {
   );
 }
 
+function CircleProductSkeletons() {
+  return (
+    <div role="status" aria-label="Loading featured products" className="grid grid-cols-2 justify-items-center gap-5 sm:grid-cols-3 lg:grid-cols-5">
+      <span className="sr-only">Loading featured products…</span>
+      {Array.from({ length: 5 }, (_, index) => (
+        <div
+          key={index}
+          aria-hidden="true"
+          className={`aspect-square w-full max-w-[220px] animate-pulse rounded-full bg-[#e8ebe4] ${index === 4 ? "col-span-2 sm:col-span-1" : ""}`}
+        />
+      ))}
+    </div>
+  );
+}
+
 export default function Home() {
   const { products, categories, hydrated } = useStore();
   const mounted = useClientMounted();
@@ -67,6 +82,14 @@ export default function Home() {
     product.tags.includes("Popular") || product.tags.includes("Trending") || product.tags.includes("Best Selling"),
   ).slice(0, 6);
   const freshProducts = products.filter((product) => product.tags.includes("New")).slice(0, 8);
+  const circleProductCandidates = [
+    ...products.filter((product) => /jersey/i.test(product.category)).slice(0, 3),
+    ...products.filter((product) => /jewel/i.test(product.category)).slice(0, 2),
+    ...products.filter((product) => /jersey|jewel/i.test(product.category)),
+  ];
+  const circleProducts = circleProductCandidates
+    .filter((product, index, candidates) => candidates.findIndex((candidate) => candidate.id === product.id) === index)
+    .slice(0, 5);
 
   return (
     <div className="overflow-hidden">
@@ -187,13 +210,14 @@ export default function Home() {
         </div>
         {storeReady ? (
           <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
-            {popularProducts.map((product) => (
+            {popularProducts.map((product, index) => (
               <ProductCard
                 key={product.id}
                 product={product}
                 href={`/product/${encodeURIComponent(product.id)}`}
                 cartId={`product-${product.id}`}
                 sizes="(max-width: 640px) 50vw, 30vw"
+                animationDelay={index * 65}
               />
             ))}
           </div>
@@ -269,13 +293,14 @@ export default function Home() {
 
           {storeReady ? (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4">
-              {freshProducts.map((product) => (
+              {freshProducts.map((product, index) => (
                 <ProductCard
                   key={product.id}
                   product={product}
                   href={`/product/${encodeURIComponent(product.id)}`}
                   cartId={`product-${product.id}`}
                   sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                  animationDelay={index * 55}
                 />
               ))}
             </div>
@@ -286,7 +311,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 pb-16 pt-12 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-7xl px-4 pb-10 pt-12 sm:px-6 lg:px-8">
         <div className="mb-7">
           <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7e9d38]">Discover more</p>
           <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Browse the collection</h2>
@@ -303,13 +328,14 @@ export default function Home() {
                   <Link href={`/shop?category=${encodeURIComponent(category.name)}`} className="text-sm font-bold underline decoration-primary decoration-2 underline-offset-4">Browse category</Link>
                 </div>
                 <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-4">
-                  {categoryProducts.slice(0, 4).map((product) => (
+                  {categoryProducts.slice(0, 4).map((product, index) => (
                     <ProductCard
                       key={product.id}
                       product={product}
                       href={`/product/${encodeURIComponent(product.id)}`}
                       cartId={`product-${product.id}`}
                       sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                      animationDelay={index * 60}
                     />
                   ))}
                 </div>
@@ -318,6 +344,64 @@ export default function Home() {
           </div>
         ) : (
           <ProductCardSkeletons count={4} className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-4" />
+        )}
+      </section>
+
+      <section className="mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6 lg:px-8">
+        <div className="mb-9 text-center">
+          <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#7e9d38]">A little orbit of favorites</p>
+          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#181a18] sm:text-3xl">Style in the round.</h2>
+          <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-muted">
+            Five standout picks, from match-day jerseys to handmade jewellery.
+          </p>
+        </div>
+        {storeReady ? (
+          circleProducts.length ? (
+            <div className="grid grid-cols-2 justify-items-center gap-5 sm:grid-cols-3 sm:gap-6 lg:grid-cols-5">
+              {circleProducts.map((product, index) => (
+                <Link
+                  key={product.id}
+                  href={`/product/${encodeURIComponent(product.id)}`}
+                  style={{ animationDelay: `${index * 70}ms` }}
+                  className={`home-product-card-enter group relative mx-auto aspect-square w-full max-w-[220px] overflow-hidden rounded-full border-[5px] border-white bg-[#171b18] shadow-[0_14px_38px_rgba(23,27,24,0.12)] transition duration-500 hover:-translate-y-2 hover:shadow-[0_24px_54px_rgba(23,27,24,0.2)] ${circleProducts.length === 5 && index === 4 ? "col-span-2 sm:col-span-1" : ""}`}
+                >
+                  <Image
+                    src={product.image}
+                    alt={product.name}
+                    fill
+                    sizes="(max-width: 640px) 45vw, (max-width: 1024px) 28vw, 18vw"
+                    unoptimized={product.image.startsWith("data:")}
+                    className="object-cover transition duration-700 ease-out group-hover:scale-110"
+                  />
+                  <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#101410]/95 via-[#101410]/20 to-[#101410]/5" />
+                  <span className="absolute left-1/2 top-4 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/25 bg-[#171b18]/35 px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-[0.14em] text-white backdrop-blur-md">
+                    {product.category}
+                  </span>
+                  <div
+                    aria-hidden="true"
+                    className="circle-card-orbit pointer-events-none absolute inset-2 rounded-full border border-white/40 transition duration-500 group-hover:inset-4 group-hover:border-primary/80"
+                  >
+                    <span className="circle-card-orbit-dash absolute -inset-[2px] rounded-full border-2 border-transparent border-t-primary border-r-white/90" />
+                  </div>
+                  <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 px-5 pb-7 text-left text-white">
+                    <div className="min-w-0">
+                      <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-white/70">Featured pick · 0{index + 1}</p>
+                      <h3 className="mt-1 line-clamp-2 text-sm font-extrabold leading-5 sm:text-base">{product.name}</h3>
+                    </div>
+                    <span aria-hidden="true" className="circle-card-button grid size-9 shrink-0 place-items-center rounded-full bg-primary text-lg text-[#171b18]">
+                      ↗
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <p className="rounded-2xl border border-dashed border-border bg-white p-8 text-center text-sm text-muted">
+              Jersey and jewellery picks will appear here when they are in the catalog.
+            </p>
+          )
+        ) : (
+          <CircleProductSkeletons />
         )}
       </section>
     </div>

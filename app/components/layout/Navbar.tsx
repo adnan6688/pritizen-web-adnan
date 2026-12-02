@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/app/context/StoreContext";
 import { useClientMounted } from "@/app/utils/useClientMounted";
 
@@ -10,6 +10,20 @@ export default function Navbar() {
   const { cart } = useStore();
   const mounted = useClientMounted();
   const cartCount = mounted ? cart.reduce((total, item) => total + item.quantity, 0) : 0;
+  const previousCartCount = useRef<number | null>(null);
+  const [cartAnimationKey, setCartAnimationKey] = useState(0);
+
+  useEffect(() => {
+    if (!mounted) return;
+    if (previousCartCount.current === null) {
+      previousCartCount.current = cartCount;
+      return;
+    }
+    if (cartCount > previousCartCount.current) {
+      setCartAnimationKey((current) => current + 1);
+    }
+    previousCartCount.current = cartCount;
+  }, [cartCount, mounted]);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-white/10 bg-[#171b18]/95 shadow-[0_8px_30px_rgba(23,27,24,0.10)] backdrop-blur-xl">
@@ -64,10 +78,15 @@ export default function Navbar() {
         <div className="hidden items-center gap-2 md:flex">
           <Link
             href="/cart"
+            data-cart-link="true"
             className="rounded-full border border-white/15 px-4 py-2.5 text-sm font-semibold text-white transition hover:border-white/30 hover:bg-white/5"
           >
             Cart
-            <span className="ml-2 rounded-full bg-white/10 px-2 py-0.5 text-xs text-primary">
+            <span
+              key={cartAnimationKey}
+              data-cart-count="true"
+              className={`ml-2 inline-block rounded-full bg-white/10 px-2 py-0.5 text-xs text-primary ${cartAnimationKey ? "cart-count-pop" : ""}`}
+            >
               {cartCount}
             </span>
           </Link>
@@ -94,9 +113,17 @@ export default function Navbar() {
         <div className="flex items-center gap-2 md:hidden">
           <Link
             href="/cart"
+            data-cart-link="true"
             className="rounded-full border border-white/15 px-3 py-2 text-xs font-bold text-white"
           >
-            Cart ({cartCount})
+            Cart{" "}
+            <span
+              key={cartAnimationKey}
+              data-cart-count="true"
+              className={`inline-block rounded-full bg-white/10 px-1.5 py-0.5 ${cartAnimationKey ? "cart-count-pop" : ""}`}
+            >
+              ({cartCount})
+            </span>
           </Link>
           <button
             onClick={() => setMenuOpen(!menuOpen)}
