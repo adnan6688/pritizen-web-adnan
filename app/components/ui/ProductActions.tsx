@@ -1,23 +1,45 @@
 "use client";
 
+import Link from "next/link";
 import { useStore } from "@/app/context/StoreContext";
 
 type Props = {
   id: string;
+  productId?: string;
   name: string;
   price: number;
   image: string;
+  stock?: number;
+  href: string;
+  requiresOptions?: boolean;
 };
 
-export default function ProductActions({ id, name, price, image }: Props) {
-  const { addToCart } = useStore();
+export default function ProductActions({ id, productId, name, price, image, stock, href, requiresOptions = false }: Props) {
+  const { addToCart, cart } = useStore();
+  const quantityInCart = cart
+    .filter((item) => item.productId === productId)
+    .reduce((total, item) => total + item.quantity, 0);
+  const outOfStock = typeof stock === "number" && (stock <= 0 || quantityInCart >= stock);
+
+  if (requiresOptions) {
+    return (
+      <Link
+        href={href}
+        aria-label={`Choose options for ${name}`}
+        className="glass-button grid size-10 shrink-0 place-items-center rounded-full bg-[#171b18] text-white transition hover:bg-primary hover:text-[#171b18]"
+      >
+        <span aria-hidden="true" className="text-xl leading-none">+</span>
+      </Link>
+    );
+  }
 
   return (
     <button
       type="button"
       aria-label={`Add ${name} to cart`}
-      onClick={() => addToCart({ id, name, price, image })}
-      className="glass-button grid size-10 shrink-0 place-items-center rounded-full bg-[#171b18] text-white transition hover:bg-primary hover:text-[#171b18]"
+      disabled={outOfStock}
+      onClick={() => addToCart({ id, productId, name, price, image, stock })}
+      className="glass-button grid size-10 shrink-0 place-items-center rounded-full bg-[#171b18] text-white transition hover:bg-primary hover:text-[#171b18] disabled:cursor-not-allowed disabled:bg-[#d8dad4] disabled:text-[#777d73]"
     >
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="size-[18px]">
         <path strokeLinecap="round" strokeLinejoin="round" d="M5 8h14l-1 12H6L5 8Z" />

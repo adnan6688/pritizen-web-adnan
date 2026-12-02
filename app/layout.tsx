@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { Manrope } from "next/font/google";
+import { Suspense } from "react";
 import "./globals.css";
-import Navbar from "./components/layout/Navbar";
-import Footer from "./components/layout/Footer";
+import StorefrontShell from "./components/layout/StorefrontShell";
 import { StoreProvider } from "./context/StoreContext";
 
 
@@ -26,15 +26,16 @@ export default function RootLayout({
     <html
       lang="bn"
       className={`${manrope.variable} h-full antialiased`}
+      data-scroll-behavior="smooth"
     >
       <body
         className="flex min-h-screen flex-col bg-background text-foreground"
         suppressHydrationWarning
       >
         <StoreProvider>
-          <Navbar />
-          <main className="flex-1">{children}</main>
-          <Footer />
+          <Suspense fallback={<main className="flex-1">{children}</main>}>
+            <StorefrontShell>{children}</StorefrontShell>
+          </Suspense>
         </StoreProvider>
       </body>
     </html>

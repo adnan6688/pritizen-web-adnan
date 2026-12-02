@@ -3,6 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useStore } from "@/app/context/StoreContext";
+import { formatStoreItemOptions } from "@/app/utils/productOptions";
+import { useClientMounted } from "@/app/utils/useClientMounted";
 
 const starterCategories = [
   {
@@ -32,9 +34,11 @@ const starterCategories = [
 ];
 
 export default function CartPage() {
-  const { cart, removeFromCart, updateQuantity } = useStore();
-  const itemCount = cart.reduce((total, item) => total + item.quantity, 0);
-  const subtotal = cart.reduce((total, item) => total + item.price * item.quantity, 0);
+  const { cart, removeFromCart, updateQuantity, hydrated } = useStore();
+  const mounted = useClientMounted();
+  const visibleCart = mounted && hydrated ? cart : [];
+  const itemCount = visibleCart.reduce((total, item) => total + item.quantity, 0);
+  const subtotal = visibleCart.reduce((total, item) => total + item.price * item.quantity, 0);
 
   return (
     <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
@@ -49,7 +53,7 @@ export default function CartPage() {
         </div>
       </div>
 
-      {cart.length === 0 ? (
+      {visibleCart.length === 0 ? (
         <section className="grid overflow-hidden rounded-[2rem] border border-border bg-white lg:grid-cols-[0.9fr_1.1fr]">
           <div className="relative flex min-h-[350px] flex-col justify-between overflow-hidden bg-[#171b18] p-7 text-white sm:p-10">
             <div aria-hidden="true" className="absolute -right-24 -top-24 h-72 w-72 rounded-full border-[48px] border-white/[0.04]" />
@@ -112,7 +116,7 @@ export default function CartPage() {
       ) : (
         <div className="grid items-start gap-8 lg:grid-cols-[1fr_350px]">
           <section aria-label="Items in your cart" className="space-y-4">
-            {cart.map((item) => (
+            {visibleCart.map((item) => (
               <article
                 key={item.id}
                 className="grid grid-cols-[88px_1fr] gap-4 rounded-3xl border border-border bg-white p-3 sm:grid-cols-[128px_1fr_auto] sm:gap-5 sm:p-5"
@@ -129,9 +133,9 @@ export default function CartPage() {
                 <div className="min-w-0 py-1">
                   <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#7e9d38]">Your pick</p>
                   <h2 className="mt-1 font-bold sm:text-lg">{item.name}</h2>
-                  {item.size && (
-                    <p className="mt-1 text-xs font-bold text-muted">Size: {item.size}</p>
-                  )}
+                  {formatStoreItemOptions(item).map((option) => (
+                    <p key={option} className="mt-1 text-xs font-bold text-muted">{option}</p>
+                  ))}
                   <p className="mt-1 text-sm font-bold">৳{item.price.toLocaleString("en-US")}</p>
                   <div className="mt-4 flex flex-wrap items-center gap-3">
                     <div className="flex items-center rounded-[1.25rem] border border-border bg-[#f7f8f4] p-1">
@@ -177,9 +181,9 @@ export default function CartPage() {
               <span className="font-bold">৳{subtotal.toLocaleString("en-US")}</span>
             </div>
             <p className="mt-4 text-xs leading-5 text-white/50">Shipping and any applicable fees are confirmed during checkout.</p>
-            <button type="button" className="mt-6 h-12 w-full rounded-full bg-primary text-sm font-bold text-[#171b18] transition hover:bg-[#b9dc62]">
+            <Link href="/checkout" className="mt-6 flex h-12 w-full items-center justify-center rounded-full bg-primary text-sm font-bold text-[#171b18] transition hover:bg-[#b9dc62]">
               Proceed to checkout <span aria-hidden="true">↗</span>
-            </button>
+            </Link>
             <Link href="/shop" className="mt-4 block text-center text-xs font-bold text-white/70 transition hover:text-white">
               Continue browsing
             </Link>

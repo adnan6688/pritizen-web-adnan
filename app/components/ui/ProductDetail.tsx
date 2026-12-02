@@ -5,22 +5,50 @@ import Link from "next/link";
 import { useState, type MouseEvent } from "react";
 import { useStore } from "@/app/context/StoreContext";
 import type { Product } from "@/app/data/products";
+import ProductCard from "./ProductCard";
+import ProductReviewForm from "./ProductReviewForm";
 import ProductTags from "./ProductTags";
+import { getProductOptions, getProductSpecifications } from "@/app/utils/productOptions";
 
 export default function ProductDetail({ product }: { product: Product }) {
+  const productOptions = getProductOptions(product);
+  const productSpecifications = getProductSpecifications(product);
   const [selectedImage, setSelectedImage] = useState(0);
-  const [selectedViews, setSelectedViews] = useState<Set<number>>(() => new Set([0]));
-  const [selectedSize, setSelectedSize] = useState(product.category === "Jerseys" ? "M" : "");
+  const [selectedOptions, setSelectedOptions] = useState<Record<string, string>>(() =>
+    Object.fromEntries(productOptions.map((option) => [option.name, option.values[0]])),
+  );
   const [quantity, setQuantity] = useState(1);
-  const { addToCart } = useStore();
+  const { addToCart, cart, reviews, orders, products, hydrated } = useStore();
+  const productReviews = reviews.filter((review) =>
+    review.productId === product.id && review.moderationStatus === "approved",
+  );
+  const pendingReviewCount = reviews.filter((review) =>
+    review.productId === product.id && review.moderationStatus === "pending",
+  ).length;
+  const averageRating = productReviews.length
+    ? productReviews.reduce((total, review) => total + review.rating, 0) / productReviews.length
+    : 0;
+  const reviewableOrders = orders.filter((order) =>
+    order.status === "handed-over"
+    && !reviews.some((review) => review.orderId === order.id && review.productId === product.id)
+    && order.items.some((item) =>
+      item.id === `product-${product.id}` || item.id.startsWith(`product-${product.id}-`),
+    ),
+  );
+  const relatedProducts = [
+    ...products.filter((item) => item.category === product.category && item.id !== product.id),
+    ...products.filter((item) => item.category !== product.category),
+  ].slice(0, 4);
+  const outOfStock = typeof product.stock === "number" && product.stock <= 0;
+  const cartQuantity = cart
+    .filter((item) => item.productId === product.id)
+    .reduce((total, item) => total + item.quantity, 0);
+  const remainingStock = typeof product.stock === "number"
+    ? Math.max(0, product.stock - cartQuantity)
+    : Number.MAX_SAFE_INTEGER;
 
   const selectView = (index: number) => {
     setSelectedImage(index);
-    if (selectedViews.has(index)) return;
-    const next = new Set(selectedViews);
-    next.add(index);
-    setSelectedViews(next);
-    setQuantity((current) => current + 1);
   };
 
   const handleHover = (event: MouseEvent<HTMLDivElement>) => {
@@ -31,13 +59,24 @@ export default function ProductDetail({ product }: { product: Product }) {
   };
 
   const addItem = () => {
+    const optionKey = Object.keys(selectedOptions).length
+      ? `-options-${encodeURIComponent(JSON.stringify(selectedOptions))}`
+      : "";
+    const selectedSize = Object.entries(selectedOptions).find(([name]) => name.toLowerCase() === "size")?.[1];
+    const selectedColor = Object.entries(selectedOptions).find(([name]) =>
+      ["color", "colour"].includes(name.toLowerCase()),
+    )?.[1];
     for (let index = 0; index < quantity; index += 1) {
       addToCart({
-        id: `product-${product.id}${selectedSize ? `-${selectedSize}` : ""}`,
+        id: `product-${product.id}${optionKey}`,
+        productId: product.id,
         name: product.name,
         price: product.price,
         image: product.image,
+        options: Object.keys(selectedOptions).length ? selectedOptions : undefined,
         size: selectedSize || undefined,
+        color: selectedColor || undefined,
+        stock: product.stock,
       });
     }
   };
@@ -62,7 +101,7 @@ export default function ProductDetail({ product }: { product: Product }) {
               src={product.images[selectedImage]}
               alt={`${product.name} view ${selectedImage + 1}`}
               fill
-              priority
+              loading="eager"
               sizes="(max-width: 1024px) 100vw, 55vw"
               className="object-cover"
             />
@@ -96,6 +135,7 @@ export default function ProductDetail({ product }: { product: Product }) {
           <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
             {product.name}
           </h1>
+          {product.subtitle && <p className="mt-2 text-sm text-muted">{product.subtitle}</p>}
           {product.club && (
             <p className="mt-2 text-sm font-semibold text-muted">{product.club}</p>
           )}
@@ -116,35 +156,74 @@ export default function ProductDetail({ product }: { product: Product }) {
             {product.description}
           </p>
 
-          {product.category === "Jerseys" && (
-            <div className="mt-7">
-              <div className="flex items-center justify-between">
-                <p className="text-sm font-bold">Choose size</p>
-                <button type="button" className="text-xs font-bold text-muted underline underline-offset-4">Size guide</button>
-              </div>
-              <div className="mt-3 grid grid-cols-4 gap-2">
-                {["M", "L", "XL", "XXL"].map((size) => (
-                  <button
-                    key={size}
-                    type="button"
-                    onClick={() => setSelectedSize(size)}
-                    className={`h-12 rounded-xl border text-sm font-bold transition ${selectedSize === size ? "border-[#181a18] bg-[#181a18] text-white" : "border-border bg-white hover:border-primary"}`}
+          {productSpecifications.some((specification) =>
+            specification.valueType !== "dropdown" && specification.name && specification.value,
+          ) && (
+            <dl className="mt-5 grid gap-2 rounded-2xl bg-[#f7f8f4] p-4 sm:grid-cols-2">
+              {productSpecifications
+                .filter((specification) =>
+                  specification.valueType !== "dropdown" && specification.name && specification.value,
+                )
+                .map((specification) => (
+                  <div
+                    key={specification.name}
+                    data-specification-type={specification.valueType ?? "text"}
+                    className="flex justify-between gap-3 text-xs"
                   >
-                    {size}
-                  </button>
+                    <dt className="font-bold text-muted">{specification.name}</dt>
+                    <dd className={`text-right font-semibold ${specification.valueType === "textarea" ? "whitespace-pre-wrap" : ""}`}>
+                      {specification.value}
+                    </dd>
+                  </div>
                 ))}
-              </div>
-            </div>
+            </dl>
           )}
+
+          {outOfStock && (
+            <p className="mt-5 inline-flex rounded-full bg-[#fde8e7] px-3 py-1.5 text-xs font-extrabold text-[#b42318]">
+              Out of stock
+            </p>
+          )}
+
+          {productOptions.map((option) => {
+            const isSizeOption = option.name.trim().toLowerCase() === "size";
+            return (
+              <fieldset key={option.name} className="mt-7">
+                <legend className="text-sm font-bold">
+                  {isSizeOption ? "Choose size" : `Choose ${option.name.toLowerCase()}`}
+                </legend>
+                <div role="group" aria-label={`${option.name} options`} className="mt-3 grid grid-cols-4 gap-2">
+                  {option.values.map((value) => {
+                    const isSelected = selectedOptions[option.name] === value;
+                    return (
+                      <button
+                        key={value}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => setSelectedOptions((current) => ({ ...current, [option.name]: value }))}
+                        className={`h-12 rounded-xl border text-sm font-bold transition ${
+                          isSelected
+                            ? "border-[#181a18] bg-[#181a18] text-white"
+                            : "border-border bg-white hover:border-primary"
+                        }`}
+                      >
+                        {value}
+                      </button>
+                    );
+                  })}
+                </div>
+              </fieldset>
+            );
+          })}
 
           <div className="mt-7 flex gap-3">
             <div className="flex h-12 items-center rounded-[1.25rem] border border-border bg-white p-1">
               <button type="button" aria-label="Decrease quantity" onClick={() => setQuantity((value) => Math.max(1, value - 1))} className="grid h-10 w-9 place-items-center rounded-[0.75rem] text-lg hover:bg-[#f1f3ed]">−</button>
               <span className="w-8 text-center text-sm font-bold">{quantity}</span>
-              <button type="button" aria-label="Increase quantity" onClick={() => setQuantity((value) => value + 1)} className="grid h-10 w-9 place-items-center rounded-[0.75rem] text-lg hover:bg-[#f1f3ed]">+</button>
+              <button type="button" aria-label="Increase quantity" onClick={() => setQuantity((value) => Math.min(remainingStock, value + 1))} disabled={quantity >= remainingStock} className="grid h-10 w-9 place-items-center rounded-[0.75rem] text-lg hover:bg-[#f1f3ed] disabled:opacity-40">+</button>
             </div>
-            <button type="button" onClick={addItem} className="h-12 flex-1 rounded-full bg-[#181a18] px-5 text-sm font-bold text-white transition hover:bg-primary hover:text-[#181a18]">
-              Add to cart
+            <button type="button" onClick={addItem} disabled={outOfStock || remainingStock < 1} className="h-12 flex-1 rounded-full bg-[#181a18] px-5 text-sm font-bold text-white transition hover:bg-primary hover:text-[#181a18] disabled:cursor-not-allowed disabled:bg-[#d8dad4] disabled:text-[#777d73]">
+              {outOfStock ? "Out of stock" : remainingStock < 1 ? "Stock limit reached" : "Add to cart"}
             </button>
           </div>
 
@@ -160,6 +239,111 @@ export default function ProductDetail({ product }: { product: Product }) {
           </div>
         </section>
       </div>
+
+      <section id="reviews" className="mt-16 border-t border-border pt-12" aria-labelledby="reviews-title">
+        <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12">
+          <div>
+            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#7e9d38]">
+              Real stories, shared with care
+            </p>
+            <h2 id="reviews-title" className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
+              Customer reviews
+            </h2>
+            <div className="mt-5 flex items-center gap-3">
+              <span className="text-3xl font-extrabold text-[#1b211a]">
+                {productReviews.length ? averageRating.toFixed(1) : "—"}
+              </span>
+              <div>
+                <p aria-label={`${averageRating.toFixed(1)} out of 5 stars`} className="tracking-widest text-[#dfa927]">
+                  {"★".repeat(Math.round(averageRating))}{"☆".repeat(5 - Math.round(averageRating))}
+                </p>
+                <p className="text-xs text-muted">
+                  {hydrated
+                    ? `${productReviews.length} ${productReviews.length === 1 ? "review" : "reviews"}`
+                    : "Loading reviews"}
+                </p>
+              </div>
+            </div>
+
+            {reviewableOrders.length > 0 ? (
+              <div className="mt-7 space-y-4">
+                {reviewableOrders.map((order) => (
+                  <ProductReviewForm key={order.id} order={order} productId={product.id} />
+                ))}
+              </div>
+            ) : (
+              <p className="mt-7 rounded-2xl border border-[#e7ebdb] bg-[#f7f9f2] p-4 text-sm leading-6 text-[#555d4b]">
+                {pendingReviewCount > 0
+                  ? "Your review is waiting for store approval."
+                  : "Reviewing is available after this product is handed over to you."}
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-3">
+            {productReviews.length === 0 ? (
+              <div className="flex min-h-44 items-center justify-center rounded-3xl border border-dashed border-[#d9ddd2] bg-[#f7f8f4] p-8 text-center">
+                <div>
+                  <p className="text-lg font-bold text-[#3b4235]">Be the first to share.</p>
+                  <p className="mt-2 text-sm text-muted">Your experience can help someone find their next favourite.</p>
+                </div>
+              </div>
+            ) : (
+              productReviews.map((review) => (
+                <article key={review.id} className="rounded-3xl border border-border bg-white p-5 sm:p-6">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <span className="grid size-10 place-items-center rounded-full bg-[#edf4df] text-sm font-extrabold text-[#516a27]">
+                        {review.customerName.charAt(0).toUpperCase()}
+                      </span>
+                      <div>
+                        <h3 className="text-sm font-extrabold">{review.customerName}</h3>
+                        <p className="mt-0.5 text-xs text-muted">
+                          {new Date(review.createdAt).toLocaleDateString("en-BD", {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                          })}
+                        </p>
+                      </div>
+                    </div>
+                    <span aria-label={`${review.rating} out of 5 stars`} className="tracking-widest text-[#dfa927]">
+                      {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}
+                    </span>
+                  </div>
+                  <p className="mt-4 whitespace-pre-wrap text-sm leading-6 text-[#555b52]">{review.message}</p>
+                </article>
+              ))
+            )}
+          </div>
+        </div>
+      </section>
+
+      {relatedProducts.length > 0 && (
+        <section className="mt-16 border-t border-border pt-12" aria-labelledby="related-products-title">
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#7e9d38]">Picked for you</p>
+              <h2 id="related-products-title" className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
+                You might also like
+              </h2>
+            </div>
+            <Link href="/shop" className="text-sm font-bold underline decoration-primary decoration-2 underline-offset-4">
+              Browse everything
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-4">
+            {relatedProducts.map((relatedProduct) => (
+              <ProductCard
+                key={relatedProduct.id}
+                product={relatedProduct}
+                href={`/product/${relatedProduct.id}`}
+                cartId={`product-${relatedProduct.id}`}
+              />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

@@ -20,6 +20,14 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Browser-only commerce demo
+
+The checkout, customer reviews, order tracking, and `/admin` store workspace are browser-only prototypes. Products, categories, orders, reviews, and payment screenshots are stored in the current browser's local storage; they are not sent to the store or shared between devices. The admin page has no authentication and must not be used for real customer data.
+
+The admin workspace can manage product images and typed specifications (text, textarea, or dropdown with comma-separated product-specific choices), along with categories (including category images shown on the homepage) and image-free subcategories, stock, paginated product/customer/order tables, order statuses, review approvals, and demo sales. Text and textarea values display as product details; customers choose dropdown values on the product page, and those selections follow items into carts and orders. Orders reduce local stock when placed; rejecting an order restores it. Reviews can be submitted only for handed-over products and appear publicly only after approval.
+
+To display a merchant payment number in checkout, set `NEXT_PUBLIC_MERCHANT_PAYMENT_NUMBER` in `.env.local` and restart the development server. This only displays the number; it does not process or verify payments. Connect an authenticated backend and payment provider before accepting real orders.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

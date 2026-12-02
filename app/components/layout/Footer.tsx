@@ -54,7 +54,7 @@ export default function Footer() {
             <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Account & Help</h3>
             <ul className="mt-4 space-y-3 text-sm text-white/65">
               <li>
-                <Link href="/dashboard" className="transition hover:text-white">My Orders</Link>
+                <Link href="/orders" className="transition hover:text-white">My Orders</Link>
               </li>
               <li>
                 <Link href="/cart" className="transition hover:text-white">Shopping Cart</Link>
