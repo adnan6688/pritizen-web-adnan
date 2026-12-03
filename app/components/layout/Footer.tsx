@@ -8,7 +8,7 @@ export default function Footer() {
           <div>
             <Link
               href="/"
-              className="flex items-center gap-2.5 text-xl font-bold tracking-tight"
+              className="flex items-center gap-2.5 text-xl font-bold tracking-normal"
             >
               <span className="font-serif text-lg font-bold tracking-[0.14em]">PRITIZEN</span>
             </Link>

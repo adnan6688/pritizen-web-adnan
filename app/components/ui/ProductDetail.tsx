@@ -136,7 +136,7 @@ export default function ProductDetail({ product }: { product: Product }) {
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#7e9d38]">
             {product.subcategory}
           </p>
-          <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">
+          <h1 className="mt-3 text-3xl font-bold leading-tight tracking-normal sm:text-4xl">
             {product.name}
           </h1>
           {product.subtitle && <p className="mt-2 text-sm text-muted">{product.subtitle}</p>}
@@ -247,10 +247,10 @@ export default function ProductDetail({ product }: { product: Product }) {
       <section id="reviews" className="mt-16 border-t border-border pt-12" aria-labelledby="reviews-title">
         <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12">
           <div>
-            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#7e9d38]">
+            <p className="text-xs font-extrabold uppercase tracking-normal text-[#7e9d38]">
               Real stories, shared with care
             </p>
-            <h2 id="reviews-title" className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
+            <h2 id="reviews-title" className="mt-2 text-2xl font-extrabold tracking-normal sm:text-3xl">
               Customer reviews
             </h2>
             <div className="mt-5 flex items-center gap-3">
@@ -327,8 +327,8 @@ export default function ProductDetail({ product }: { product: Product }) {
         <section className="mt-16 border-t border-border pt-12" aria-labelledby="related-products-title">
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#7e9d38]">Picked for you</p>
-              <h2 id="related-products-title" className="mt-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
+              <p className="text-xs font-extrabold uppercase tracking-normal text-[#7e9d38]">Picked for you</p>
+              <h2 id="related-products-title" className="mt-2 text-2xl font-extrabold tracking-normal sm:text-3xl">
                 You might also like
               </h2>
             </div>

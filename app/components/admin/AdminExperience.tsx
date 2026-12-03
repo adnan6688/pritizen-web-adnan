@@ -61,8 +61,8 @@ export default function AdminExperience({
         <div className="mx-auto max-w-[1440px]">
           <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
             <div>
-              <p className="text-sm font-extrabold uppercase tracking-[0.2em] text-[#6e7c56]">Pritizen · local demo</p>
-              <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Store admin</h1>
+              <p className="text-sm font-extrabold uppercase tracking-normal text-[#6e7c56]">Pritizen · local demo</p>
+              <h1 className="mt-2 text-3xl font-extrabold tracking-normal sm:text-4xl">Store admin</h1>
               <p className="mt-2 text-sm text-muted">Catalog, orders, stock and customer reviews in one place.</p>
             </div>
             <Link href="/shop" className="rounded-full border border-border bg-white px-4 py-2.5 text-sm font-bold transition hover:border-primary">

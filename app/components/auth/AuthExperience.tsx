@@ -191,7 +191,7 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
             <p className="text-[10px] font-extrabold uppercase tracking-[0.24em] text-[#d0d5bd]">
               {copy.eyebrow}
             </p>
-            <h1 className="mt-4 max-w-sm text-3xl font-extrabold leading-[1.12] tracking-tight sm:text-4xl lg:text-[3.25rem]">
+            <h1 className="mt-4 max-w-sm text-3xl font-extrabold leading-[1.12] tracking-normal sm:text-4xl lg:text-[3.25rem]">
               {copy.title}
             </h1>
             <p className="mt-4 max-w-sm text-sm leading-7 text-white/65 sm:text-base">
@@ -235,13 +235,13 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
         <div className="flex items-center justify-center px-6 py-10 sm:px-12 sm:py-12 lg:px-14">
           <div className="w-full max-w-[420px]">
             <div className="mb-8">
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#6e7c56]">
+              <p className="text-[10px] font-extrabold uppercase tracking-normal text-[#6e7c56]">
                 {mode === "login" && "Your account"}
                 {mode === "register" && "Join the community"}
                 {mode === "forgot" && "Account recovery"}
                 {mode === "reset" && "Set a new password"}
               </p>
-              <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#1b211a] sm:text-[1.8rem]">
+              <h2 className="mt-2 text-2xl font-extrabold tracking-normal text-[#1b211a] sm:text-[1.8rem]">
                 {mode === "login" && "Sign in"}
                 {mode === "register" && "Create your account"}
                 {mode === "forgot" && "Forgot your password?"}

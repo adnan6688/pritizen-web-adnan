@@ -57,8 +57,8 @@ export default function CartPage() {
     <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7e9d38]">Your selection</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Shopping cart</h1>
+          <p className="text-xs font-bold uppercase tracking-normal text-[#7e9d38]">Your selection</p>
+          <h1 className="mt-2 text-3xl font-bold tracking-normal sm:text-4xl">Shopping cart</h1>
           <p className="mt-2 text-sm text-muted">Good finds, all gathered in one place.</p>
         </div>
         <div className="rounded-full border border-border bg-white px-4 py-2 text-sm font-bold">
@@ -72,11 +72,11 @@ export default function CartPage() {
             <div aria-hidden="true" className="absolute -right-24 -top-24 h-72 w-72 rounded-full border-[48px] border-white/[0.04]" />
             <div aria-hidden="true" className="absolute -bottom-20 -left-20 h-56 w-56 rounded-full bg-primary/[0.08]" />
             <div className="relative z-10">
-              <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.2em] text-primary">
+              <p className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-normal text-primary">
                 <span className="h-2 w-2 rounded-full bg-primary" />
                 A little room for something lovely
               </p>
-              <h2 className="mt-6 max-w-md text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl">
+              <h2 className="mt-6 max-w-md text-4xl font-bold leading-[1.08] tracking-normal sm:text-5xl">
                 Your next favourite starts <span className="text-primary">here.</span>
               </h2>
               <p className="mt-5 max-w-sm text-sm leading-6 text-white/65">
@@ -89,14 +89,14 @@ export default function CartPage() {
                 Explore the shop <span aria-hidden="true">↗</span>
               </Link>
             </div>
-            <p className="relative z-10 mt-10 text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">
+            <p className="relative z-10 mt-10 text-[10px] font-bold uppercase tracking-normal text-white/40">
               Pritizen · Find your kind of special
             </p>
           </div>
 
           <div className="relative min-h-[370px] overflow-hidden bg-[#edf4df] sm:min-h-[430px]">
             <div aria-hidden="true" className="absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/55 sm:h-80 sm:w-80" />
-            <p className="absolute right-6 top-6 z-10 text-[10px] font-bold uppercase tracking-[0.2em] text-[#687b45] sm:right-8 sm:top-8">
+            <p className="absolute right-6 top-6 z-10 text-[10px] font-bold uppercase tracking-normal text-[#687b45] sm:right-8 sm:top-8">
               A few places to start
             </p>
             {starterCategories.map((item) => (
@@ -192,7 +192,7 @@ export default function CartPage() {
           </section>
 
           <aside className="h-fit rounded-3xl bg-[#171b18] p-6 text-white lg:sticky lg:top-24">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary">Almost yours</p>
+            <p className="text-[10px] font-bold uppercase tracking-normal text-primary">Almost yours</p>
             <h2 className="mt-2 text-xl font-bold">Order summary</h2>
             <div className="mt-6 flex justify-between border-b border-white/10 pb-4 text-sm">
               <span className="text-white/60">Subtotal · {itemCount} {itemCount === 1 ? "item" : "items"}</span>

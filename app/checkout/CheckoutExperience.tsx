@@ -131,7 +131,7 @@ export default function CheckoutExperience() {
   if (cart.length === 0) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-20 text-center">
-        <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#7e9d38]">Nothing to check out yet</p>
+        <p className="text-xs font-extrabold uppercase tracking-normal text-[#7e9d38]">Nothing to check out yet</p>
         <h1 className="mt-3 text-3xl font-extrabold">Your cart is waiting for a little something.</h1>
         <Link href="/shop" className="mt-6 inline-flex rounded-full bg-[#1b211a] px-5 py-3 text-sm font-bold text-white hover:bg-primary hover:text-[#1b211a]">
           Find something lovely
@@ -144,8 +144,8 @@ export default function CheckoutExperience() {
     <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
       <div className="mb-8">
         <Link href="/cart" className="text-xs font-bold text-muted transition hover:text-[#1b211a]">← Back to cart</Link>
-        <p className="mt-5 text-xs font-extrabold uppercase tracking-[0.2em] text-[#7e9d38]">One last step</p>
-        <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">Delivery &amp; payment</h1>
+        <p className="mt-5 text-xs font-extrabold uppercase tracking-normal text-[#7e9d38]">One last step</p>
+        <h1 className="mt-2 text-3xl font-extrabold tracking-normal sm:text-4xl">Delivery &amp; payment</h1>
         <p className="mt-2 text-sm text-muted">Share where to send your order and how you’ve paid.</p>
       </div>
 
@@ -260,7 +260,7 @@ export default function CheckoutExperience() {
         </form>
 
         <aside className="rounded-3xl bg-[#1b211a] p-5 text-white sm:p-6 lg:sticky lg:top-24">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-primary">Your selection</p>
+          <p className="text-[10px] font-extrabold uppercase tracking-normal text-primary">Your selection</p>
           <h2 className="mt-2 text-xl font-extrabold">Order summary</h2>
           <div className="mt-5 max-h-[360px] space-y-4 overflow-auto pr-1">
             {cart.map((item) => (

@@ -31,8 +31,8 @@ export default function OrdersExperience() {
     <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#7e9d38]">Your order journey</p>
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight sm:text-4xl">My orders</h1>
+          <p className="text-xs font-extrabold uppercase tracking-normal text-[#7e9d38]">Your order journey</p>
+          <h1 className="mt-2 text-3xl font-extrabold tracking-normal sm:text-4xl">My orders</h1>
           <p className="mt-2 text-sm text-muted">Check what you ordered and follow every delivery step.</p>
         </div>
         <Link href="/shop" className="rounded-full border border-border bg-white px-4 py-2.5 text-sm font-bold transition hover:border-primary">
