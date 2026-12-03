@@ -57,7 +57,8 @@ export default function HeroBanner() {
                 fill
                 priority={index === 0}
                 sizes="100vw"
-                className="object-cover object-center"
+                className={`object-cover ${index === 0 ? "object-[center_60%]" : "object-center"
+                  }`}
               />
             </div>
           );
