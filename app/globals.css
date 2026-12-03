@@ -1,16 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f7f5f2;
-  --foreground: #181a18;
-  --surface: #ffffff;
-  --navy: #171b18;
-  --primary: #a8cf45;
-  --primary-hover: #91b838;
-  --secondary: #d6a85f;
-  --blush: #edf4df;
-  --muted: #6f746f;
-  --border: #e2e5df;
+  --background: #f7f2e7;
+  --foreground: #414a37;
+  --surface: #fffaf0;
+  --navy: #414a37;
+  --primary: #84916a;
+  --primary-hover: #6e7c56;
+  --secondary: #b7a16e;
+  --blush: #eeeddf;
+  --muted: #777767;
+  --border: #e5dfcf;
 }
 
 @theme inline {
@@ -30,15 +30,26 @@
 
 body {
   background:
-    radial-gradient(circle at 80% 10%, rgba(168, 207, 69, 0.08), transparent 24rem),
-    #f7f5f2;
-  color: #181a18;
+    radial-gradient(circle at 80% 10%, rgba(132, 145, 106, 0.1), transparent 24rem),
+    var(--background);
+  color: var(--foreground);
   font-family: var(--font-sans), Arial, Helvetica, sans-serif;
 }
 
+h1,
+h2,
+h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  letter-spacing: -0.02em;
+}
+
+.bg-white {
+  background-color: var(--surface);
+}
+
 ::selection {
-  background: #a8cf45;
-  color: #171b18;
+  background: #84916a;
+  color: #fffaf0;
 }
 
 html {
@@ -46,8 +57,8 @@ html {
 }
 
 .glass-card {
-  background-color: rgba(255, 255, 255, 0.62);
-  border-color: rgba(255, 255, 255, 0.78);
+  background-color: rgba(255, 250, 240, 0.82);
+  border-color: rgba(255, 250, 240, 0.92);
   backdrop-filter: blur(18px) saturate(145%);
   -webkit-backdrop-filter: blur(18px) saturate(145%);
 }

@@ -84,13 +84,13 @@ export default function CartPage() {
               </p>
               <Link
                 href="/shop"
-                className="mt-7 inline-flex items-center gap-3 rounded-full bg-primary px-5 py-3 text-sm font-bold text-[#171b18] transition hover:bg-[#b9dc62]"
+                className="mt-7 inline-flex items-center gap-3 rounded-full bg-primary px-5 py-3 text-sm font-bold text-[#171b18] transition hover:bg-primary-hover"
               >
                 Explore the shop <span aria-hidden="true">↗</span>
               </Link>
             </div>
             <p className="relative z-10 mt-10 text-[10px] font-bold uppercase tracking-[0.2em] text-white/40">
-              Kit&Craft · Find your kind of special
+              Pritizen · Find your kind of special
             </p>
           </div>
 
@@ -199,7 +199,7 @@ export default function CartPage() {
               <span className="font-bold">৳{subtotal.toLocaleString("en-US")}</span>
             </div>
             <p className="mt-4 text-xs leading-5 text-white/50">Shipping and any applicable fees are confirmed during checkout.</p>
-            <Link href="/checkout" className="mt-6 flex h-12 w-full items-center justify-center rounded-full bg-primary text-sm font-bold text-[#171b18] transition hover:bg-[#b9dc62]">
+            <Link href="/checkout" className="mt-6 flex h-12 w-full items-center justify-center rounded-full bg-primary text-sm font-bold text-[#171b18] transition hover:bg-primary-hover">
               Proceed to checkout <span aria-hidden="true">↗</span>
             </Link>
             <Link href="/shop" className="mt-4 block text-center text-xs font-bold text-white/70 transition hover:text-white">

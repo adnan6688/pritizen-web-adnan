@@ -50,7 +50,7 @@ export function OrderStatusView({ status }: { status: OrderStatus }) {
 
         return (
           <li key={stage.status} className="flex items-center gap-3 sm:block">
-            <span className={`grid size-9 shrink-0 place-items-center rounded-full text-xs font-extrabold ${complete || current ? "bg-[#a8cf45] text-[#1b211a]" : "bg-[#eef0e9] text-[#8b9086]"}`}>
+            <span className={`grid size-9 shrink-0 place-items-center rounded-full text-xs font-extrabold ${complete || current ? "bg-primary text-[#303929]" : "bg-[#eef0e9] text-[#8b9086]"}`}>
               {complete ? "✓" : `0${index + 1}`}
             </span>
             <div className="sm:mt-2">

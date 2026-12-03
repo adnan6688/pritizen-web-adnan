@@ -254,7 +254,7 @@ export default function CheckoutExperience() {
             Demo checkout: your order and payment screenshot are saved only in this browser. No payment is processed and the store cannot see this order online.
           </p>
 
-          <button type="submit" disabled={submitting} className="h-13 w-full rounded-full bg-[#a8cf45] px-6 py-3.5 text-sm font-extrabold text-[#1b211a] transition hover:bg-[#b9dc62] disabled:cursor-wait disabled:opacity-60">
+          <button type="submit" disabled={submitting} className="h-13 w-full rounded-full bg-primary px-6 py-3.5 text-sm font-extrabold text-[#303929] transition hover:bg-primary-hover disabled:cursor-wait disabled:opacity-60">
             {submitting ? "Saving your order…" : "Place order"}
           </button>
         </form>

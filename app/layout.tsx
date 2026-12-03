@@ -13,8 +13,8 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "Kit&Craft | Jerseys, Jewellery & Handmade Gifts",
-  description: "Explore football jerseys and thoughtfully made jewellery, bouquets and handcrafted gifts.",
+  title: "Pritizen | Handmade, Customised, Jersey & More",
+  description: "Shop handmade gifts, customised jewellery, flower bouquets and football jerseys from Pritizen by Prity & Diya.",
 };
 
 export default function RootLayout({

@@ -88,7 +88,7 @@ export default function AdminOverviewPanel({
                   <div
                     role="img"
                     aria-label={`${day.label}: ৳${day.amount.toLocaleString("en-US")} sales`}
-                    className={`w-full max-w-12 rounded-t-lg ${day.amount ? "bg-[#a8cf45]" : "bg-[#eef0e9]"}`}
+                    className={`w-full max-w-12 rounded-t-lg ${day.amount ? "bg-primary" : "bg-[#eef0e9]"}`}
                     style={{ height: `${height}%` }}
                   />
                   <span className="text-sm font-bold text-muted">{day.label}</span>

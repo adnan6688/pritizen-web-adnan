@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function Footer() {
   return (
-    <footer className="w-full bg-[#171b18] text-white">
+    <footer className="w-full bg-[#414a37] text-[#fffaf0]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>
@@ -10,13 +10,11 @@ export default function Footer() {
               href="/"
               className="flex items-center gap-2.5 text-xl font-bold tracking-tight"
             >
-              <span className="grid h-9 w-9 place-items-center rounded-[0.85rem] bg-primary text-sm text-[#171b18]">K</span>
-              <span>
-                Kit<span className="text-secondary">&</span>Craft
-              </span>
+              <span className="font-serif text-lg font-bold tracking-[0.14em]">PRITIZEN</span>
             </Link>
+            <p className="mt-2 font-serif text-sm italic text-white/70">by Prity &amp; Diya</p>
             <p className="mt-4 max-w-xs text-sm leading-6 text-white/60">
-              Football style and handmade gifts, thoughtfully selected for everyday moments and special occasions.
+              Handmade gifts, customised jewellery and football jerseys, thoughtfully made for every occasion.
             </p>
           </div>
 
@@ -67,7 +65,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col justify-between gap-4 border-t border-white/10 pt-6 text-xs sm:flex-row sm:items-center">
-          <p className="text-white/45">© 2026 Kit&Craft. All rights reserved.</p>
+          <p className="text-white/45">© 2026 Pritizen. All rights reserved.</p>
           <div className="flex gap-5 text-white/55">
             <Link href="/privacy" className="transition hover:text-white">Privacy Policy</Link>
             <Link href="/terms" className="transition hover:text-white">Terms of Service</Link>

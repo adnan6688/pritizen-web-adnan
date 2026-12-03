@@ -281,7 +281,7 @@ function ProductEditor({
           <legend className="mb-2 text-sm font-bold">Product tags</legend>
           <div className="flex flex-wrap gap-2">
             {editableTags.map((tag) => (
-              <label key={tag} className={`cursor-pointer rounded-full border px-3 py-2 text-sm font-bold ${tags.includes(tag) ? "border-[#a8cf45] bg-[#edf4df] text-[#465e1f]" : "border-border bg-white text-muted"}`}>
+              <label key={tag} className={`cursor-pointer rounded-full border px-3 py-2 text-sm font-bold ${tags.includes(tag) ? "border-primary bg-blush text-[#465e1f]" : "border-border bg-white text-muted"}`}>
                 <input
                   type="checkbox"
                   checked={tags.includes(tag)}
