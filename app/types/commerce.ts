@@ -4,6 +4,8 @@ export type StoreItem = {
   name: string;
   price: number;
   image: string;
+  customDesignDataUrl?: string;
+  customDesignFileName?: string;
   quantity: number;
   options?: Record<string, string>;
   size?: string;
@@ -54,9 +56,12 @@ export type CustomerOrder = {
   };
   payment: {
     method: PaymentMethod;
+    advanceMethod?: Exclude<PaymentMethod, "cash-on-delivery">;
     transactionId: string;
+    amountPaidUpfront: number;
     proofDataUrl?: string;
     proofFileName?: string;
   };
+  deliveryFee: number;
   status: OrderStatus;
 };

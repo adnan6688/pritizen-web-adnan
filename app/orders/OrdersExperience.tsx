@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useStore } from "@/app/context/StoreContext";
 import { OrderStatusBadge, OrderStatusView } from "@/app/components/orders/OrderStatusView";
+import ImagePreview from "@/app/components/ui/ImagePreview";
 import { formatStoreItemOptions } from "@/app/utils/productOptions";
 import { useClientMounted } from "@/app/utils/useClientMounted";
 
@@ -33,7 +33,7 @@ export default function OrdersExperience() {
         <div>
           <p className="text-xs font-extrabold uppercase tracking-normal text-[#7e9d38]">Your order journey</p>
           <h1 className="mt-2 text-3xl font-extrabold tracking-normal sm:text-4xl">My orders</h1>
-          <p className="mt-2 text-sm text-muted">Check what you ordered and follow every delivery step.</p>
+          <p className="mt-2 text-sm text-muted">Check your selected product photos and follow each delivery step.</p>
         </div>
         <Link href="/shop" className="rounded-full border border-border bg-white px-4 py-2.5 text-sm font-bold transition hover:border-primary">
           Keep browsing
@@ -87,12 +87,32 @@ export default function OrdersExperience() {
                         : undefined;
                       return (
                         <div key={item.id} className="flex items-center gap-3 rounded-xl bg-[#f7f8f4] p-2.5">
-                          <div className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-white">
-                            <Image src={item.image} alt={item.name} fill sizes="48px" className="object-cover" />
-                          </div>
+                          <ImagePreview
+                            src={item.image}
+                            alt={`${item.name} product`}
+                            width={48}
+                            height={48}
+                            className="block size-12 shrink-0 overflow-hidden rounded-lg bg-white"
+                            imageClassName="size-full object-cover"
+                          />
                           <div className="min-w-0 flex-1">
                             <p className="line-clamp-1 text-xs font-bold">{item.name}</p>
                             <p className="mt-1 text-[10px] text-muted">Qty {item.quantity}{formatStoreItemOptions(item).length ? ` · ${formatStoreItemOptions(item).join(" · ")}` : ""}</p>
+                            {item.customDesignDataUrl && (
+                              <div className="mt-2 flex items-center gap-2">
+                                <ImagePreview
+                                  src={item.customDesignDataUrl}
+                                  alt={`Your design reference for ${item.name}`}
+                                  width={40}
+                                  height={40}
+                                  className="block size-10 shrink-0 overflow-hidden rounded-md"
+                                  imageClassName="size-full object-cover"
+                                />
+                                <span className="min-w-0 truncate text-[10px] font-bold text-[#5b742b]">
+                                  Your design: {item.customDesignFileName || "Reference image"}
+                                </span>
+                              </div>
+                            )}
                             {product && (
                               <Link href={`/product/${encodeURIComponent(product.id)}#reviews`} className="mt-1 inline-flex text-[10px] font-extrabold text-[#607a2b] underline underline-offset-2">
                                 Write a review
@@ -116,7 +136,11 @@ export default function OrdersExperience() {
                   <div className="mt-4 border-t border-[#e4e7df] pt-4">
                     <div className="flex justify-between gap-3 text-xs">
                       <span className="text-muted">Payment method</span>
-                      <span className="text-right font-bold">{paymentLabels[order.payment.method]}</span>
+                      <span className="text-right font-bold">
+                        {order.payment.method === "cash-on-delivery" && order.payment.advanceMethod
+                          ? `Cash on delivery · ${paymentLabels[order.payment.advanceMethod]} delivery fee`
+                          : paymentLabels[order.payment.method]}
+                      </span>
                     </div>
                     {order.payment.transactionId && (
                       <div className="mt-2 flex justify-between gap-3 text-xs">
@@ -124,15 +148,44 @@ export default function OrdersExperience() {
                         <span className="max-w-[60%] break-all text-right font-bold">{order.payment.transactionId}</span>
                       </div>
                     )}
-                    <div className="mt-4 flex justify-between border-t border-[#e4e7df] pt-3 text-sm">
-                      <span className="font-bold">Order total</span>
-                      <span className="font-extrabold">৳{order.subtotal.toLocaleString("en-US")}</span>
+                    <div className="mt-4 space-y-2 border-t border-[#e4e7df] pt-3 text-xs">
+                      <div className="flex justify-between gap-3">
+                        <span className="text-muted">Products</span>
+                        <span className="font-bold">৳{order.subtotal.toLocaleString("en-US")}</span>
+                      </div>
+                      <div className="flex justify-between gap-3">
+                        <span className="text-muted">Delivery fee</span>
+                        <span className="font-bold">৳{(order.deliveryFee ?? 0).toLocaleString("en-US")}</span>
+                      </div>
+                      <div className="flex justify-between gap-3 border-t border-[#e4e7df] pt-2 text-sm">
+                        <span className="font-bold">Order total</span>
+                        <span className="font-extrabold">৳{(order.subtotal + (order.deliveryFee ?? 0)).toLocaleString("en-US")}</span>
+                      </div>
+                      <div className="flex justify-between gap-3">
+                        <span className="text-muted">Paid upfront</span>
+                        <span className="font-bold">৳{order.payment.amountPaidUpfront.toLocaleString("en-US")}</span>
+                      </div>
+                      {order.payment.method === "cash-on-delivery" && (
+                        <div className="flex justify-between gap-3">
+                          <span className="text-muted">Cash on delivery</span>
+                          <span className="font-bold">৳{order.subtotal.toLocaleString("en-US")}</span>
+                        </div>
+                      )}
                     </div>
                   </div>
                   {order.payment.proofDataUrl && (
                     <details className="mt-4">
-                      <summary className="cursor-pointer text-xs font-bold text-[#5b742b]">View payment screenshot</summary>
-                      <Image src={order.payment.proofDataUrl} alt="Payment screenshot" width={560} height={420} unoptimized className="mt-3 max-h-56 w-full rounded-xl object-contain" />
+                      <summary className="cursor-pointer text-xs font-bold text-[#5b742b]">
+                        {order.payment.method === "cash-on-delivery" ? "View delivery fee screenshot" : "View payment screenshot"}
+                      </summary>
+                      <ImagePreview
+                        src={order.payment.proofDataUrl}
+                        alt="Payment screenshot"
+                        width={560}
+                        height={420}
+                        className="mt-3 block h-56 max-h-56 w-full overflow-hidden rounded-xl"
+                        imageClassName="max-h-56 w-full object-contain"
+                      />
                     </details>
                   )}
                 </div>

@@ -61,7 +61,8 @@ export default function ProductDetail({ product }: { product: Product }) {
 
   const addItem = (event: MouseEvent<HTMLButtonElement>) => {
     const source = event.currentTarget.closest("[data-product-detail]")?.querySelector("[data-product-image]") ?? null;
-    animateProductToCart(source, product.image);
+    const selectedProductImage = product.images[selectedImage] ?? product.image;
+    animateProductToCart(source, selectedProductImage);
     const optionKey = Object.keys(selectedOptions).length
       ? `-options-${encodeURIComponent(JSON.stringify(selectedOptions))}`
       : "";
@@ -71,11 +72,11 @@ export default function ProductDetail({ product }: { product: Product }) {
     )?.[1];
     for (let index = 0; index < quantity; index += 1) {
       addToCart({
-        id: `product-${product.id}${optionKey}`,
+        id: `product-${product.id}-view-${selectedImage}${optionKey}`,
         productId: product.id,
         name: product.name,
         price: product.price,
-        image: product.image,
+        image: selectedProductImage,
         options: Object.keys(selectedOptions).length ? selectedOptions : undefined,
         size: selectedSize || undefined,
         color: selectedColor || undefined,
@@ -226,8 +227,8 @@ export default function ProductDetail({ product }: { product: Product }) {
               <span className="w-8 text-center text-sm font-bold">{quantity}</span>
               <button type="button" aria-label="Increase quantity" onClick={() => setQuantity((value) => Math.min(remainingStock, value + 1))} disabled={quantity >= remainingStock} className="grid h-10 w-9 place-items-center rounded-[0.75rem] text-lg hover:bg-[#f1f3ed] disabled:opacity-40">+</button>
             </div>
-            <button type="button" onClick={addItem} disabled={outOfStock || remainingStock < 1} className="h-12 flex-1 rounded-full bg-[#181a18] px-5 text-sm font-bold text-white transition hover:bg-primary hover:text-[#181a18] disabled:cursor-not-allowed disabled:bg-[#d8dad4] disabled:text-[#777d73]">
-              {outOfStock ? "Out of stock" : remainingStock < 1 ? "Stock limit reached" : "Add to cart"}
+            <button type="button" onClick={addItem} disabled={!hydrated || outOfStock || remainingStock < 1} className="h-12 flex-1 rounded-full bg-[#181a18] px-5 text-sm font-bold text-white transition hover:bg-primary hover:text-[#181a18] disabled:cursor-not-allowed disabled:bg-[#d8dad4] disabled:text-[#777d73]">
+              {!hydrated ? "Preparing cart…" : outOfStock ? "Out of stock" : remainingStock < 1 ? "Stock limit reached" : "Add to cart"}
             </button>
           </div>
 
@@ -279,7 +280,7 @@ export default function ProductDetail({ product }: { product: Product }) {
               <p className="mt-7 rounded-2xl border border-[#e7ebdb] bg-[#f7f9f2] p-4 text-sm leading-6 text-[#555d4b]">
                 {pendingReviewCount > 0
                   ? "Your review is waiting for store approval."
-                  : "Reviewing is available after this product is handed over to you."}
+                  : "                  Reviewing is available after this product is delivered to you."}
               </p>
             )}
           </div>
