@@ -1,189 +1,85 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useState } from "react";
-import bannar from "@/public/images/Bannar.png";
+import Image from "next/image";
+import featuredBanner from "@/public/images/pritizen-hero-featured.png";
+import existingBanner from "@/public/images/pritizen-banner.png";
 
 const slides = [
   {
-    eyebrow: "THE MATCHDAY EDIT",
-    title: "Bring your team everywhere.",
-    description:
-      "Find your favourite club jerseys and make every match day feel like your own.",
-    link: "/shop?category=jerseys",
-    linkLabel: "Shop jerseys",
-    theme: "dark",
-    position: "left",
+    image: featuredBanner,
+    alt: "Pritizen by Prity and Diya: handmade bouquets and jewellery beside football jerseys",
+    aspectRatio: "aspect-[33/14]",
   },
   {
-    eyebrow: "MADE WITH HEART",
-    title: "Little things. Big feelings.",
-    description:
-      "Discover handmade jewellery, thoughtful gifts and bouquets made to make someone smile.",
-    link: "/shop?category=crafts",
-    linkLabel: "Explore handmade",
-    theme: "light",
-    position: "right",
-  },
-] as const;
+    image: existingBanner,
+    alt: "Pritizen handmade flower bouquets, customised jewellery, gifts and football jerseys",
+    aspectRatio: "aspect-[33/14]",
+  }
+];
 
 export default function HeroBanner() {
   const [activeSlide, setActiveSlide] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
-  const slide = slides[activeSlide];
 
   useEffect(() => {
-    if (
-      isPaused ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-      return;
-    }
-
-    const intervalId = window.setInterval(() => {
+    const timer = window.setInterval(() => {
       setActiveSlide((current) => (current + 1) % slides.length);
     }, 5000);
 
-    return () => window.clearInterval(intervalId);
-  }, [isPaused]);
-
-  const goToSlide = (index: number) => {
-    setActiveSlide((index + slides.length) % slides.length);
-  };
+    return () => window.clearInterval(timer);
+  }, []);
 
   return (
     <section
-      aria-label="Featured collections"
+      aria-label="Pritizen handmade gifts and football jerseys"
       aria-roledescription="carousel"
-      className="w-full pb-8  sm:pb-10 sm:pt-0"
+      className="w-full"
     >
-      <div className="relative isolate overflow-hidden bg-[#171b18] sm:min-h-[620px]">
-        <div className="relative aspect-[21/10] sm:absolute sm:inset-0 sm:aspect-auto">
-          <Image
-            src={bannar}
-            alt="Football jerseys alongside handmade jewellery and bouquets"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-center"
-          />
-          <div
-            aria-hidden="true"
-            className={`absolute inset-0 hidden sm:block ${
-              slide.theme === "dark"
-                ? "bg-gradient-to-r from-[#101410]/75 via-[#101410]/20 to-transparent"
-                : "bg-gradient-to-l from-white/55 via-white/10 to-transparent"
-            }`}
-          />
-        </div>
+      <div
+        className={`relative w-full overflow-hidden bg-[#eee8d8] transition-[aspect-ratio] duration-700 ${slides[activeSlide].aspectRatio}`}
+      >
+        {slides.map((slide, index) => {
+          const isActive = index === activeSlide;
 
-        <div
-          role="group"
-          aria-label={`${activeSlide + 1} of ${slides.length}: ${slide.title}`}
-          aria-roledescription="slide"
-          className={`relative z-10 mx-4 mb-5 sm:mb-0 -mt-5 rounded-[1.75rem] border p-6 shadow-[0_20px_60px_rgba(23,27,24,0.2)] transition-all duration-700 ease-in-out motion-reduce:transition-none sm:absolute sm:top-1/2 sm:mx-0 sm:w-[min(90%,560px)] sm:-translate-y-1/2 sm:p-9 lg:p-10 ${
-            slide.position === "left"
-              ? "sm:left-[6%] sm:translate-x-0"
-              : "sm:left-[94%] sm:-translate-x-full"
-          } ${
-            slide.theme === "dark"
-              ? "border-white/15 bg-[#171b18]/95 text-white sm:bg-[#171b18]/75 sm:backdrop-blur-md"
-              : "border-white/80 bg-[#fff8f1]/95 text-[#171b18] sm:bg-[#fff8f1]/80 sm:backdrop-blur-md"
-          }`}
-        >
-          <p
-            className={`text-xs font-extrabold uppercase tracking-[0.24em] ${
-              slide.theme === "dark" ? "text-primary" : "text-[#738f30]"
-            }`}
-          >
-            {slide.eyebrow}
-          </p>
-          <h1 className="mt-3 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
-            {slide.title}
-          </h1>
-          <p
-            className={`mt-3 max-w-md text-sm leading-6 sm:text-base sm:leading-7 ${
-              slide.theme === "dark" ? "text-white/75" : "text-[#55534f]"
-            }`}
-          >
-            {slide.description}
-          </p>
-          <Link
-            href={slide.link}
-            className={`mt-6 inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-sm font-bold transition hover:-translate-y-0.5 ${
-              slide.theme === "dark"
-                ? "bg-primary text-[#171b18] hover:bg-primary-hover"
-                : "bg-[#171b18] text-white hover:bg-[#303730]"
-            }`}
-          >
-            {slide.linkLabel}
-            <span aria-hidden="true" className="ml-2 text-lg leading-none">
-              →
-            </span>
-          </Link>
-
-          <div className="mt-7 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-2">
-              {slides.map((item, index) => (
-                <button
-                  key={item.eyebrow}
-                  type="button"
-                  aria-label={`Go to slide ${index + 1}: ${item.eyebrow}`}
-                  aria-current={activeSlide === index ? "true" : undefined}
-                  onClick={() => goToSlide(index)}
-                  className={`h-2.5 rounded-full transition-all ${
-                    activeSlide === index
-                      ? "w-8 bg-primary"
-                      : slide.theme === "dark"
-                        ? "w-2.5 bg-white/45 hover:bg-white/75"
-                        : "w-2.5 bg-[#171b18]/30 hover:bg-[#171b18]/60"
+          return (
+            <div
+              key={slide.image.src}
+              role="group"
+              aria-roledescription="slide"
+              aria-label={`${index + 1} of ${slides.length}`}
+              aria-hidden={!isActive}
+              className={`absolute inset-0 transition-opacity duration-700 ${isActive ? "opacity-100" : "opacity-0"
+                }`}
+            >
+              <Image
+                src={slide.image}
+                alt={slide.alt}
+                fill
+                priority={index === 0}
+                sizes="100vw"
+                className={`object-cover ${index === 0 ? "object-[center_60%]" : "object-center"
                   }`}
-                />
-              ))}
+              />
             </div>
-
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                aria-label="Previous slide"
-                onClick={() => goToSlide(activeSlide - 1)}
-                className={`grid size-10 place-items-center rounded-[0.9rem] border transition ${
-                  slide.theme === "dark"
-                    ? "border-white/25 text-white hover:bg-white/10"
-                    : "border-[#171b18]/20 text-[#171b18] hover:bg-[#171b18]/5"
-                }`}
-              >
-                <span aria-hidden="true">←</span>
-              </button>
-              <button
-                type="button"
-                aria-label={isPaused ? "Play automatic slides" : "Pause automatic slides"}
-                aria-pressed={isPaused}
-                onClick={() => setIsPaused((paused) => !paused)}
-                className={`grid size-10 place-items-center rounded-[0.9rem] border transition ${
-                  slide.theme === "dark"
-                    ? "border-white/25 text-white hover:bg-white/10"
-                    : "border-[#171b18]/20 text-[#171b18] hover:bg-[#171b18]/5"
-                }`}
-              >
-                <span aria-hidden="true">{isPaused ? "▶" : "Ⅱ"}</span>
-              </button>
-              <button
-                type="button"
-                aria-label="Next slide"
-                onClick={() => goToSlide(activeSlide + 1)}
-                className={`grid size-10 place-items-center rounded-[0.9rem] border transition ${
-                  slide.theme === "dark"
-                    ? "border-white/25 text-white hover:bg-white/10"
-                    : "border-[#171b18]/20 text-[#171b18] hover:bg-[#171b18]/5"
-                }`}
-              >
-                <span aria-hidden="true">→</span>
-              </button>
-            </div>
-          </div>
-        </div>
+          );
+        })}
+      </div>
+      <div
+        role="group"
+        aria-label="Choose a hero slide"
+        className="flex items-center justify-center gap-2 py-3"
+      >
+        {slides.map((slide, index) => (
+          <button
+            key={slide.image.src}
+            type="button"
+            aria-label={`Go to slide ${index + 1}`}
+            aria-current={index === activeSlide ? "true" : undefined}
+            onClick={() => setActiveSlide(index)}
+            className={`h-2.5 rounded-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#414a37] ${index === activeSlide ? "w-7 bg-[#414a37]" : "w-2.5 bg-[#414a37]/35 hover:bg-[#414a37]/65"
+              }`}
+          />
+        ))}
       </div>
     </section>
   );

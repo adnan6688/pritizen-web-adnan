@@ -1,9 +1,9 @@
 import type { OrderStatus } from "@/app/types/commerce";
 
 const statusLabels: Record<OrderStatus, string> = {
-  placed: "Order placed",
+  placed: "Request",
   approved: "Approved",
-  "handed-over": "Handed over",
+  "handed-over": "Delivered",
   rejected: "Rejected",
 };
 
@@ -32,13 +32,13 @@ export function OrderStatusBadge({
 export function OrderStatusView({ status }: { status: OrderStatus }) {
   const stages: { status: OrderStatus; label: string }[] = status === "rejected"
     ? [
-        { status: "placed", label: "Order placed" },
+        { status: "placed", label: "Request" },
         { status: "rejected", label: "Rejected" },
       ]
     : [
-        { status: "placed", label: "Order placed" },
+        { status: "placed", label: "Request" },
         { status: "approved", label: "Approved" },
-        { status: "handed-over", label: "Handed over" },
+        { status: "handed-over", label: "Delivered" },
       ];
   const currentIndex = stages.findIndex((stage) => stage.status === status);
 
@@ -50,7 +50,7 @@ export function OrderStatusView({ status }: { status: OrderStatus }) {
 
         return (
           <li key={stage.status} className="flex items-center gap-3 sm:block">
-            <span className={`grid size-9 shrink-0 place-items-center rounded-full text-xs font-extrabold ${complete || current ? "bg-[#a8cf45] text-[#1b211a]" : "bg-[#eef0e9] text-[#8b9086]"}`}>
+            <span className={`grid size-9 shrink-0 place-items-center rounded-full text-xs font-extrabold ${complete || current ? "bg-primary text-[#303929]" : "bg-[#eef0e9] text-[#8b9086]"}`}>
               {complete ? "✓" : `0${index + 1}`}
             </span>
             <div className="sm:mt-2">

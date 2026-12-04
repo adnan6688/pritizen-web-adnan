@@ -98,10 +98,10 @@ export default function Home() {
       <section className="mx-auto max-w-7xl px-4 pb-14 pt-3 sm:px-6 lg:px-8">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#7e9d38]">
+            <p className="text-[10px] font-extrabold uppercase tracking-normal text-[#7e9d38]">
               A good place to start
             </p>
-            <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#181a18] sm:text-3xl">
+            <h2 className="mt-2 text-2xl font-extrabold tracking-normal text-[#181a18] sm:text-3xl">
               Find your kind of joy.
             </h2>
           </div>
@@ -159,7 +159,7 @@ export default function Home() {
 
               <div className="relative mt-auto flex w-full items-end justify-between gap-3 p-4 text-white sm:p-5">
                 <div>
-                  <h3 className="text-lg font-extrabold tracking-tight sm:text-xl">
+                  <h3 className="text-lg font-extrabold tracking-normal sm:text-xl">
                     {item.label}
                   </h3>
                   <p className="mt-1 text-xs leading-5 text-white/75 sm:text-sm">
@@ -178,8 +178,8 @@ export default function Home() {
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="mb-7 flex items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7e9d38]">Popular right now</p>
-            <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#181a18] sm:text-3xl">Trending categories</h2>
+            <p className="text-xs font-bold uppercase tracking-normal text-[#7e9d38]">Popular right now</p>
+            <h2 className="mt-2 text-2xl font-bold tracking-normal text-[#181a18] sm:text-3xl">Trending categories</h2>
           </div>
           <Link href="/shop" className="hidden text-sm font-semibold underline decoration-primary decoration-2 underline-offset-8 sm:block">View all</Link>
         </div>
@@ -203,13 +203,13 @@ export default function Home() {
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="mb-7 flex items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7e9d38]">Fan favourites</p>
-            <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Popular products</h2>
+            <p className="text-xs font-bold uppercase tracking-normal text-[#7e9d38]">Fan favourites</p>
+            <h2 className="mt-2 text-2xl font-bold tracking-normal sm:text-3xl">Popular products</h2>
           </div>
           <Link href="/shop" className="text-sm font-semibold underline decoration-primary decoration-2 underline-offset-8">Shop all products</Link>
         </div>
         {storeReady ? (
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:gap-5 md:grid-cols-3">
             {popularProducts.map((product, index) => (
               <ProductCard
                 key={product.id}
@@ -231,7 +231,7 @@ export default function Home() {
         <div className="relative overflow-hidden rounded-3xl bg-[#171b18] px-6 py-10 text-white sm:px-10 sm:py-12 lg:px-14">
           <div className="absolute -right-16 -top-24 h-64 w-64 rounded-full border-[32px] border-primary/10" />
           <div className="relative max-w-xl">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary">Special offer</p>
+            <p className="text-xs font-bold uppercase tracking-normal text-primary">Special offer</p>
             <h2 className="mt-3 text-3xl font-bold leading-tight sm:text-4xl">Make their day special.</h2>
             <p className="mt-3 max-w-md text-sm leading-6 text-white/65">Get 15% off selected handmade gifts and bouquets. A little care, beautifully packed.</p>
             <Link href="/shop?category=crafts" className="mt-6 inline-flex rounded-full bg-primary px-5 py-3 text-sm font-bold text-[#171b18] transition hover:bg-primary-hover">Explore the offer</Link>
@@ -242,8 +242,8 @@ export default function Home() {
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="mb-7 flex items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7e9d38]">Coming soon</p>
-            <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Upcoming kits & crafts</h2>
+            <p className="text-xs font-bold uppercase tracking-normal text-[#7e9d38]">Coming soon</p>
+            <h2 className="mt-2 text-2xl font-bold tracking-normal sm:text-3xl">Upcoming kits & crafts</h2>
           </div>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
@@ -275,7 +275,7 @@ export default function Home() {
                 <span aria-hidden="true" className="size-2 rounded-full bg-[#d68c76]" />
                 Made with care
               </p>
-              <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#171b18] sm:text-3xl">
+              <h2 className="mt-3 text-2xl font-extrabold tracking-normal text-[#171b18] sm:text-3xl">
                 Handmade, from our hearts.
               </h2>
               <p className="mt-2 max-w-xl text-sm leading-6 text-[#6f746f]">
@@ -292,7 +292,7 @@ export default function Home() {
           </div>
 
           {storeReady ? (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4">
               {freshProducts.map((product, index) => (
                 <ProductCard
                   key={product.id}
@@ -313,8 +313,8 @@ export default function Home() {
 
       <section className="mx-auto max-w-7xl px-4 pb-10 pt-12 sm:px-6 lg:px-8">
         <div className="mb-7">
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7e9d38]">Discover more</p>
-          <h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">Browse the collection</h2>
+          <p className="text-xs font-bold uppercase tracking-normal text-[#7e9d38]">Discover more</p>
+          <h2 className="mt-2 text-2xl font-bold tracking-normal sm:text-3xl">Browse the collection</h2>
         </div>
         {storeReady ? (
           <div className="space-y-14">
@@ -327,7 +327,7 @@ export default function Home() {
                   </div>
                   <Link href={`/shop?category=${encodeURIComponent(category.name)}`} className="text-sm font-bold underline decoration-primary decoration-2 underline-offset-4">Browse category</Link>
                 </div>
-                <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-4">
+                <div className="grid grid-cols-1 gap-3 sm:gap-5 md:grid-cols-4">
                   {categoryProducts.slice(0, 4).map((product, index) => (
                     <ProductCard
                       key={product.id}
@@ -349,8 +349,8 @@ export default function Home() {
 
       <section className="mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6 lg:px-8">
         <div className="mb-9 text-center">
-          <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-[#7e9d38]">A little orbit of favorites</p>
-          <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#181a18] sm:text-3xl">Style in the round.</h2>
+          <p className="text-xs font-extrabold uppercase tracking-normal text-[#7e9d38]">A little orbit of favorites</p>
+          <h2 className="mt-2 text-2xl font-extrabold tracking-normal text-[#181a18] sm:text-3xl">Style in the round.</h2>
           <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-muted">
             Five standout picks, from match-day jerseys to handmade jewellery.
           </p>

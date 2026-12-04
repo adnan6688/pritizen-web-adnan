@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 import { useStore } from "@/app/context/StoreContext";
+import ImagePreview from "@/app/components/ui/ImagePreview";
 import type {
   Product,
   ProductSpecification,
@@ -281,7 +281,7 @@ function ProductEditor({
           <legend className="mb-2 text-sm font-bold">Product tags</legend>
           <div className="flex flex-wrap gap-2">
             {editableTags.map((tag) => (
-              <label key={tag} className={`cursor-pointer rounded-full border px-3 py-2 text-sm font-bold ${tags.includes(tag) ? "border-[#a8cf45] bg-[#edf4df] text-[#465e1f]" : "border-border bg-white text-muted"}`}>
+              <label key={tag} className={`cursor-pointer rounded-full border px-3 py-2 text-sm font-bold ${tags.includes(tag) ? "border-primary bg-blush text-[#465e1f]" : "border-border bg-white text-muted"}`}>
                 <input
                   type="checkbox"
                   checked={tags.includes(tag)}
@@ -301,7 +301,14 @@ function ProductEditor({
               <label key={index} className="block rounded-2xl border border-dashed border-[#cbd1c1] bg-white p-3">
                 <span className="mb-2 block text-sm font-bold">Image {index + 1}</span>
                 {images[index] ? (
-                  <Image src={images[index]} alt={`Product image ${index + 1} preview`} width={320} height={200} unoptimized className="mb-3 h-28 w-full rounded-xl object-cover" />
+                  <ImagePreview
+                    src={images[index]}
+                    alt={`Product image ${index + 1} preview`}
+                    width={320}
+                    height={200}
+                    className="mb-3 block h-28 w-full overflow-hidden rounded-xl"
+                    imageClassName="size-full object-cover"
+                  />
                 ) : (
                   <span className="mb-3 flex h-28 items-center justify-center rounded-xl bg-[#f2f4ed] text-2xl text-[#8b947e]">＋</span>
                 )}
@@ -442,9 +449,14 @@ export default function AdminProductsPanel() {
                 <tr key={product.id} className="align-middle hover:bg-[#fbfcf9]">
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
-                      <div className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-[#f1f3ed]">
-                        <Image src={product.image} alt="" fill sizes="48px" className="object-cover" />
-                      </div>
+                      <ImagePreview
+                        src={product.image}
+                        alt={`${product.name} product`}
+                        width={48}
+                        height={48}
+                        className="block size-12 shrink-0 overflow-hidden rounded-lg bg-[#f1f3ed]"
+                        imageClassName="size-full object-cover"
+                      />
                       <button type="button" onClick={() => setSelectedProductId(product.id)} className="max-w-64 text-left text-sm font-extrabold hover:text-[#66802e]">
                         {product.name}
                         <span className="mt-1 block text-sm font-normal text-muted">View product details</span>
@@ -510,7 +522,15 @@ export default function AdminProductsPanel() {
             </div>
             <div className="mt-5 grid grid-cols-3 gap-3">
               {selectedProduct.images.map((image, index) => (
-                <Image key={`${image}-${index}`} src={image} alt={`${selectedProduct.name} image ${index + 1}`} width={360} height={260} unoptimized className="h-32 w-full rounded-xl bg-[#f1f3ed] object-cover sm:h-44" />
+                <ImagePreview
+                  key={`${image}-${index}`}
+                  src={image}
+                  alt={`${selectedProduct.name} image ${index + 1}`}
+                  width={360}
+                  height={260}
+                  className="block h-32 w-full overflow-hidden rounded-xl bg-[#f1f3ed] sm:h-44"
+                  imageClassName="size-full object-cover"
+                />
               ))}
             </div>
             <dl className="mt-5 grid gap-3 rounded-2xl bg-[#f7f8f4] p-4 sm:grid-cols-2">

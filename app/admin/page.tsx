@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import AdminExperience from "@/app/components/admin/AdminExperience";
 
 export const metadata: Metadata = {
-  title: "Store admin | Kit&Craft",
+  title: "Store admin | Pritizen",
   description: "Manage the demo product catalog, customer orders and reviews.",
 };
 

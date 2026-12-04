@@ -88,7 +88,7 @@ export default function ProductCard({
       <div className="flex flex-1 flex-col px-1 pb-1 pt-3">
         <p className="truncate text-sm text-muted">{product.subcategory ?? product.category}</p>
         <Link href={href} className="mt-0.5">
-          <h3 className="line-clamp-2 min-h-10 text-sm font-bold leading-5 text-[#181a18] transition group-hover:text-[#789536]">
+          <h3 className="line-clamp-2 min-h-10 text-sm font-bold leading-5 text-[#414a37] transition group-hover:text-[#6e7c56]">
             {product.name}
           </h3>
         </Link>
@@ -97,7 +97,7 @@ export default function ProductCard({
           <span aria-hidden="true" className="text-xl leading-none tracking-[-0.2em] text-[#e7a400]">{stars}</span>
           {hasRating ? (
             <>
-              <span className="font-semibold text-[#181a18]">{rating.toFixed(1)}</span>
+              <span className="font-semibold text-[#414a37]">{rating.toFixed(1)}</span>
               <span className="text-muted">({reviewCount.toLocaleString("en-US")})</span>
             </>
           ) : (
@@ -107,7 +107,7 @@ export default function ProductCard({
 
         <div className="mt-auto flex items-center justify-between gap-2 pt-3">
           <div className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-            <p className="text-sm font-extrabold text-[#181a18]">৳{product.price.toLocaleString("en-US")}</p>
+            <p className="text-sm font-extrabold text-[#414a37]">৳{product.price.toLocaleString("en-US")}</p>
             {product.oldPrice && (
               <p className="text-sm text-muted line-through">৳{product.oldPrice.toLocaleString("en-US")}</p>
             )}

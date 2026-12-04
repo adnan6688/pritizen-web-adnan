@@ -74,8 +74,8 @@ export default function ShopPage() {
     <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
       <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#7e9d38]">Kit&amp;Craft store</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">Shop the collection</h1>
+          <p className="text-xs font-bold uppercase tracking-normal text-[#6e7c56]">Pritizen store</p>
+          <h1 className="mt-2 text-3xl font-bold tracking-normal sm:text-4xl">Shop the collection</h1>
         </div>
         <label className="flex h-12 w-full items-center rounded-full border border-border bg-white px-4 sm:w-72">
           <span className="mr-2 text-muted">⌕</span>
@@ -129,7 +129,7 @@ export default function ShopPage() {
               <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Price up to</p>
               <span className="text-xs font-bold">৳{maxPrice.toLocaleString("en-US")}</span>
             </div>
-            <input type="range" min="0" max="10000" step="100" value={maxPrice} onChange={(event) => setMaxPrice(Number(event.target.value))} className="w-full accent-[#91b838]" />
+            <input type="range" min="0" max="10000" step="100" value={maxPrice} onChange={(event) => setMaxPrice(Number(event.target.value))} className="w-full accent-[#6e7c56]" />
           </div>
           <button type="button" onClick={resetFilters} className="mt-6 w-full rounded-full border border-border py-2.5 text-xs font-bold hover:border-primary">Reset filters</button>
         </aside>
@@ -148,7 +148,7 @@ export default function ShopPage() {
           </div>
 
           {filtered.length ? (
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-1 sm:gap-3 md:grid-cols-3">
               {filtered.map((product) => (
                 <ProductCard
                   key={product.id}

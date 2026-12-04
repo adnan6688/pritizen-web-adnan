@@ -16,7 +16,7 @@ type Props = {
 };
 
 export default function ProductActions({ id, productId, name, price, image, stock, href, requiresOptions = false }: Props) {
-  const { addToCart, cart } = useStore();
+  const { addToCart, cart, hydrated } = useStore();
   const quantityInCart = cart
     .filter((item) => item.productId === productId)
     .reduce((total, item) => total + item.quantity, 0);
@@ -38,7 +38,7 @@ export default function ProductActions({ id, productId, name, price, image, stoc
     <button
       type="button"
       aria-label={`Add ${name} to cart`}
-      disabled={outOfStock}
+      disabled={!hydrated || outOfStock}
       onClick={(event) => {
         const source = event.currentTarget.closest("article")?.querySelector("[data-product-image]") ?? null;
         animateProductToCart(source, image);

@@ -55,7 +55,7 @@ function Field({
     <label className="block">
       <span className="mb-2 block text-sm font-bold text-[#292d27]">{label}</span>
       <input
-        className="h-[50px] w-full rounded-xl border border-[#e4e6df] bg-white px-4 text-sm text-[#20231f] outline-none transition placeholder:text-[#9b9f98] hover:border-[#cbd0c2] focus:border-[#9bbd42] focus:ring-4 focus:ring-[#a8cf45]/15 read-only:bg-[#f3f4f0]"
+        className="h-[50px] w-full rounded-xl border border-[#e4e6df] bg-white px-4 text-sm text-[#20231f] outline-none transition placeholder:text-[#9b9f98] hover:border-[#cbd0c2] focus:border-[#84916a] focus:ring-4 focus:ring-[#84916a]/15 read-only:bg-[#f3f1e8]"
         type={type}
         name={name}
         placeholder={placeholder}
@@ -90,7 +90,7 @@ function PasswordField({
       <span className="mb-2 block text-sm font-bold text-[#292d27]">{label}</span>
       <span className="relative block">
         <input
-          className="h-[50px] w-full rounded-xl border border-[#e4e6df] bg-white px-4 pr-16 text-sm text-[#20231f] outline-none transition placeholder:text-[#9b9f98] hover:border-[#cbd0c2] focus:border-[#9bbd42] focus:ring-4 focus:ring-[#a8cf45]/15"
+          className="h-[50px] w-full rounded-xl border border-[#e4e6df] bg-white px-4 pr-16 text-sm text-[#20231f] outline-none transition placeholder:text-[#9b9f98] hover:border-[#cbd0c2] focus:border-[#84916a] focus:ring-4 focus:ring-[#84916a]/15"
           type={visible ? "text" : "password"}
           name={name}
           placeholder={placeholder}
@@ -101,7 +101,7 @@ function PasswordField({
         <button
           type="button"
           onClick={() => setVisible((current) => !current)}
-          className="absolute inset-y-0 right-3 my-auto h-9 rounded-lg px-2 text-xs font-bold text-[#747a70] transition hover:bg-[#f1f3eb] hover:text-[#252922] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#91b838]"
+          className="absolute inset-y-0 right-3 my-auto h-9 rounded-lg px-2 text-xs font-bold text-[#747a70] transition hover:bg-[#f1f3eb] hover:text-[#252922] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6e7c56]"
           aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
         >
           {visible ? "Hide" : "Show"}
@@ -175,23 +175,23 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
   return (
     <section className="mx-auto max-w-[1360px] px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
       <div className="grid min-h-[620px] overflow-hidden rounded-[2rem] border border-[#e9e9e1] bg-white shadow-[0_24px_80px_rgba(31,39,25,0.09)] lg:grid-cols-[0.94fr_1.06fr]">
-        <aside className="relative isolate flex min-h-[300px] flex-col overflow-hidden bg-[#1b211a] p-7 text-white sm:p-10 lg:min-h-[680px] lg:p-12">
+        <aside className="relative isolate flex min-h-[300px] flex-col overflow-hidden bg-[#414a37] p-7 text-white sm:p-10 lg:min-h-[680px] lg:p-12">
           <div className="absolute -left-32 -top-32 -z-10 size-[26rem] rounded-full border border-white/[0.07]" />
           <div className="absolute -left-20 -top-20 -z-10 size-[20rem] rounded-full border border-white/[0.07]" />
-          <div className="absolute -bottom-40 -right-36 -z-10 size-[30rem] rounded-full bg-[#a8cf45]/[0.09] blur-3xl" />
+          <div className="absolute -bottom-40 -right-36 -z-10 size-[30rem] rounded-full bg-[#84916a]/[0.14] blur-3xl" />
 
-          <Link href="/" className="inline-flex w-fit items-center gap-2.5 text-lg font-extrabold tracking-tight">
-            <span className="grid size-10 place-items-center rounded-[0.9rem] bg-[#a8cf45] text-[#1b211a]">K</span>
-            <span>
-              Kit<span className="text-[#d6a85f]">&amp;</span>Craft
+          <Link href="/" className="inline-flex w-fit flex-col leading-none">
+            <span className="font-serif text-xl font-bold tracking-[0.14em]">PRITIZEN</span>
+            <span className="mt-1 font-serif text-[10px] italic tracking-wide text-white/70">
+              by Prity &amp; Diya
             </span>
           </Link>
 
           <div className="relative z-10 mt-10 max-w-md sm:mt-14 lg:mt-auto lg:mb-8">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.24em] text-[#b8d978]">
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.24em] text-[#d0d5bd]">
               {copy.eyebrow}
             </p>
-            <h1 className="mt-4 max-w-sm text-3xl font-extrabold leading-[1.12] tracking-tight sm:text-4xl lg:text-[3.25rem]">
+            <h1 className="mt-4 max-w-sm text-3xl font-extrabold leading-[1.12] tracking-normal sm:text-4xl lg:text-[3.25rem]">
               {copy.title}
             </h1>
             <p className="mt-4 max-w-sm text-sm leading-7 text-white/65 sm:text-base">
@@ -202,7 +202,7 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
           <div className="relative mt-8 flex min-h-40 items-center justify-between overflow-hidden rounded-2xl border border-white/10 bg-white/[0.06] p-5 sm:mt-10 sm:min-h-48 sm:p-6 lg:mt-4">
             <div className="relative z-10 max-w-[55%]">
               <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.13em] text-white/80">
-                <span className="size-1.5 rounded-full bg-[#b8d978]" />
+                <span className="size-1.5 rounded-full bg-[#b7a16e]" />
                 Made with care
               </span>
               <p className="mt-4 text-base font-bold leading-6 sm:text-lg">
@@ -216,7 +216,7 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
               <div className="absolute inset-0 bg-gradient-to-r from-[#242c21] via-[#242c21]/30 to-transparent" />
               <Image
                 src="/images/kanerdul.png"
-                alt="Handmade jewellery from Kit&Craft"
+                alt="Handmade jewellery from Pritizen"
                 fill
                 sizes="240px"
                 className="object-cover object-center opacity-75"
@@ -235,13 +235,13 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
         <div className="flex items-center justify-center px-6 py-10 sm:px-12 sm:py-12 lg:px-14">
           <div className="w-full max-w-[420px]">
             <div className="mb-8">
-              <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#809d3e]">
+              <p className="text-[10px] font-extrabold uppercase tracking-normal text-[#6e7c56]">
                 {mode === "login" && "Your account"}
                 {mode === "register" && "Join the community"}
                 {mode === "forgot" && "Account recovery"}
                 {mode === "reset" && "Set a new password"}
               </p>
-              <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-[#1b211a] sm:text-[1.8rem]">
+              <h2 className="mt-2 text-2xl font-extrabold tracking-normal text-[#1b211a] sm:text-[1.8rem]">
                 {mode === "login" && "Sign in"}
                 {mode === "register" && "Create your account"}
                 {mode === "forgot" && "Forgot your password?"}
@@ -326,7 +326,7 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
                 <div className="-mt-1 flex justify-end">
                   <Link
                     href="/forgot-password"
-                    className="text-xs font-bold text-[#748f37] transition hover:text-[#526c1e]"
+                    className="text-xs font-bold text-[#6e7c56] transition hover:text-[#414a37]"
                   >
                     Forgot password?
                   </Link>
@@ -343,7 +343,7 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
 
               <button
                 type="submit"
-                className="group flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#a8cf45] px-5 text-sm font-extrabold text-[#1b211a] shadow-[0_8px_20px_rgba(168,207,69,0.2)] transition hover:-translate-y-0.5 hover:bg-[#b7d95b] hover:shadow-[0_12px_24px_rgba(168,207,69,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#718e2f]"
+                className="group flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-extrabold text-[#303929] shadow-[0_8px_20px_rgba(65,74,55,0.12)] transition hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-[0_12px_24px_rgba(65,74,55,0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#596646]"
               >
                 {mode === "login" && "Sign in"}
                 {mode === "register" && "Create account"}
@@ -364,8 +364,8 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
             <p className="text-center text-sm text-[#777d73]">
               {mode === "login" && (
                 <>
-                  New to Kit&amp;Craft?{" "}
-                  <Link href="/register" className="font-extrabold text-[#536e20] hover:underline">
+                  New to Pritizen?{" "}
+                  <Link href="/register" className="font-extrabold text-[#596646] hover:underline">
                     Create an account
                   </Link>
                 </>
@@ -373,13 +373,13 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
               {mode === "register" && (
                 <>
                   Already have an account?{" "}
-                  <Link href="/login" className="font-extrabold text-[#536e20] hover:underline">
+                  <Link href="/login" className="font-extrabold text-[#596646] hover:underline">
                     Sign in
                   </Link>
                 </>
               )}
               {(mode === "forgot" || mode === "reset") && (
-                <Link href="/login" className="font-extrabold text-[#536e20] hover:underline">
+                <Link href="/login" className="font-extrabold text-[#596646] hover:underline">
                   ← Back to sign in
                 </Link>
               )}
