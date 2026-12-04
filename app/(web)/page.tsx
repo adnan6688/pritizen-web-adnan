@@ -2,11 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useStore } from "./context/StoreContext";
-import HeroBanner from "./components/ui/HeroBannar";
-import ProductCard from "./components/ui/ProductCard";
-import ProductTags from "./components/ui/ProductTags";
-import { useClientMounted } from "./utils/useClientMounted";
+import { useStore } from "@/app/context/StoreContext";
+import HeroBanner from "@/app/components/ui/HeroBannar";
+import ProductCard from "@/app/components/ui/ProductCard";
+import ProductTags from "@/app/components/ui/ProductTags";
+import { useClientMounted } from "@/app/utils/useClientMounted";
 
 function ProductCardSkeletons({
   count,

@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import ProductCard from "../components/ui/ProductCard";
-import type { ProductTag } from "../components/ui/ProductTags";
-import { useStore } from "../context/StoreContext";
+import ProductCard from "@/app/components/ui/ProductCard";
+import type { ProductTag } from "@/app/components/ui/ProductTags";
+import { useStore } from "@/app/context/StoreContext";
 
 const tags: ("All" | ProductTag)[] = ["All", "Popular", "Trending", "New", "Best Selling"];
 const clubs = ["All Clubs"];

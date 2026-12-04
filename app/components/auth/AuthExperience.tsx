@@ -4,6 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { Field } from "../Field";
+import { PasswordField } from "../PasswordField";
+import { updateProfile } from "firebase/auth";
+import { loginUser, registerUser } from "@/app/server/services/authService/auth";
+import { useAuth } from "@/app/hooks/useAuth";
+import { createAuthSession } from "@/app/utils/authSession";
+import { getSafeReturnPath } from "@/app/utils/authRedirect";
 
 type AuthMode = "login" | "register" | "forgot" | "reset";
 
@@ -30,86 +37,8 @@ const pageCopy: Record<AuthMode, { eyebrow: string; title: string; description: 
   },
 };
 
-function Field({
-  label,
-  name,
-  type = "text",
-  placeholder,
-  autoComplete,
-  value,
-  onChange,
-  readOnly = false,
-  minLength,
-}: {
-  label: string;
-  name: string;
-  type?: string;
-  placeholder: string;
-  autoComplete?: string;
-  value?: string;
-  onChange?: (value: string) => void;
-  readOnly?: boolean;
-  minLength?: number;
-}) {
-  return (
-    <label className="block">
-      <span className="mb-2 block text-sm font-bold text-[#292d27]">{label}</span>
-      <input
-        className="h-[50px] w-full rounded-xl border border-[#e4e6df] bg-white px-4 text-sm text-[#20231f] outline-none transition placeholder:text-[#9b9f98] hover:border-[#cbd0c2] focus:border-[#84916a] focus:ring-4 focus:ring-[#84916a]/15 read-only:bg-[#f3f1e8]"
-        type={type}
-        name={name}
-        placeholder={placeholder}
-        autoComplete={autoComplete}
-        required
-        minLength={minLength}
-        value={value}
-        onChange={onChange ? (event) => onChange(event.target.value) : undefined}
-        readOnly={readOnly}
-      />
-    </label>
-  );
-}
 
-function PasswordField({
-  label,
-  name,
-  placeholder,
-  autoComplete,
-  minLength = 8,
-}: {
-  label: string;
-  name: string;
-  placeholder: string;
-  autoComplete: string;
-  minLength?: number;
-}) {
-  const [visible, setVisible] = useState(false);
 
-  return (
-    <label className="block">
-      <span className="mb-2 block text-sm font-bold text-[#292d27]">{label}</span>
-      <span className="relative block">
-        <input
-          className="h-[50px] w-full rounded-xl border border-[#e4e6df] bg-white px-4 pr-16 text-sm text-[#20231f] outline-none transition placeholder:text-[#9b9f98] hover:border-[#cbd0c2] focus:border-[#84916a] focus:ring-4 focus:ring-[#84916a]/15"
-          type={visible ? "text" : "password"}
-          name={name}
-          placeholder={placeholder}
-          autoComplete={autoComplete}
-          required
-          minLength={minLength}
-        />
-        <button
-          type="button"
-          onClick={() => setVisible((current) => !current)}
-          className="absolute inset-y-0 right-3 my-auto h-9 rounded-lg px-2 text-xs font-bold text-[#747a70] transition hover:bg-[#f1f3eb] hover:text-[#252922] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6e7c56]"
-          aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
-        >
-          {visible ? "Hide" : "Show"}
-        </button>
-      </span>
-    </label>
-  );
-}
 
 function FormNotice({ children }: { children: ReactNode }) {
   return (
@@ -122,11 +51,59 @@ function FormNotice({ children }: { children: ReactNode }) {
   );
 }
 
+function getErrorCode(error: unknown): string | null {
+  if (
+    typeof error === "object"
+    && error !== null
+    && "code" in error
+    && typeof error.code === "string"
+  ) {
+    return error.code;
+  }
+
+  return null;
+}
+
+function getErrorMessage(error: unknown): string | null {
+  return error instanceof Error ? error.message : null;
+}
+
 export default function AuthExperience({ mode }: { mode: AuthMode }) {
   const router = useRouter();
+  const { user: authenticatedUser, loading: authLoading } = useAuth();
   const [email, setEmail] = useState("");
   const [notice, setNotice] = useState("");
+  const [authSubmitInProgress, setAuthSubmitInProgress] = useState(false);
   const copy = pageCopy[mode];
+
+  useEffect(() => {
+    if (
+      authLoading
+      || !authenticatedUser
+      || authSubmitInProgress
+      || (mode !== "login" && mode !== "register")
+    ) {
+      return;
+    }
+
+    let active = true;
+    void authenticatedUser.getIdToken()
+      .then(createAuthSession)
+      .then(() => {
+        if (active) {
+          const nextPath = new URLSearchParams(window.location.search).get("next");
+          router.replace(getSafeReturnPath(nextPath));
+        }
+      })
+      .catch((error: unknown) => {
+        console.error("Existing Firebase session could not be restored:", error);
+        if (active) setNotice("Unable to restore your secure session. Please try again.");
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [authLoading, authSubmitInProgress, authenticatedUser, mode, router]);
 
   useEffect(() => {
     if (mode === "reset") {
@@ -135,7 +112,136 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
     }
   }, [mode]);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+
+
+  async function handleLoginSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setNotice("");
+
+    const formData = new FormData(event.currentTarget);
+
+    const email = String(formData.get("email") ?? "").trim();
+    const password = String(formData.get("password") ?? "");
+
+    if (!email || !password) {
+      setNotice("Please enter your email and password.");
+      return;
+    }
+
+    setAuthSubmitInProgress(true);
+    try {
+      const userCredential = await loginUser({
+        email,
+        password,
+      });
+
+      await createAuthSession(await userCredential.user.getIdToken());
+
+      console.log("Login successful:", {
+        uid: userCredential.user.uid,
+        email: userCredential.user.email,
+      });
+
+      const nextPath = new URLSearchParams(window.location.search).get("next");
+      router.replace(getSafeReturnPath(nextPath));
+
+    } catch (error: unknown) {
+      setAuthSubmitInProgress(false);
+      console.error("Login error:", error);
+
+      switch (getErrorCode(error)) {
+        case "auth/invalid-credential":
+        case "auth/wrong-password":
+        case "auth/user-not-found":
+          setNotice("Invalid email or password.");
+          break;
+
+        case "auth/invalid-email":
+          setNotice("Please enter a valid email address.");
+          break;
+
+        case "auth/too-many-requests":
+          setNotice("Too many attempts. Please try again later.");
+          break;
+
+        case "auth/network-request-failed":
+          setNotice("Network error. Please check your connection.");
+          break;
+
+        default:
+          setNotice(getErrorMessage(error) || "Login failed. Please try again.");
+      }
+    }
+  }
+
+
+
+  // registration user
+  async function handleRegisterSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setNotice("");
+
+    const formData = new FormData(event.currentTarget);
+
+    const name = String(formData.get("name") ?? "").trim();
+    const email = String(formData.get("email") ?? "").trim();
+    const password = String(formData.get("password") ?? "");
+    const confirmPassword = String(formData.get("confirmPassword") ?? "");
+
+    if (!name || !email || !password || !confirmPassword) {
+      setNotice("Please fill in all required fields.");
+      return;
+    }
+
+    if (password !== confirmPassword) {
+      setNotice("Your passwords don’t match. Please check and try again.");
+      return;
+    }
+
+    setAuthSubmitInProgress(true);
+    try {
+
+      // Create Firestore user document
+      const user = await registerUser({ name, email, password });
+
+      await updateProfile(user.user, {
+        displayName: name,
+      });
+
+      await createAuthSession(await user.user.getIdToken());
+      setNotice("Account created successfully!");
+
+      router.replace("/profile");
+
+    } catch (error: unknown) {
+      setAuthSubmitInProgress(false);
+      console.error("Registration error:", error);
+
+      switch (getErrorCode(error)) {
+        case "auth/email-already-in-use":
+          setNotice("This email is already registered.");
+          break;
+
+        case "auth/invalid-email":
+          setNotice("Please enter a valid email address.");
+          break;
+
+        case "auth/weak-password":
+          setNotice("Password must be at least 6 characters.");
+          break;
+
+        case "permission-denied":
+        case "firestore/permission-denied":
+          setNotice("Unable to save user profile. Check Firestore security rules.");
+          break;
+
+        default:
+          setNotice(getErrorMessage(error) || "Registration failed. Please try again.");
+      }
+    }
+  }
+
+  function handleRecoverySubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setNotice("");
 
@@ -148,7 +254,7 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
       return;
     }
 
-    if (mode === "register" || mode === "reset") {
+    if (mode === "reset") {
       const password = String(formData.get("password") ?? "");
       const confirmPassword = String(formData.get("confirmPassword") ?? "");
 
@@ -165,11 +271,7 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
       return;
     }
 
-    setNotice(
-      mode === "login"
-        ? "Sign in isn’t connected to an authentication service yet."
-        : "Account creation isn’t connected to an authentication service yet.",
-    );
+    setNotice("Password updates aren’t connected to an authentication service yet.");
   }
 
   return (
@@ -219,6 +321,7 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
                 alt="Handmade jewellery from Pritizen"
                 fill
                 sizes="240px"
+                loading="eager"
                 className="object-cover object-center opacity-75"
               />
             </div>
@@ -255,7 +358,16 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
               </p>
             </div>
 
-            <form className="space-y-5" onSubmit={handleSubmit}>
+            <form
+              className="space-y-5"
+              onSubmit={
+                mode === "login"
+                  ? handleLoginSubmit
+                  : mode === "register"
+                    ? handleRegisterSubmit
+                    : handleRecoverySubmit
+              }
+            >
               {mode === "register" && (
                 <Field
                   label="Full name"
