@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useStore } from "@/app/context/StoreContext";
+import { useClientMounted } from "@/app/utils/useClientMounted";
 
 function localDateKey(date: Date) {
   const year = date.getFullYear();
@@ -16,7 +17,8 @@ export default function AdminOverviewPanel({
 }: {
   onNavigate: (section: "products" | "orders" | "reviews") => void;
 }) {
-  const { products, orders, reviews } = useStore();
+  const { products, orders, reviews, hydrated } = useStore();
+  const mounted = useClientMounted();
   const handedOverOrders = useMemo(() => orders.filter((order) => order.status === "handed-over"), [orders]);
   const totalSales = handedOverOrders.reduce((sum, order) => sum + order.subtotal, 0);
   const lowStock = products.filter((product) => (product.stock ?? 0) > 0 && (product.stock ?? 0) < 5).length;
@@ -47,8 +49,16 @@ export default function AdminOverviewPanel({
   }, [handedOverOrders, chartAnchor]);
   const chartMax = Math.max(1, ...weekSales.map((day) => day.amount));
 
+  if (!mounted || !hydrated) {
+    return (
+      <section>
+        <p className="text-sm text-muted" role="status">Loading store overview…</p>
+      </section>
+    );
+  }
+
   const metrics = [
-    { label: "Sales · handed over", value: `৳${totalSales.toLocaleString("en-US")}`, note: `${handedOverOrders.length} completed orders`, color: "bg-[#edf4df] text-[#536e20]" },
+    { label: "Sales · delivered", value: `৳${totalSales.toLocaleString("en-US")}`, note: `${handedOverOrders.length} completed orders`, color: "bg-[#edf4df] text-[#536e20]" },
     { label: "Total orders", value: String(orders.length), note: `${pendingOrders} awaiting approval`, color: "bg-[#eef2fc] text-[#435b9c]" },
     { label: "Low stock", value: String(lowStock), note: `${outOfStock} out of stock`, color: "bg-[#fff4dd] text-[#8a5a00]" },
     { label: "Review queue", value: String(pendingReviews), note: "Waiting for moderation", color: "bg-[#fcecf3] text-[#9d174d]" },
@@ -75,7 +85,7 @@ export default function AdminOverviewPanel({
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h3 className="font-extrabold">Daily sales</h3>
-              <p className="mt-1 text-sm text-muted">Last 7 days · handed-over orders only</p>
+              <p className="mt-1 text-sm text-muted">Last 7 days · delivered orders only</p>
             </div>
             <span className="text-sm font-bold text-muted">৳{totalSales.toLocaleString("en-US")} lifetime demo sales</span>
           </div>

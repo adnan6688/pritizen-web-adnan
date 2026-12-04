@@ -9,10 +9,16 @@ import type {
   OrderStatus,
   StoreItem,
 } from "@/app/types/commerce";
+import { getAmountPaidUpfront, getDeliveryFee } from "@/app/utils/orderPricing";
 
 export type { StoreItem } from "@/app/types/commerce";
 
-type NewOrder = Omit<CustomerOrder, "id" | "createdAt" | "items" | "subtotal" | "status">;
+type NewOrder = Omit<CustomerOrder, "id" | "createdAt" | "items" | "subtotal" | "status"> & {
+  payment: Omit<CustomerOrder["payment"], "advanceMethod" | "proofDataUrl"> & {
+    advanceMethod: Exclude<CustomerOrder["payment"]["method"], "cash-on-delivery">;
+    proofDataUrl: string;
+  };
+};
 type NewReview = Omit<CustomerReview, "id" | "createdAt" | "moderationStatus">;
 type NewProduct = Omit<Product, "id" | "createdAt" | "newTagAddedAt">;
 
@@ -26,6 +32,7 @@ type StoreContextValue = {
   addToCart: (item: Omit<StoreItem, "quantity">) => void;
   removeFromCart: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
+  updateCartDesign: (id: string, design?: { dataUrl: string; fileName: string }) => void;
   createOrder: (details: NewOrder) => CustomerOrder;
   updateOrderStatus: (orderId: string, status: OrderStatus) => boolean;
   addReview: (review: NewReview) => CustomerReview;
@@ -34,7 +41,9 @@ type StoreContextValue = {
   updateProduct: (productId: string, changes: Partial<NewProduct>) => boolean;
   deleteProduct: (productId: string) => boolean;
   addCategory: (name: string, image: string) => CatalogCategory;
+  updateCategory: (categoryId: string, name: string, image?: string) => boolean;
   addSubcategory: (categoryId: string, name: string) => boolean;
+  updateSubcategory: (categoryId: string, currentName: string, name: string) => boolean;
 };
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -129,6 +138,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const restoredOrders = JSON.parse(savedOrders) as CustomerOrder[];
         setOrders(restoredOrders.map((order) => ({
           ...order,
+          deliveryFee: order.deliveryFee ?? 0,
+          payment: {
+            ...order.payment,
+            advanceMethod: order.payment.advanceMethod
+              ?? (order.payment.method === "cash-on-delivery" ? undefined : order.payment.method),
+            amountPaidUpfront: order.payment.amountPaidUpfront
+              ?? (order.payment.method === "cash-on-delivery" ? 0 : order.subtotal),
+          },
           status: (order.status as string) === "delivered" ? "handed-over" : order.status,
         })));
       }
@@ -210,8 +227,35 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const updateCartDesign = (id: string, design?: { dataUrl: string; fileName: string }) => {
+    setCart((current) => current.map((item) => {
+      if (item.id !== id) return item;
+      return design
+        ? { ...item, customDesignDataUrl: design.dataUrl, customDesignFileName: design.fileName }
+        : { ...item, customDesignDataUrl: undefined, customDesignFileName: undefined };
+    }));
+  };
+
   const createOrder = (details: NewOrder) => {
     if (cart.length === 0) throw new Error("Cannot place an order with an empty cart.");
+    if (!details.customer.district.trim()) throw new Error("Enter a delivery district before placing the order.");
+
+    const subtotal = cart.reduce((total, item) => total + item.price * item.quantity, 0);
+    const expectedDeliveryFee = getDeliveryFee(details.customer.district);
+    const expectedUpfrontAmount = getAmountPaidUpfront(
+      subtotal,
+      expectedDeliveryFee,
+      details.payment.method,
+    );
+    if (details.deliveryFee !== expectedDeliveryFee) {
+      throw new Error("The delivery fee does not match the delivery district.");
+    }
+    if (details.payment.amountPaidUpfront !== expectedUpfrontAmount) {
+      throw new Error("The advance payment amount does not match the order total.");
+    }
+    if (!details.payment.transactionId.trim() || !details.payment.proofDataUrl) {
+      throw new Error("Add the advance payment transaction ID and screenshot before placing the order.");
+    }
 
     const requestedQuantities = new Map<string, number>();
     for (const item of cart) {
@@ -236,7 +280,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       id: `KC-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
       createdAt: new Date().toISOString(),
       items: cart,
-      subtotal: cart.reduce((total, item) => total + item.price * item.quantity, 0),
+      subtotal,
       status: "placed",
     };
     const nextOrders = [order, ...orders];
@@ -385,16 +429,79 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return category;
   };
 
+  const updateCategory = (categoryId: string, name: string, image?: string) => {
+    const category = categories.find((item) => item.id === categoryId);
+    if (!category) return false;
+    const categoryName = name.trim();
+    if (!categoryName) throw new Error("Enter a category name.");
+    if (categories.some((item) =>
+      item.id !== categoryId && item.name.toLowerCase() === categoryName.toLowerCase(),
+    )) {
+      throw new Error("A category with this name already exists.");
+    }
+
+    const nextCategories = categories.map((item) =>
+      item.id === categoryId
+        ? { ...item, name: categoryName, ...(image?.trim() ? { image } : {}) }
+        : item,
+    );
+    const nextProducts = products.map((product) =>
+      product.category === category.name ? { ...product, category: categoryName } : product,
+    );
+    localStorage.setItem(CATEGORY_STORAGE_KEY, JSON.stringify(nextCategories));
+    localStorage.setItem(PRODUCT_STORAGE_KEY, JSON.stringify(nextProducts));
+    setCategories(nextCategories);
+    setProducts(nextProducts);
+    return true;
+  };
+
   const addSubcategory = (categoryId: string, name: string) => {
     const category = categories.find((item) => item.id === categoryId);
-    if (!category || category.subcategories.some((item) => item.toLowerCase() === name.toLowerCase())) {
+    const subcategoryName = name.trim();
+    if (!category || !subcategoryName || category.subcategories.some((item) => item.toLowerCase() === subcategoryName.toLowerCase())) {
       return false;
     }
     const nextCategories = categories.map((item) =>
-      item.id === categoryId ? { ...item, subcategories: [...item.subcategories, name] } : item,
+      item.id === categoryId ? { ...item, subcategories: [...item.subcategories, subcategoryName] } : item,
     );
     localStorage.setItem(CATEGORY_STORAGE_KEY, JSON.stringify(nextCategories));
     setCategories(nextCategories);
+    return true;
+  };
+
+  const updateSubcategory = (categoryId: string, currentName: string, name: string) => {
+    const category = categories.find((item) => item.id === categoryId);
+    const subcategoryName = name.trim();
+    if (
+      !category
+      || !subcategoryName
+      || !category.subcategories.includes(currentName)
+      || category.subcategories.some((item) =>
+        item !== currentName && item.toLowerCase() === subcategoryName.toLowerCase(),
+      )
+    ) {
+      return false;
+    }
+
+    const nextCategories = categories.map((item) =>
+      item.id === categoryId
+        ? {
+            ...item,
+            subcategories: item.subcategories.map((subcategory) =>
+              subcategory === currentName ? subcategoryName : subcategory,
+            ),
+          }
+        : item,
+    );
+    const nextProducts = products.map((product) =>
+      product.category === category.name && product.subcategory === currentName
+        ? { ...product, subcategory: subcategoryName }
+        : product,
+    );
+    localStorage.setItem(CATEGORY_STORAGE_KEY, JSON.stringify(nextCategories));
+    localStorage.setItem(PRODUCT_STORAGE_KEY, JSON.stringify(nextProducts));
+    setCategories(nextCategories);
+    setProducts(nextProducts);
     return true;
   };
 
@@ -410,6 +517,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         addToCart,
         removeFromCart,
         updateQuantity,
+        updateCartDesign,
         createOrder,
         updateOrderStatus,
         addReview,
@@ -418,7 +526,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         updateProduct,
         deleteProduct,
         addCategory,
+        updateCategory,
         addSubcategory,
+        updateSubcategory,
       }}
     >
       {children}

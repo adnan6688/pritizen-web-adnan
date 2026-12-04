@@ -1,9 +1,9 @@
 import type { OrderStatus } from "@/app/types/commerce";
 
 const statusLabels: Record<OrderStatus, string> = {
-  placed: "Order placed",
+  placed: "Request",
   approved: "Approved",
-  "handed-over": "Handed over",
+  "handed-over": "Delivered",
   rejected: "Rejected",
 };
 
@@ -32,13 +32,13 @@ export function OrderStatusBadge({
 export function OrderStatusView({ status }: { status: OrderStatus }) {
   const stages: { status: OrderStatus; label: string }[] = status === "rejected"
     ? [
-        { status: "placed", label: "Order placed" },
+        { status: "placed", label: "Request" },
         { status: "rejected", label: "Rejected" },
       ]
     : [
-        { status: "placed", label: "Order placed" },
+        { status: "placed", label: "Request" },
         { status: "approved", label: "Approved" },
-        { status: "handed-over", label: "Handed over" },
+        { status: "handed-over", label: "Delivered" },
       ];
   const currentIndex = stages.findIndex((stage) => stage.status === status);
 

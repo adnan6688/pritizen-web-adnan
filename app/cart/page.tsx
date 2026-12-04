@@ -2,11 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type MouseEvent } from "react";
+import { useState, type ChangeEvent, type MouseEvent } from "react";
 import { useStore } from "@/app/context/StoreContext";
 import { formatStoreItemOptions } from "@/app/utils/productOptions";
 import { useClientMounted } from "@/app/utils/useClientMounted";
 import { animateCartItemOut } from "@/app/utils/cartFlyAnimation";
+import { compressImageFile } from "@/app/utils/compressImage";
 
 const starterCategories = [
   {
@@ -36,9 +37,10 @@ const starterCategories = [
 ];
 
 export default function CartPage() {
-  const { cart, removeFromCart, updateQuantity, hydrated } = useStore();
+  const { cart, removeFromCart, updateQuantity, updateCartDesign, hydrated } = useStore();
   const mounted = useClientMounted();
   const [removingItemId, setRemovingItemId] = useState<string | null>(null);
+  const [designErrors, setDesignErrors] = useState<Record<string, string>>({});
   const visibleCart = mounted && hydrated ? cart : [];
   const itemCount = visibleCart.reduce((total, item) => total + item.quantity, 0);
   const subtotal = visibleCart.reduce((total, item) => total + item.price * item.quantity, 0);
@@ -51,6 +53,34 @@ export default function CartPage() {
       removeFromCart(itemId);
       setRemovingItemId((current) => current === itemId ? null : current);
     });
+  };
+
+  const handleDesignChange = async (itemId: string, event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    setDesignErrors((current) => ({ ...current, [itemId]: "" }));
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setDesignErrors((current) => ({ ...current, [itemId]: "Choose an image file." }));
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setDesignErrors((current) => ({ ...current, [itemId]: "Choose an image smaller than 8 MB." }));
+      return;
+    }
+
+    try {
+      const dataUrl = await compressImageFile(file, {
+        maxDimension: 1200,
+        quality: 0.72,
+        maxDataUrlLength: 360_000,
+      });
+      updateCartDesign(itemId, { dataUrl, fileName: file.name });
+    } catch (error) {
+      setDesignErrors((current) => ({
+        ...current,
+        [itemId]: error instanceof Error ? error.message : "The design image could not be prepared.",
+      }));
+    }
   };
 
   return (
@@ -152,6 +182,41 @@ export default function CartPage() {
                     <p key={option} className="mt-1 text-xs font-bold text-muted">{option}</p>
                   ))}
                   <p className="mt-1 text-sm font-bold">৳{item.price.toLocaleString("en-US")}</p>
+                  <label className="mt-3 block text-xs font-bold text-[#454c3f]">
+                    <span className="mb-1.5 block">Custom design/reference (optional)</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(event) => handleDesignChange(item.id, event)}
+                      className="block w-full rounded-lg border border-dashed border-[#cbd1c1] bg-[#fafbf8] p-2 text-[10px] file:mr-2 file:rounded-full file:border-0 file:bg-[#eaf1dc] file:px-3 file:py-1.5 file:text-[10px] file:font-bold"
+                    />
+                    <span className="mt-1 block font-normal text-muted">Image only · up to 8 MB</span>
+                  </label>
+                  {designErrors[item.id] && (
+                    <p role="alert" className="mt-1 text-xs font-semibold text-[#b94a3b]">{designErrors[item.id]}</p>
+                  )}
+                  {item.customDesignDataUrl && (
+                    <div className="mt-2 flex items-center gap-2 rounded-lg bg-[#f7f8f4] p-2">
+                      <Image
+                        src={item.customDesignDataUrl}
+                        alt={`Custom design reference for ${item.name}`}
+                        width={48}
+                        height={48}
+                        unoptimized
+                        className="size-12 rounded-md object-cover"
+                      />
+                      <span className="min-w-0 flex-1 truncate text-[10px] font-bold text-muted">
+                        {item.customDesignFileName}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => updateCartDesign(item.id)}
+                        className="shrink-0 text-[10px] font-bold text-[#a94336] underline"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  )}
                   <div className="mt-4 flex flex-wrap items-center gap-3">
                     <div className="flex items-center rounded-[1.25rem] border border-border bg-[#f7f8f4] p-1">
                       <button
@@ -198,7 +263,7 @@ export default function CartPage() {
               <span className="text-white/60">Subtotal · {itemCount} {itemCount === 1 ? "item" : "items"}</span>
               <span className="font-bold">৳{subtotal.toLocaleString("en-US")}</span>
             </div>
-            <p className="mt-4 text-xs leading-5 text-white/50">Shipping and any applicable fees are confirmed during checkout.</p>
+            <p className="mt-4 text-xs leading-5 text-white/50">Delivery is ৳80 in Dhaka district and ৳150 elsewhere, paid in advance at checkout.</p>
             <Link href="/checkout" className="mt-6 flex h-12 w-full items-center justify-center rounded-full bg-primary text-sm font-bold text-[#171b18] transition hover:bg-primary-hover">
               Proceed to checkout <span aria-hidden="true">↗</span>
             </Link>
