@@ -1,17 +1,40 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useStore } from "@/app/context/StoreContext";
+import { useAuth } from "@/app/hooks/useAuth";
+import { isAdminRole } from "@/app/utils/authRole";
+import { signOutCurrentUser } from "@/app/utils/signOut";
 import { useClientMounted } from "@/app/utils/useClientMounted";
 
 export default function Navbar() {
+  const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const [authActionError, setAuthActionError] = useState("");
   const { cart } = useStore();
+  const { user, loading: authLoading, role } = useAuth();
   const mounted = useClientMounted();
   const cartCount = mounted ? cart.reduce((total, item) => total + item.quantity, 0) : 0;
   const previousCartCount = useRef<number | null>(null);
   const [cartAnimationKey, setCartAnimationKey] = useState(0);
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    setAuthActionError("");
+
+    try {
+      await signOutCurrentUser();
+      setMenuOpen(false);
+      router.replace("/login");
+    } catch (error) {
+      console.error("Sign out failed:", error);
+      setAuthActionError("Unable to sign out. Please try again.");
+      setSigningOut(false);
+    }
+  }
 
   useEffect(() => {
     if (!mounted) return;
@@ -66,12 +89,14 @@ export default function Navbar() {
             >
               Shop
             </Link>
-            <Link
-              href="/admin"
-              className="text-sm font-semibold text-[#656b57] transition hover:text-primary-hover"
-            >
-              Admin
-            </Link>
+            {isAdminRole(role) && (
+              <Link
+                href="/admin"
+                className="text-sm font-semibold text-[#656b57] transition hover:text-primary-hover"
+              >
+                Admin
+              </Link>
+            )}
           </div>
         </div>
 
@@ -97,17 +122,36 @@ export default function Navbar() {
             My Orders
           </Link>
           <Link
-            href="/login"
+            href="/profile"
             className="rounded-full px-3.5 py-2.5 text-sm font-semibold text-[#656b57] transition hover:text-[#414a37]"
           >
-            Login
+            Profile
           </Link>
-          <Link
-            href="/register"
-            className="rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-[#303929] shadow-sm transition hover:bg-primary-hover"
-          >
-            Sign Up
-          </Link>
+          {!authLoading && (user ? (
+            <button
+              type="button"
+              onClick={handleSignOut}
+              disabled={signingOut}
+              className="rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-[#303929] shadow-sm transition hover:bg-primary-hover disabled:opacity-60"
+            >
+              {signingOut ? "Signing out…" : "Logout"}
+            </button>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="rounded-full px-3.5 py-2.5 text-sm font-semibold text-[#656b57] transition hover:text-[#414a37]"
+              >
+                Login
+              </Link>
+              <Link
+                href="/register"
+                className="rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-[#303929] shadow-sm transition hover:bg-primary-hover"
+              >
+                Sign Up
+              </Link>
+            </>
+          ))}
         </div>
 
         <div className="flex items-center gap-2 md:hidden">
@@ -135,6 +179,12 @@ export default function Navbar() {
         </div>
       </nav>
 
+      {authActionError && (
+        <p role="alert" className="border-t border-red-200 bg-red-50 px-4 py-2 text-center text-xs font-semibold text-red-700">
+          {authActionError}
+        </p>
+      )}
+
       {menuOpen && (
         <div className="border-t border-[#e5dfcf] bg-[#fbf7ed] px-4 py-5 md:hidden">
           <div className="mx-auto flex max-w-7xl flex-col gap-4">
@@ -142,10 +192,26 @@ export default function Navbar() {
             <Link href="/shop?category=jerseys" onClick={() => setMenuOpen(false)} className="text-sm font-semibold text-[#656b57]">Football Jerseys</Link>
             <Link href="/shop?category=crafts" onClick={() => setMenuOpen(false)} className="text-sm font-semibold text-[#656b57]">Handmade Gifts</Link>
             <Link href="/shop" onClick={() => setMenuOpen(false)} className="text-sm font-semibold text-[#656b57]">All Products</Link>
-            <Link href="/admin" onClick={() => setMenuOpen(false)} className="text-sm font-semibold text-[#656b57]">Admin</Link>
+            {isAdminRole(role) && (
+              <Link href="/admin" onClick={() => setMenuOpen(false)} className="text-sm font-semibold text-[#656b57]">Admin</Link>
+            )}
             <Link href="/orders" onClick={() => setMenuOpen(false)} className="text-sm font-semibold text-[#656b57]">My Orders</Link>
-            <Link href="/login" onClick={() => setMenuOpen(false)} className="mt-2 rounded-full border border-[#d9d4c4] py-2.5 text-center text-sm font-bold text-[#414a37]">Login</Link>
-            <Link href="/register" onClick={() => setMenuOpen(false)} className="rounded-full bg-primary py-2.5 text-center text-sm font-bold text-[#303929]">Create account</Link>
+            <Link href="/profile" onClick={() => setMenuOpen(false)} className="text-sm font-semibold text-[#656b57]">Profile</Link>
+            {!authLoading && (user ? (
+              <button
+                type="button"
+                onClick={handleSignOut}
+                disabled={signingOut}
+                className="mt-2 rounded-full bg-primary py-2.5 text-center text-sm font-bold text-[#303929] disabled:opacity-60"
+              >
+                {signingOut ? "Signing out…" : "Logout"}
+              </button>
+            ) : (
+              <>
+                <Link href="/login" onClick={() => setMenuOpen(false)} className="mt-2 rounded-full border border-[#d9d4c4] py-2.5 text-center text-sm font-bold text-[#414a37]">Login</Link>
+                <Link href="/register" onClick={() => setMenuOpen(false)} className="rounded-full bg-primary py-2.5 text-center text-sm font-bold text-[#303929]">Create account</Link>
+              </>
+            ))}
           </div>
         </div>
       )}
