@@ -41,7 +41,7 @@ export default function OrdersExperience() {
       </div>
 
       <div className="mb-7 rounded-2xl border border-[#f0dfb6] bg-[#fff9eb] px-4 py-3 text-xs leading-5 text-[#6b572e]">
-        Demo orders are saved only in this browser. Sign in, server sync and real payment verification are not connected.
+        Order records are saved only in this browser and do not sync across devices.
       </div>
 
       {orders.length === 0 ? (
