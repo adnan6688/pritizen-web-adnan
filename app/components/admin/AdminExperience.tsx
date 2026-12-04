@@ -25,40 +25,90 @@ export default function AdminExperience({
   initialSection?: AdminSection;
 }) {
   const [section, setSection] = useState<AdminSection>(initialSection);
+  const [mobileSidebarExpanded, setMobileSidebarExpanded] = useState(false);
   const activeSection = navigation.find((item) => item.id === section) ?? navigation[0];
 
   return (
     <div className="min-h-screen lg:flex">
-      <aside className="border-b border-border bg-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[250px] lg:shrink-0 lg:flex-col lg:border-b-0 lg:border-r">
-        <Link href="/" className="mx-4 mt-4 flex w-fit items-center gap-2 rounded-xl p-2">
-          <span className="font-serif text-sm font-extrabold tracking-[0.12em]">PRITIZEN</span>
-        </Link>
-        <nav aria-label="Admin sections" className="px-3 pb-3 pt-5 lg:flex lg:flex-1 lg:flex-col">
-          <p className="px-3 pb-2 text-sm font-extrabold uppercase tracking-[0.18em] text-muted">Workspace</p>
-          <div className="flex gap-2 overflow-x-auto lg:flex-col">
+      {mobileSidebarExpanded && (
+        <button
+          type="button"
+          aria-label="Close admin sidebar"
+          onClick={() => setMobileSidebarExpanded(false)}
+          className="fixed inset-0 z-30 bg-[#20251c]/20 backdrop-blur-[2px] lg:hidden"
+        />
+      )}
+      <aside
+        className={`fixed left-3 top-1/2 z-40 flex h-[min(76dvh,560px)] bg-amber-700 max-h-[calc(100dvh-2rem)] ${
+          mobileSidebarExpanded ? "w-[220px]" : "w-[68px]"
+        } -translate-y-1/2 flex-col overflow-x-hidden overflow-y-auto rounded-2xl border border-white/60 bg-white/70 p-2 shadow-[0_20px_70px_rgba(27,33,26,0.22)] backdrop-blur-2xl transition-[width,background-color,box-shadow] duration-300 lg:sticky lg:left-auto lg:top-0 lg:h-screen lg:max-h-none lg:w-[250px] lg:translate-y-0 lg:rounded-none lg:border-y-0 lg:border-l-0 lg:border-r lg:border-border lg:bg-white lg:p-0 lg:shadow-none lg:backdrop-blur-none`}
+      >
+        <div className="mb-1 flex items-center justify-center lg:mx-4 lg:mt-4 lg:justify-between">
+          <Link
+            href="/"
+            className={`${mobileSidebarExpanded ? "flex" : "hidden"} w-fit items-center gap-2 rounded-xl p-2 lg:flex`}
+          >
+            <span className="font-serif text-sm font-extrabold tracking-[0.12em]">PRITIZEN</span>
+          </Link>
+          <button
+            type="button"
+            aria-label={mobileSidebarExpanded ? "Collapse admin sidebar" : "Expand admin sidebar"}
+            aria-expanded={mobileSidebarExpanded}
+            onClick={() => setMobileSidebarExpanded((expanded) => !expanded)}
+            className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/60 text-lg font-bold text-[#414a37] shadow-sm transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6e7c56] lg:hidden"
+          >
+            {mobileSidebarExpanded ? "‹" : "☰"}
+          </button>
+        </div>
+        <nav
+          aria-label="Admin sections"
+          className="flex min-h-0 flex-1 flex-col pt-2 lg:px-3 lg:pb-3 lg:pt-5"
+        >
+          <p
+            className={`px-3 pb-2 text-sm font-extrabold uppercase tracking-[0.18em] text-muted ${
+              mobileSidebarExpanded ? "block" : "hidden"
+            } lg:block`}
+          >
+            Workspace
+          </p>
+          <div className="flex flex-col gap-2">
             {navigation.map((item) => (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setSection(item.id)}
+                title={item.label}
+                aria-label={item.label}
+                onClick={() => {
+                  setSection(item.id);
+                  setMobileSidebarExpanded(false);
+                }}
                 aria-current={section === item.id ? "page" : undefined}
-                className={`flex shrink-0 items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-extrabold transition ${
+                className={`flex w-full items-center rounded-xl py-3 text-left text-sm font-extrabold transition ${
+                  mobileSidebarExpanded ? "justify-start gap-3 px-3" : "justify-center px-2"
+                } lg:justify-start lg:gap-3 lg:px-3 ${
                   section === item.id ? "bg-[#1b211a] text-white" : "text-[#60665d] hover:bg-[#f3f5ef]"
                 }`}
               >
-                <span aria-hidden="true" className="grid size-6 place-items-center rounded-lg bg-white/10 text-sm">{item.icon}</span>
-                {item.label}
+                <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-lg bg-white/10 text-sm">{item.icon}</span>
+                <span className={mobileSidebarExpanded ? "inline" : "hidden lg:inline"}>
+                  {item.label}
+                </span>
               </button>
             ))}
           </div>
-          <Link href="/orders" className="mt-auto hidden rounded-xl border border-border px-3 py-3 text-sm font-bold text-muted transition hover:border-primary hover:text-[#1b211a] lg:block">
+          <Link
+            href="/orders"
+            className={`mt-auto rounded-xl border border-border px-3 py-3 text-sm font-bold text-muted transition hover:border-primary hover:text-[#1b211a] ${
+              mobileSidebarExpanded ? "block" : "hidden"
+            } lg:block`}
+          >
             Customer order view ↗
           </Link>
         </nav>
       </aside>
 
-      <div className="min-w-0 flex-1 px-4 pb-10 pt-6 sm:px-6 lg:px-8 lg:pt-8">
-        <div className="mx-auto max-w-[1440px]">
+      <div className="min-w-0 flex-1 pb-10 pl-[92px] pr-4 pt-6 sm:pl-[92px] sm:pr-6 lg:px-8 lg:pt-8">
+        <div className="mx-auto">
           <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
             <div>
               <p className="text-sm font-extrabold uppercase tracking-normal text-[#6e7c56]">Pritizen · local demo</p>
@@ -71,7 +121,7 @@ export default function AdminExperience({
           </header>
 
           <div role="alert" className="mb-6 rounded-2xl border border-[#efd2cc] bg-[#fff4f1] px-4 py-3 text-sm leading-5 text-[#8f3d32]">
-            Prototype only: this admin panel has no sign-in or access control. All products, orders, reviews and payment screenshots are stored in this browser. Do not use it for live customer or payment data.
+            Admin routes require an admin or subadmin account. Products, orders, reviews and payment screenshots are still stored in this browser only.
           </div>
 
           <main className="min-w-0 rounded-3xl border border-border bg-[#fafbf8] p-4 sm:p-6">

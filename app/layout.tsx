@@ -3,6 +3,7 @@ import { Manrope } from "next/font/google";
 import { Suspense } from "react";
 import "./globals.css";
 import StorefrontShell from "./components/layout/StorefrontShell";
+import AuthSessionSync from "./components/auth/AuthSessionSync";
 import { StoreProvider } from "./context/StoreContext";
 
 
@@ -34,6 +35,7 @@ export default function RootLayout({
       >
         <StoreProvider>
           <Suspense fallback={<main className="flex-1">{children}</main>}>
+            <AuthSessionSync />
             <StorefrontShell>{children}</StorefrontShell>
           </Suspense>
         </StoreProvider>

@@ -22,7 +22,21 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 ## Browser-only commerce demo
 
-The checkout, customer reviews, order tracking, and `/admin` store workspace are browser-only prototypes. Products, categories, orders, reviews, and payment screenshots are stored in the current browser's local storage; they are not sent to the store or shared between devices. The admin page has no authentication and must not be used for real customer data.
+The checkout, customer reviews, order tracking, and `/admin` store workspace are browser-only prototypes. Products, categories, orders, reviews, and payment screenshots are stored in the current browser's local storage; they are not sent to the store or shared between devices. Admin routes require a Firebase account with the `admin` or `subadmin` role, but the browser-only data workflow must not be used for real customer data.
+
+## Authentication route protection
+
+`/orders` and `/profile` require a signed-in Firebase user. `/admin` and `/manage-orders` additionally require the user's `role` in `users/{uid}` to be `admin` or `subadmin`. New accounts are assigned the `user` role. Firestore security rules must prevent users from changing their own role; route protection does not replace rules for protecting Firebase data.
+
+The server session cookie uses Firebase Admin credentials. Configure these server-only variables in `.env.local` (or use `GOOGLE_APPLICATION_CREDENTIALS` for Application Default Credentials):
+
+```env
+FIREBASE_ADMIN_PROJECT_ID=your-firebase-project-id
+FIREBASE_ADMIN_CLIENT_EMAIL=your-service-account-email
+FIREBASE_ADMIN_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----\n"
+```
+
+Never expose the service-account private key through a `NEXT_PUBLIC_` variable or commit it to source control.
 
 The admin workspace can manage product images and typed specifications (text, textarea, or dropdown with comma-separated product-specific choices), along with categories (including category images shown on the homepage) and image-free subcategories, stock, paginated product/customer/order tables, order statuses, review approvals, and demo sales. Text and textarea values display as product details; customers choose dropdown values and a product photo on the product page, and those selections follow items into carts and orders. Customers can optionally add a compressed design/reference image to each cart item; it is shown in the admin order details and My Orders. Orders have Request, Approved, Delivered, and Rejected states and reduce local stock when placed; rejecting an order restores it. Reviews can be submitted only for delivered products and appear publicly only after approval.
 
