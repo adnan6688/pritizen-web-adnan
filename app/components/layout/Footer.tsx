@@ -1,6 +1,11 @@
+"use client";
+
 import Link from "next/link";
+import { useAuth } from "@/app/hooks/useAuth";
 
 export default function Footer() {
+  const { user, loading } = useAuth();
+
   return (
     <footer className="w-full bg-[#414a37] text-[#fffaf0]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
@@ -51,15 +56,24 @@ export default function Footer() {
           <div>
             <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Account & Help</h3>
             <ul className="mt-4 space-y-3 text-sm text-white/65">
-              <li>
-                <Link href="/orders" className="transition hover:text-white">My Orders</Link>
-              </li>
+              {!loading && user && (
+                <>
+                  <li>
+                    <Link href="/orders" className="transition hover:text-white">My Orders</Link>
+                  </li>
+                  <li>
+                    <Link href="/profile" className="transition hover:text-white">Profile</Link>
+                  </li>
+                </>
+              )}
               <li>
                 <Link href="/cart" className="transition hover:text-white">Shopping Cart</Link>
               </li>
-              <li>
-                <Link href="/login" className="transition hover:text-white">Login / Register</Link>
-              </li>
+              {!loading && !user && (
+                <li>
+                  <Link href="/login" className="transition hover:text-white">Login / Register</Link>
+                </li>
+              )}
             </ul>
           </div>
         </div>
