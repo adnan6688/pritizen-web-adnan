@@ -29,6 +29,7 @@ type Props = {
   href: string;
   cartId: string;
   sizes?: string;
+  eagerImage?: boolean;
   animationDelay?: number;
 };
 
@@ -37,6 +38,7 @@ export default function ProductCard({
   href,
   cartId,
   sizes = "(max-width: 640px) 50vw, 25vw",
+  eagerImage = false,
   animationDelay,
 }: Props) {
   const discount = product.oldPrice && product.oldPrice > product.price
@@ -66,6 +68,7 @@ export default function ProductCard({
             data-product-image={String(product.id)}
             fill
             sizes={sizes}
+            loading={eagerImage ? "eager" : undefined}
             className="object-cover transition duration-500 group-hover:scale-105"
           />
         </Link>
@@ -82,7 +85,7 @@ export default function ProductCard({
             Out of stock
           </span>
         )}
-        {product.stock !== 0 && <ProductFavoriteButton productName={product.name} />}
+        <ProductFavoriteButton productId={String(product.id)} productName={product.name} />
       </div>
 
       <div className="flex flex-1 flex-col px-1 pb-1 pt-3">

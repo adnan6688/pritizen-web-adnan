@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { Heart, Menu, ShoppingBag, X } from "lucide-react";
 import { useStore } from "@/app/context/StoreContext";
 import { useAuth } from "@/app/hooks/useAuth";
 import { isAdminRole } from "@/app/utils/authRole";
@@ -104,8 +105,9 @@ export default function Navbar() {
           <Link
             href="/cart"
             data-cart-link="true"
-            className="rounded-full border border-[#d9d4c4] px-4 py-2.5 text-sm font-semibold text-[#414a37] transition hover:border-primary hover:bg-[#eeeddf]"
+            className="inline-flex items-center rounded-full border border-[#d9d4c4] px-4 py-2.5 text-sm font-semibold text-[#414a37] transition hover:border-primary hover:bg-[#eeeddf]"
           >
+            <ShoppingBag aria-hidden="true" className="mr-2 size-4" />
             Cart
             <span
               key={cartAnimationKey}
@@ -116,17 +118,28 @@ export default function Navbar() {
             </span>
           </Link>
           <Link
-            href="/orders"
-            className="rounded-full px-3.5 py-2.5 text-sm font-semibold text-[#656b57] transition hover:text-[#414a37]"
+            href="/favorites"
+            className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-2.5 text-sm font-semibold text-[#656b57] transition hover:text-[#414a37]"
           >
-            My Orders
+            <Heart aria-hidden="true" className="size-4" />
+            Favorites
           </Link>
-          <Link
-            href="/profile"
-            className="rounded-full px-3.5 py-2.5 text-sm font-semibold text-[#656b57] transition hover:text-[#414a37]"
-          >
-            Profile
-          </Link>
+          {!authLoading && user && (
+            <>
+              <Link
+                href="/orders"
+                className="rounded-full px-3.5 py-2.5 text-sm font-semibold text-[#656b57] transition hover:text-[#414a37]"
+              >
+                My Orders
+              </Link>
+              <Link
+                href="/profile"
+                className="rounded-full px-3.5 py-2.5 text-sm font-semibold text-[#656b57] transition hover:text-[#414a37]"
+              >
+                Profile
+              </Link>
+            </>
+          )}
           {!authLoading && (user ? (
             <button
               type="button"
@@ -158,8 +171,9 @@ export default function Navbar() {
           <Link
             href="/cart"
             data-cart-link="true"
-            className="rounded-full border border-[#d9d4c4] px-3 py-2 text-xs font-bold text-[#414a37]"
+            className="inline-flex items-center rounded-full border border-[#d9d4c4] px-3 py-2 text-xs font-bold text-[#414a37]"
           >
+            <ShoppingBag aria-hidden="true" className="mr-1.5 size-4" />
             Cart{" "}
             <span
               key={cartAnimationKey}
@@ -174,7 +188,7 @@ export default function Navbar() {
             aria-label="Toggle Menu"
             className="grid h-9 w-9 place-items-center rounded-[0.85rem] border border-[#d9d4c4] text-sm text-[#414a37]"
           >
-            {menuOpen ? "✕" : "☰"}
+            {menuOpen ? <X aria-hidden="true" className="size-5" /> : <Menu aria-hidden="true" className="size-5" />}
           </button>
         </div>
       </nav>
@@ -192,11 +206,19 @@ export default function Navbar() {
             <Link href="/shop?category=jerseys" onClick={() => setMenuOpen(false)} className="text-sm font-semibold text-[#656b57]">Football Jerseys</Link>
             <Link href="/shop?category=crafts" onClick={() => setMenuOpen(false)} className="text-sm font-semibold text-[#656b57]">Handmade Gifts</Link>
             <Link href="/shop" onClick={() => setMenuOpen(false)} className="text-sm font-semibold text-[#656b57]">All Products</Link>
+            <Link href="/favorites" onClick={() => setMenuOpen(false)} className="inline-flex items-center gap-2 text-sm font-semibold text-[#656b57]">
+              <Heart aria-hidden="true" className="size-4" />
+              Favorites
+            </Link>
             {isAdminRole(role) && (
               <Link href="/admin" onClick={() => setMenuOpen(false)} className="text-sm font-semibold text-[#656b57]">Admin</Link>
             )}
-            <Link href="/orders" onClick={() => setMenuOpen(false)} className="text-sm font-semibold text-[#656b57]">My Orders</Link>
-            <Link href="/profile" onClick={() => setMenuOpen(false)} className="text-sm font-semibold text-[#656b57]">Profile</Link>
+            {!authLoading && user && (
+              <>
+                <Link href="/orders" onClick={() => setMenuOpen(false)} className="text-sm font-semibold text-[#656b57]">My Orders</Link>
+                <Link href="/profile" onClick={() => setMenuOpen(false)} className="text-sm font-semibold text-[#656b57]">Profile</Link>
+              </>
+            )}
             {!authLoading && (user ? (
               <button
                 type="button"

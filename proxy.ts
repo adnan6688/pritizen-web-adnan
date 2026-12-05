@@ -62,7 +62,7 @@ export async function proxy(request: NextRequest) {
   }
 
   if (isAuthPage(pathname)) {
-    return NextResponse.redirect(new URL("/profile", request.url));
+    return NextResponse.redirect(new URL("/", request.url));
   }
 
   if (isAdminPage(pathname)) {

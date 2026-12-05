@@ -7,10 +7,12 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Field } from "../Field";
 import { PasswordField } from "../PasswordField";
 import { updateProfile } from "firebase/auth";
+import { ArrowRight, LoaderCircle } from "lucide-react";
 import { loginUser, registerUser } from "@/app/server/services/authService/auth";
 import { useAuth } from "@/app/hooks/useAuth";
 import { createAuthSession } from "@/app/utils/authSession";
 import { getSafeReturnPath } from "@/app/utils/authRedirect";
+import { useToast } from "@/app/components/ui/ToastProvider";
 
 type AuthMode = "login" | "register" | "forgot" | "reset";
 
@@ -70,6 +72,7 @@ function getErrorMessage(error: unknown): string | null {
 
 export default function AuthExperience({ mode }: { mode: AuthMode }) {
   const router = useRouter();
+  const { showToast } = useToast();
   const { user: authenticatedUser, loading: authLoading } = useAuth();
   const [email, setEmail] = useState("");
   const [notice, setNotice] = useState("");
@@ -137,12 +140,8 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
 
       await createAuthSession(await userCredential.user.getIdToken());
 
-      console.log("Login successful:", {
-        uid: userCredential.user.uid,
-        email: userCredential.user.email,
-      });
-
       const nextPath = new URLSearchParams(window.location.search).get("next");
+      showToast("Welcome back! You’re signed in.");
       router.replace(getSafeReturnPath(nextPath));
 
     } catch (error: unknown) {
@@ -209,8 +208,7 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
       });
 
       await createAuthSession(await user.user.getIdToken());
-      setNotice("Account created successfully!");
-
+      showToast("Your account is ready.");
       router.replace("/profile");
 
     } catch (error: unknown) {
@@ -455,13 +453,23 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
 
               <button
                 type="submit"
-                className="group flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-extrabold text-[#303929] shadow-[0_8px_20px_rgba(65,74,55,0.12)] transition hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-[0_12px_24px_rgba(65,74,55,0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#596646]"
+                disabled={authSubmitInProgress}
+                className="group flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-extrabold text-[#303929] shadow-[0_8px_20px_rgba(65,74,55,0.12)] transition hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-[0_12px_24px_rgba(65,74,55,0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#596646] disabled:cursor-wait disabled:opacity-70"
               >
-                {mode === "login" && "Sign in"}
-                {mode === "register" && "Create account"}
-                {mode === "forgot" && "Continue"}
-                {mode === "reset" && "Reset password"}
-                <span aria-hidden="true" className="transition group-hover:translate-x-1">→</span>
+                {authSubmitInProgress ? (
+                  <>
+                    <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
+                    {mode === "login" ? "Signing in…" : "Creating account…"}
+                  </>
+                ) : (
+                  <>
+                    {mode === "login" && "Sign in"}
+                    {mode === "register" && "Create account"}
+                    {mode === "forgot" && "Continue"}
+                    {mode === "reset" && "Reset password"}
+                    <ArrowRight aria-hidden="true" className="size-4 transition group-hover:translate-x-1" />
+                  </>
+                )}
               </button>
             </form>
 

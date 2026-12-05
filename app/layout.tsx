@@ -5,6 +5,7 @@ import "./globals.css";
 import StorefrontShell from "./components/layout/StorefrontShell";
 import AuthSessionSync from "./components/auth/AuthSessionSync";
 import { StoreProvider } from "./context/StoreContext";
+import { ToastProvider } from "./components/ui/ToastProvider";
 
 
 const manrope = Manrope({
@@ -34,10 +35,12 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <StoreProvider>
-          <Suspense fallback={<main className="flex-1">{children}</main>}>
-            <AuthSessionSync />
-            <StorefrontShell>{children}</StorefrontShell>
-          </Suspense>
+          <ToastProvider>
+            <Suspense fallback={<main className="flex-1">{children}</main>}>
+              <AuthSessionSync />
+              <StorefrontShell>{children}</StorefrontShell>
+            </Suspense>
+          </ToastProvider>
         </StoreProvider>
       </body>
     </html>

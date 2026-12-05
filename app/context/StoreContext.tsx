@@ -28,7 +28,9 @@ type StoreContextValue = {
   reviews: CustomerReview[];
   products: Product[];
   categories: CatalogCategory[];
+  favoriteProductIds: string[];
   hydrated: boolean;
+  toggleFavorite: (productId: string) => void;
   addToCart: (item: Omit<StoreItem, "quantity">) => void;
   removeFromCart: (id: string) => void;
   updateQuantity: (id: string, quantity: number) => void;
@@ -53,6 +55,7 @@ const ORDER_STORAGE_KEY = "kitcraft-orders";
 const REVIEW_STORAGE_KEY = "kitcraft-reviews";
 const PRODUCT_STORAGE_KEY = "kitcraft-products";
 const CATEGORY_STORAGE_KEY = "kitcraft-categories";
+const FAVORITES_STORAGE_KEY = "kitcraft-favorites";
 const NEW_TAG_LIFETIME = 3 * 24 * 60 * 60 * 1000;
 
 const defaultProducts: Product[] = initialProducts.map((product) => ({
@@ -124,6 +127,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [reviews, setReviews] = useState<CustomerReview[]>([]);
   const [products, setProducts] = useState<Product[]>(defaultProducts);
   const [categories, setCategories] = useState<CatalogCategory[]>(makeDefaultCategories);
+  const [favoriteProductIds, setFavoriteProductIds] = useState<string[]>([]);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -132,6 +136,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const savedReviews = localStorage.getItem(REVIEW_STORAGE_KEY);
     const savedProducts = localStorage.getItem(PRODUCT_STORAGE_KEY);
     const savedCategories = localStorage.getItem(CATEGORY_STORAGE_KEY);
+    const savedFavorites = localStorage.getItem(FAVORITES_STORAGE_KEY);
     queueMicrotask(() => {
       if (savedCart) setCart(JSON.parse(savedCart));
       if (savedOrders) {
@@ -167,6 +172,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         setProducts(expireNewTags(defaultProducts));
       }
       if (savedCategories) setCategories(JSON.parse(savedCategories));
+      if (savedFavorites) {
+        try {
+          const restoredFavorites: unknown = JSON.parse(savedFavorites);
+          if (Array.isArray(restoredFavorites) && restoredFavorites.every((id) => typeof id === "string")) {
+            setFavoriteProductIds(restoredFavorites);
+          } else {
+            console.error("Saved favorites data is invalid.");
+          }
+        } catch (error) {
+          console.error("Could not restore saved favorites:", error);
+        }
+      }
       setHydrated(true);
     });
   }, []);
@@ -180,6 +197,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(PRODUCT_STORAGE_KEY, JSON.stringify(products));
     localStorage.setItem(CATEGORY_STORAGE_KEY, JSON.stringify(categories));
   }, [products, categories, hydrated]);
+
+  useEffect(() => {
+    if (hydrated) localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(favoriteProductIds));
+  }, [favoriteProductIds, hydrated]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -206,6 +227,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
       return [...current, { ...item, quantity: 1 }];
     });
+  };
+
+  const toggleFavorite = (productId: string) => {
+    setFavoriteProductIds((current) =>
+      current.includes(productId)
+        ? current.filter((id) => id !== productId)
+        : [...current, productId],
+    );
   };
 
   const removeFromCart = (id: string) => {
@@ -513,7 +542,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         reviews,
         products,
         categories,
+        favoriteProductIds,
         hydrated,
+        toggleFavorite,
         addToCart,
         removeFromCart,
         updateQuantity,
