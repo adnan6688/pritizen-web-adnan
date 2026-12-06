@@ -19,11 +19,19 @@ interface RegisterData {
   password: string;
 }
 
-export async function registerUser({
-  name,
-  email,
-  password,
-}: RegisterData): Promise<UserCredential> {
+enum UserStatus {
+  Active = 'active',
+  Inactive = 'inactive',
+}
+
+enum UserRole {
+  Admin = 'admin',
+  User = 'user',
+  SubAdmin = 'subadmin'
+}
+
+
+export async function registerUser({ name, email, password}: RegisterData): Promise<UserCredential> {
 
   // 1. Create Firebase Authentication user
   const userCredential = await createUserWithEmailAndPassword(
@@ -41,7 +49,8 @@ export async function registerUser({
       name: name.trim(),
       email: user.email,
       photoURL: null,
-      role: "user",
+      role: UserRole.User,
+      userStatus : UserStatus.Active,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
