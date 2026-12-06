@@ -1,39 +1,67 @@
 
-"use server";
+import "server-only";
+import cloudinary from "./server";
 
-import { v2 as cloudinary } from "cloudinary";
-
-cloudinary.config({
-    cloud_name: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET,
-});
 
 export interface CloudinaryImage {
-    url: string;
-    publicId: string;
+  url: string;
+  publicId: string;
 }
 
 export async function deleteImages(
-    images: CloudinaryImage[]
+  images: CloudinaryImage[]
 ): Promise<boolean> {
-    if (!images.length) return true;
+  if (!images.length) return true;
 
-    try {
-        const results = await Promise.all(
-            images.map((image) =>
-                cloudinary.uploader.destroy(image.publicId, {
-                    resource_type: "image",
-                })
-            )
-        );
+  const results = await Promise.allSettled(
+    images.map(async (image) => {
+      const publicId = image.publicId?.trim();
 
-        return results.every(
-            (result) =>
-                result.result === "ok" || result.result === "not found"
+      if (!publicId) {
+        throw new Error("Cloudinary publicId is missing.");
+      }
+
+      const result = await cloudinary.uploader.destroy(publicId, {
+        resource_type: "image",
+        type: "upload",
+        invalidate: true,
+      });
+
+      console.log("Cloudinary deletion result:", {
+        publicId,
+        result: result.result,
+      });
+
+      if (result.result !== "ok" && result.result !== "not found") {
+        throw new Error(
+          `Cloudinary deletion failed for ${publicId}: ${result.result}`
         );
-    } catch (error) {
-        console.error("Cloudinary delete error:", error);
-        throw new Error("Failed to delete Cloudinary images.");
-    }
+      }
+
+      return true;
+    })
+  );
+
+  const failedResults = results
+    .map((result, index) => ({ result, image: images[index] }))
+    .filter(({ result }) => result.status === "rejected");
+
+  if (failedResults.length > 0) {
+    failedResults.forEach(({ result, image }) => {
+      if (result.status === "rejected") {
+        console.error("Cloudinary deletion error:", {
+          publicId: image.publicId,
+          error:
+            result.reason instanceof Error
+              ? result.reason.message
+              : String(result.reason),
+          httpCode: result.reason?.http_code,
+        });
+      }
+    });
+
+    return false;
+  }
+
+  return true;
 }

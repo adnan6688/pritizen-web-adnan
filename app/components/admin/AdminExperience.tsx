@@ -14,7 +14,7 @@ import {
   UsersRound,
   type LucideIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import AdminCategoriesPanel from "./AdminCategoriesPanel";
 import AdminCustomersPanel from "./AdminCustomersPanel";
 import AdminOrdersPanel from "./AdminOrdersPanel";
@@ -24,7 +24,7 @@ import AdminReviewsPanel from "./AdminReviewsPanel";
 import AdminUsersPanel from "./AdminUsersPanel";
 import { useAuth } from "@/app/hooks/useAuth";
 import { normalizeUserRole } from "@/app/utils/authRole";
-import type { AdminSection } from "./types";
+import { isAdminSection, type AdminSection } from "./types";
 
 const navigation: { id: AdminSection; label: string; icon: LucideIcon }[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
@@ -44,6 +44,14 @@ export default function AdminExperience({
   const [section, setSection] = useState<AdminSection>(initialSection);
   const [mobileSidebarExpanded, setMobileSidebarExpanded] = useState(false);
   const { role } = useAuth();
+
+  useEffect(() => {
+    const requestedSection = new URLSearchParams(window.location.search).get("section") ?? undefined;
+    if (isAdminSection(requestedSection)) {
+      queueMicrotask(() => setSection(requestedSection));
+    }
+  }, []);
+
   const selectSection = (nextSection: AdminSection) => {
     setSection(nextSection);
     const url = new URL(window.location.href);
