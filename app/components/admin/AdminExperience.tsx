@@ -44,6 +44,16 @@ export default function AdminExperience({
   const [section, setSection] = useState<AdminSection>(initialSection);
   const [mobileSidebarExpanded, setMobileSidebarExpanded] = useState(false);
   const { role } = useAuth();
+  const selectSection = (nextSection: AdminSection) => {
+    setSection(nextSection);
+    const url = new URL(window.location.href);
+    if (nextSection === "overview") {
+      url.searchParams.delete("section");
+    } else {
+      url.searchParams.set("section", nextSection);
+    }
+    window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+  };
   const visibleNavigation = navigation.filter((item) =>
     item.id !== "users" || normalizeUserRole(role) === "admin",
   );
@@ -100,7 +110,7 @@ export default function AdminExperience({
                 title={item.label}
                 aria-label={item.label}
                 onClick={() => {
-                  setSection(item.id);
+                  selectSection(item.id);
                   setMobileSidebarExpanded(false);
                 }}
                 aria-current={section === item.id ? "page" : undefined}
@@ -152,7 +162,7 @@ export default function AdminExperience({
               <h2 className="text-sm font-extrabold">{activeSection.label}</h2>
               <p className="text-sm font-bold text-muted">This browser only · not synced</p>
             </div>
-            {section === "overview" && <AdminOverviewPanel onNavigate={setSection} />}
+            {section === "overview" && <AdminOverviewPanel onNavigate={selectSection} />}
             {section === "products" && <AdminProductsPanel />}
             {section === "categories" && <AdminCategoriesPanel />}
             {section === "orders" && <AdminOrdersPanel />}
