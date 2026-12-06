@@ -21,7 +21,7 @@ async function prepareCategoryImage(file: File) {
 }
 
 export default function AdminCategoriesPanel() {
-  const { categories, products, addCategory, updateCategory, addSubcategory, updateSubcategory } = useStore();
+  const { categories, products, updateCategory, addSubcategory, updateSubcategory } = useStore();
   const [categoryName, setCategoryName] = useState("");
   const [categoryImage, setCategoryImage] = useState("");
   const [subcategoryName, setSubcategoryName] = useState("");
@@ -37,6 +37,7 @@ export default function AdminCategoriesPanel() {
     name: string;
   } | null>(null);
   const [subcategoryDraft, setSubcategoryDraft] = useState("");
+  const [isCategoryLoading, setIsCategoryLoading] = useState(false);
 
   const handleCategoryImageChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -120,15 +121,12 @@ export default function AdminCategoriesPanel() {
       setImageError("Add an image before creating this category.");
       return;
     }
-
+    setIsCategoryLoading(true);
     try {
       const category = await createCategory({
         name: categoryName.trim(),
         image: categoryImage,
       });
-
-      console.log("Created Category:", category);
-      console.log("Category ID:", category.id);
 
       setSelectedCategory(category.id);
       setCategoryName("");
@@ -152,6 +150,9 @@ export default function AdminCategoriesPanel() {
             : "The category could not be saved.",
         isError: true,
       });
+    }
+    finally {
+      setIsCategoryLoading(false);
     }
   };
 
@@ -200,7 +201,20 @@ export default function AdminCategoriesPanel() {
               imageClassName="h-full w-full object-cover"
             />
           )}
-          <button type="submit" className="mt-4 rounded-full bg-[#1b211a] px-4 py-2.5 text-sm font-extrabold text-white hover:bg-primary hover:text-[#1b211a]">Create category</button>
+          <button
+            type="submit"
+            disabled={!categories.length || isCategoryLoading}
+            className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-[#1b211a] px-4 py-2.5 text-sm font-extrabold text-white hover:bg-primary hover:text-[#1b211a] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {isCategoryLoading ? (
+              <>
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                Creating...
+              </>
+            ) : (
+              "Create subcategory"
+            )}
+          </button>
         </form>
 
         <form onSubmit={submitSubcategory} className="rounded-3xl border border-border bg-white p-5">
