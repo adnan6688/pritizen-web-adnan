@@ -42,7 +42,7 @@ type StoreContextValue = {
   addProduct: (product: NewProduct) => Product;
   updateProduct: (productId: string, changes: Partial<NewProduct>) => boolean;
   deleteProduct: (productId: string) => boolean;
-  
+
   addCategory: (name: string, image: string) => CatalogCategory;
 
   updateCategory: (categoryId: string, name: string, image?: string) => boolean;
@@ -332,21 +332,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
     const nextProducts = status === "rejected"
       ? products.map((product) => {
-          const restockQuantity = order.items
-            .filter((item) => getProductId(item, products) === product.id)
-            .reduce((total, item) => total + item.quantity, 0);
-          return restockQuantity
-            ? { ...product, stock: (product.stock ?? 0) + restockQuantity }
-            : product;
-        })
+        const restockQuantity = order.items
+          .filter((item) => getProductId(item, products) === product.id)
+          .reduce((total, item) => total + item.quantity, 0);
+        return restockQuantity
+          ? { ...product, stock: (product.stock ?? 0) + restockQuantity }
+          : product;
+      })
       : products;
     const nextOrders = orders.map((item) =>
       item.id === orderId
         ? {
-            ...item,
-            status,
-            ...(status === "handed-over" ? { handedOverAt: new Date().toISOString() } : {}),
-          }
+          ...item,
+          status,
+          ...(status === "handed-over" ? { handedOverAt: new Date().toISOString() } : {}),
+        }
         : item,
     );
     if (status === "rejected") {
@@ -419,10 +419,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const nextProducts = products.map((product) =>
       product.id === productId
         ? {
-            ...product,
-            ...changes,
-            ...(addsNewTag ? { newTagAddedAt: new Date().toISOString() } : {}),
-          }
+          ...product,
+          ...changes,
+          ...(addsNewTag ? { newTagAddedAt: new Date().toISOString() } : {}),
+        }
         : product,
     );
     localStorage.setItem(PRODUCT_STORAGE_KEY, JSON.stringify(nextProducts));
@@ -518,11 +518,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const nextCategories = categories.map((item) =>
       item.id === categoryId
         ? {
-            ...item,
-            subcategories: item.subcategories.map((subcategory) =>
-              subcategory === currentName ? subcategoryName : subcategory,
-            ),
-          }
+          ...item,
+          subcategories: item.subcategories.map((subcategory) =>
+            subcategory === currentName ? subcategoryName : subcategory,
+          ),
+        }
         : item,
     );
     const nextProducts = products.map((product) =>
@@ -548,7 +548,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     );
     const nextProducts = products.map((product) =>
       product.category === category.name && product.subcategory === name
-        ? { ...product, subcategory: undefined }
+        ? { ...product, subcategory: "" }
         : product,
     );
     localStorage.setItem(CATEGORY_STORAGE_KEY, JSON.stringify(nextCategories));

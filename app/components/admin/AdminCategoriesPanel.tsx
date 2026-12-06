@@ -212,12 +212,22 @@ export default function AdminCategoriesPanel() {
   };
 
   const saveSubcategoryEdit = (categoryId: string, originalName: string) => {
-    const updated = updateSubcategory(categoryId, originalName, subcategoryDraft);
+    const updated = updateSubcategory(
+      categoryId,
+      originalName,
+      editSubcategoryName,
+    );
+
     setNotice({
-      message: updated ? "Subcategory updated." : "Use a non-empty, unique subcategory name.",
+      message: updated
+        ? "Subcategory updated."
+        : "Use a non-empty, unique subcategory name.",
       isError: !updated,
     });
-    if (updated) setEditingSubcategory(null);
+
+    if (updated) {
+      setEditingSubcategory(null);
+    }
   };
 
   const loadCategories = useCallback(async (page = 1) => {
@@ -278,12 +288,25 @@ export default function AdminCategoriesPanel() {
     }
   }, []);
 
+  
   useEffect(() => {
-    void Promise.all([
-      loadCategories(1),
-      loadCategoryOptions(),
-      loadSubcategories(1),
-    ]);
+    let cancelled = false;
+
+    const initialize = async () => {
+      await Promise.all([
+        loadCategories(1),
+        loadCategoryOptions(),
+        loadSubcategories(1),
+      ]);
+    };
+
+    if (!cancelled) {
+      void initialize();
+    }
+
+    return () => {
+      cancelled = true;
+    };
   }, [loadCategories, loadCategoryOptions, loadSubcategories]);
 
   const submitCategory = async (event: FormEvent<HTMLFormElement>) => {
