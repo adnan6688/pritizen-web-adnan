@@ -42,6 +42,7 @@ export interface CategoryOption {
 
 export interface CategoryListItem extends CategoryOption {
   image: string;
+  categoryStatus: CategoryStatus
 }
 
 export interface PaginatedCategories {
@@ -181,9 +182,9 @@ export async function updateCategory({
       name: categoryName,
       ...(uploadedImage
         ? {
-            image: uploadedImage.url,
-            imagePublicId: uploadedImage.publicId,
-          }
+          image: uploadedImage.url,
+          imagePublicId: uploadedImage.publicId,
+        }
         : {}),
       updatedAt: serverTimestamp(),
     });
@@ -209,6 +210,8 @@ export async function updateCategory({
       id,
       name: categoryName,
       image: uploadedImage?.url ?? currentCategory.data().image ?? "",
+      categoryStatus:
+        currentCategory.data().categoryStatus ?? CategoryStatus.active,
       ...(cleanupWarning ? { cleanupWarning } : {}),
     };
   } catch (error) {
@@ -290,6 +293,7 @@ export async function getPaginatedCategories(
           id: categoryDoc.id,
           name: data.name ?? "",
           image: data.image ?? "",
+          categoryStatus: data?.categoryStatus ?? ""
         };
       }),
 

@@ -211,25 +211,6 @@ export default function AdminCategoriesPanel() {
     }
   };
 
-  const saveSubcategoryEdit = (categoryId: string, originalName: string) => {
-    const updated = updateSubcategory(
-      categoryId,
-      originalName,
-      editSubcategoryName,
-    );
-
-    setNotice({
-      message: updated
-        ? "Subcategory updated."
-        : "Use a non-empty, unique subcategory name.",
-      isError: !updated,
-    });
-
-    if (updated) {
-      setEditingSubcategory(null);
-    }
-  };
-
   const loadCategories = useCallback(async (page = 1) => {
     setIsListLoading(true);
     try {
@@ -288,7 +269,7 @@ export default function AdminCategoriesPanel() {
     }
   }, []);
 
-  
+
   useEffect(() => {
     let cancelled = false;
 
@@ -518,6 +499,8 @@ export default function AdminCategoriesPanel() {
       loadSubcategories(currentSubcategoryPage + 1);
     }
   };
+
+
   return (
     <section>
       <div className="mb-5">
@@ -601,13 +584,16 @@ export default function AdminCategoriesPanel() {
                 <th scope="col" className="px-4 py-3 font-extrabold">Category</th>
                 <th scope="col" className="px-4 py-3 font-extrabold">Products</th>
                 <th scope="col" className="px-4 py-3 font-extrabold">Subcategories</th>
+                <th scope="col" className="px-4 py-3 font-extrabold">Status</th>
                 <th scope="col" className="px-4 py-3 text-right font-extrabold">Actions</th>
               </tr>
             </thead>
 
             <tbody className="divide-y divide-[#eff0eb]" aria-busy={isListLoading}>
               {!isListLoading && categoryList.map((category) => {
+
                 const localCategory = categories.find((item) => item.name === category.name);
+
                 const productCount = products.filter((product) => product.category === category.name).length;
                 return (
                   <tr key={category.id} className="hover:bg-[#fbfcf9]">
@@ -633,7 +619,16 @@ export default function AdminCategoriesPanel() {
                     <td className="px-4 py-3 text-sm">
                       {subcategoryCounts[category.id] ?? 0}
                     </td>
-
+                    <td className="px-4 py-3 text-sm">
+                      <span
+                        className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ${category.categoryStatus === "active"
+                          ? "bg-green-100 text-green-700"
+                          : "bg-red-100 text-red-700"
+                          }`}
+                      >
+                        {category.categoryStatus === "active" ? "Active" : "Inactive"}
+                      </span>
+                    </td>
                     <td className="px-4 py-3 text-right">
                       <button
                         type="button"
