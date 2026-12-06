@@ -42,7 +42,9 @@ type StoreContextValue = {
   addProduct: (product: NewProduct) => Product;
   updateProduct: (productId: string, changes: Partial<NewProduct>) => boolean;
   deleteProduct: (productId: string) => boolean;
+  
   addCategory: (name: string, image: string) => CatalogCategory;
+
   updateCategory: (categoryId: string, name: string, image?: string) => boolean;
   addSubcategory: (categoryId: string, name: string) => boolean;
   updateSubcategory: (categoryId: string, currentName: string, name: string) => boolean;
