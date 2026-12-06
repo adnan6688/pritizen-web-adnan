@@ -1,10 +1,28 @@
 "use client";
 
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { Eye, Pencil, Trash2 } from "lucide-react";
 import { useStore } from "@/app/context/StoreContext";
 import { compressImageFile } from "@/app/utils/compressImage";
 import ImagePreview from "@/app/components/ui/ImagePreview";
-import { createCategory } from "@/app/server/services/category/categoriesaction";
+import {
+  createCategory,
+  getAllCategories,
+  getPaginatedCategories,
+  updateCategory as updateFirestoreCategory,
+} from "@/app/server/services/category/categoriesaction";
+import type {
+  CategoryListItem,
+  CategoryOption,
+} from "@/app/server/services/category/categoriesaction";
+import {
+  createSubcategory as createFirestoreSubcategory,
+  deleteSubcategory as deleteFirestoreSubcategory,
+  getPaginatedSubcategories,
+  getSubcategoryCounts,
+  updateSubcategory as updateFirestoreSubcategory,
+} from "@/app/server/services/subcategory/subcategoryaction";
+import type { SubcategoryRecord } from "@/app/server/services/subcategory/subcategoryaction";
 
 async function prepareCategoryImage(file: File) {
   if (!file.type.startsWith("image/")) {
@@ -20,24 +38,78 @@ async function prepareCategoryImage(file: File) {
   });
 }
 
+const PAGE_SIZE = 10;
+
+function TableSkeletonRows({
+  columns,
+  imageColumn = false,
+}: {
+  columns: number;
+  imageColumn?: boolean;
+}) {
+  return (
+    <>
+      {Array.from({ length: 5 }, (_, row) => (
+        <tr key={row} aria-hidden="true">
+          {Array.from({ length: columns }, (_, column) => (
+            <td key={column} className="px-4 py-3">
+              <div className={`animate-pulse rounded bg-[#e8ebe4] ${imageColumn && column === 0 ? "size-14" : "h-4 w-3/4"}`} />
+            </td>
+          ))}
+        </tr>
+      ))}
+    </>
+  );
+}
+
+function formatSubcategoryDate(value: string | null) {
+  if (!value) return "Not available";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "Not available"
+    : date.toLocaleString("en-BD", { dateStyle: "medium", timeStyle: "short" });
+}
+
 export default function AdminCategoriesPanel() {
-  const { categories, products, updateCategory, addSubcategory, updateSubcategory } = useStore();
+  const {
+    categories,
+    products,
+    addSubcategory,
+    updateCategory,
+    updateSubcategory,
+    deleteSubcategory: deleteLocalSubcategory,
+  } = useStore();
   const [categoryName, setCategoryName] = useState("");
   const [categoryImage, setCategoryImage] = useState("");
   const [subcategoryName, setSubcategoryName] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("");
   const [imageError, setImageError] = useState("");
   const [notice, setNotice] = useState<{ message: string; isError: boolean }>();
-  const [editingCategory, setEditingCategory] = useState<(typeof categories)[number] | null>(null);
+  const [editingCategory, setEditingCategory] = useState<CategoryListItem | null>(null);
   const [editCategoryName, setEditCategoryName] = useState("");
   const [editCategoryImage, setEditCategoryImage] = useState("");
   const [editImageError, setEditImageError] = useState("");
-  const [editingSubcategory, setEditingSubcategory] = useState<{
-    categoryId: string;
-    name: string;
-  } | null>(null);
-  const [subcategoryDraft, setSubcategoryDraft] = useState("");
+  const [editingSubcategory, setEditingSubcategory] = useState<SubcategoryRecord | null>(null);
+  const [editSubcategoryName, setEditSubcategoryName] = useState("");
+  const [editSubcategoryCategoryId, setEditSubcategoryCategoryId] = useState("");
+  const [viewingSubcategory, setViewingSubcategory] = useState<SubcategoryRecord | null>(null);
+  const [deletingSubcategory, setDeletingSubcategory] = useState<SubcategoryRecord | null>(null);
   const [isCategoryLoading, setIsCategoryLoading] = useState(false);
+  const [allCategories, setAllCategories] = useState<CategoryOption[]>([]);
+  const [categoryList, setCategoryList] = useState<CategoryListItem[]>([]);
+  const [subcategoryList, setSubcategoryList] = useState<SubcategoryRecord[]>([]);
+  const [subcategoryCounts, setSubcategoryCounts] = useState<Record<string, number>>({});
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCategories, setTotalCategories] = useState(0);
+  const [isListLoading, setIsListLoading] = useState(true);
+  const [isEditSaving, setIsEditSaving] = useState(false);
+  const [currentSubcategoryPage, setCurrentSubcategoryPage] = useState(1);
+  const [totalSubcategoryPages, setTotalSubcategoryPages] = useState(1);
+  const [totalSubcategories, setTotalSubcategories] = useState(0);
+  const [isSubcategoryLoading, setIsSubcategoryLoading] = useState(true);
+  const [isSubcategorySaving, setIsSubcategorySaving] = useState(false);
+  const [isSubcategoryDeleting, setIsSubcategoryDeleting] = useState(false);
 
   const handleCategoryImageChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -52,7 +124,7 @@ export default function AdminCategoriesPanel() {
     }
   };
 
-  const beginCategoryEdit = (category: (typeof categories)[number]) => {
+  const beginCategoryEdit = (category: CategoryListItem) => {
     setEditingCategory(category);
     setEditCategoryName(category.name);
     setEditCategoryImage("");
@@ -72,26 +144,70 @@ export default function AdminCategoriesPanel() {
     }
   };
 
-  const submitCategoryEdit = (event: FormEvent<HTMLFormElement>) => {
+  const submitCategoryEdit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!editingCategory) return;
+    if (!editingCategory || isEditSaving) return;
+
+    const categoryName = editCategoryName.trim();
+    if (!categoryName) {
+      setNotice({ message: "Category name is required.", isError: true });
+      return;
+    }
+
+    const normalizedName = categoryName.toLocaleLowerCase();
+    if (allCategories.some((category) =>
+      category.id !== editingCategory.id
+      && category.name.trim().toLocaleLowerCase() === normalizedName,
+    )) {
+      setNotice({ message: "A category with this name already exists.", isError: true });
+      return;
+    }
+
+    const localCategory = categories.find((category) => category.name === editingCategory.name);
+    if (localCategory && categories.some((category) =>
+      category.id !== localCategory.id
+      && category.name.trim().toLocaleLowerCase() === normalizedName,
+    )) {
+      setNotice({ message: "A category with this name already exists in the product catalog.", isError: true });
+      return;
+    }
+
+    setIsEditSaving(true);
     try {
-      const updated = updateCategory(
-        editingCategory.id,
-        editCategoryName,
-        editCategoryImage || undefined,
-      );
-      if (!updated) {
-        setNotice({ message: "That category could not be found.", isError: true });
-        return;
+      const updated = await updateFirestoreCategory({
+        id: editingCategory.id,
+        name: categoryName,
+        image: editCategoryImage || undefined,
+      });
+
+      if (localCategory) {
+        const localUpdated = updateCategory(
+          localCategory.id,
+          categoryName,
+          editCategoryImage || undefined,
+        );
+        if (!localUpdated) {
+          throw new Error("Category saved, but the local product catalog could not be updated.");
+        }
       }
+
       setEditingCategory(null);
-      setNotice({ message: "Category updated.", isError: false });
+      setEditCategoryImage("");
+      setNotice({
+        message: updated.cleanupWarning ?? "Category updated.",
+        isError: Boolean(updated.cleanupWarning),
+      });
+      await Promise.all([
+        loadCategories(currentPage),
+        loadCategoryOptions(),
+      ]);
     } catch (error) {
       setNotice({
         message: error instanceof Error ? error.message : "The category could not be updated.",
         isError: true,
       });
+    } finally {
+      setIsEditSaving(false);
     }
   };
 
@@ -104,10 +220,74 @@ export default function AdminCategoriesPanel() {
     if (updated) setEditingSubcategory(null);
   };
 
+  const loadCategories = useCallback(async (page = 1) => {
+    setIsListLoading(true);
+    try {
+      const response = await getPaginatedCategories(page, PAGE_SIZE);
+      const counts = await getSubcategoryCounts(response.categories.map((category) => category.id));
+      setCategoryList(response.categories);
+      setCurrentPage(response.currentPage);
+      setTotalPages(response.totalPages);
+      setTotalCategories(response.totalCategories);
+      setSubcategoryCounts(counts);
+    } catch (error) {
+      console.error("Failed to load categories:", error);
+      setNotice({
+        message: error instanceof Error ? error.message : "Failed to load categories.",
+        isError: true,
+      });
+    } finally {
+      setIsListLoading(false);
+    }
+  }, []);
+
+  const loadSubcategories = useCallback(async (page = 1) => {
+    setIsSubcategoryLoading(true);
+    try {
+      const response = await getPaginatedSubcategories(page, PAGE_SIZE);
+      setSubcategoryList(response.subcategories);
+      setCurrentSubcategoryPage(response.currentPage);
+      setTotalSubcategoryPages(response.totalPages);
+      setTotalSubcategories(response.totalSubcategories);
+    } catch (error) {
+      console.error("Failed to load subcategories:", error);
+      setNotice({
+        message: error instanceof Error ? error.message : "Failed to load subcategories.",
+        isError: true,
+      });
+    } finally {
+      setIsSubcategoryLoading(false);
+    }
+  }, []);
+
+  const loadCategoryOptions = useCallback(async () => {
+    try {
+      const options = await getAllCategories();
+      setAllCategories(options);
+      setSelectedCategory((selected) =>
+        options.some((category) => category.id === selected)
+          ? selected
+          : options[0]?.id ?? "",
+      );
+    } catch (error) {
+      console.error("Failed to load category options:", error);
+      setNotice({
+        message: error instanceof Error ? error.message : "Failed to load category options.",
+        isError: true,
+      });
+    }
+  }, []);
+
+  useEffect(() => {
+    void Promise.all([
+      loadCategories(1),
+      loadCategoryOptions(),
+      loadSubcategories(1),
+    ]);
+  }, [loadCategories, loadCategoryOptions, loadSubcategories]);
+
   const submitCategory = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
-    const form = event.currentTarget; // Store before await
 
     if (!categoryName.trim()) {
       setNotice({
@@ -121,7 +301,11 @@ export default function AdminCategoriesPanel() {
       setImageError("Add an image before creating this category.");
       return;
     }
+
+    if (isCategoryLoading) return;
+
     setIsCategoryLoading(true);
+
     try {
       const category = await createCategory({
         name: categoryName.trim(),
@@ -133,13 +317,15 @@ export default function AdminCategoriesPanel() {
       setCategoryImage("");
       setImageError("");
 
-      form.reset(); // Now works
-
       setNotice({
         message: "Category created.",
         isError: false,
       });
 
+      await Promise.all([
+        loadCategories(1),
+        loadCategoryOptions(),
+      ]);
     } catch (error) {
       console.error("Category Creation Error:", error);
 
@@ -150,22 +336,165 @@ export default function AdminCategoriesPanel() {
             : "The category could not be saved.",
         isError: true,
       });
-    }
-    finally {
+    } finally {
       setIsCategoryLoading(false);
     }
   };
 
-  const submitSubcategory = (event: FormEvent<HTMLFormElement>) => {
+  const submitSubcategory = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const added = addSubcategory(selectedCategory, subcategoryName.trim());
-    setNotice({
-      message: added ? "Subcategory created." : "Choose a category or use a unique subcategory name.",
-      isError: !added,
-    });
-    if (added) setSubcategoryName("");
+
+    const selectedOption = allCategories.find((category) => category.id === selectedCategory);
+    if (!selectedOption || isSubcategorySaving) return;
+
+    setIsSubcategorySaving(true);
+    try {
+      const created = await createFirestoreSubcategory({
+        categoryId: selectedOption.id,
+        name: subcategoryName,
+      });
+      const localCategory = categories.find((category) => category.name === selectedOption.name);
+      if (localCategory && !localCategory.subcategories.some(
+        (name) => name.toLocaleLowerCase() === created.name.toLocaleLowerCase(),
+      )) {
+        addSubcategory(localCategory.id, created.name);
+      }
+
+      setSubcategoryName("");
+      setNotice({ message: "Subcategory created.", isError: false });
+      await Promise.all([
+        loadSubcategories(currentSubcategoryPage),
+        loadCategories(currentPage),
+      ]);
+    } catch (error) {
+      console.error("Subcategory creation failed:", error);
+      setNotice({
+        message: error instanceof Error ? error.message : "The subcategory could not be created.",
+        isError: true,
+      });
+    } finally {
+      setIsSubcategorySaving(false);
+    }
   };
 
+  const beginSubcategoryEdit = (subcategory: SubcategoryRecord) => {
+    setEditingSubcategory(subcategory);
+    setEditSubcategoryName(subcategory.name);
+    setEditSubcategoryCategoryId(subcategory.categoryId);
+  };
+
+  const submitSubcategoryEdit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!editingSubcategory || isSubcategorySaving) return;
+
+    const targetCategory = allCategories.find(
+      (category) => category.id === editSubcategoryCategoryId,
+    );
+    if (!targetCategory) {
+      setNotice({ message: "Choose a valid parent category.", isError: true });
+      return;
+    }
+
+    setIsSubcategorySaving(true);
+    try {
+      const updated = await updateFirestoreSubcategory({
+        id: editingSubcategory.id,
+        categoryId: targetCategory.id,
+        name: editSubcategoryName,
+      });
+
+      const previousLocalCategory = categories.find(
+        (category) => category.name
+          === (allCategories.find((item) => item.id === editingSubcategory.categoryId)?.name
+            || editingSubcategory.categoryName),
+      );
+      const targetLocalCategory = categories.find(
+        (category) => category.name === targetCategory.name,
+      );
+      if (previousLocalCategory?.subcategories.includes(editingSubcategory.name)) {
+        if (previousLocalCategory.id === targetLocalCategory?.id) {
+          updateSubcategory(previousLocalCategory.id, editingSubcategory.name, updated.name);
+        } else {
+          deleteLocalSubcategory(previousLocalCategory.id, editingSubcategory.name);
+          if (targetLocalCategory && !targetLocalCategory.subcategories.some(
+            (name) => name.toLocaleLowerCase() === updated.name.toLocaleLowerCase(),
+          )) {
+            addSubcategory(targetLocalCategory.id, updated.name);
+          }
+        }
+      }
+
+      setEditingSubcategory(null);
+      setNotice({ message: "Subcategory updated.", isError: false });
+      await Promise.all([
+        loadSubcategories(currentSubcategoryPage),
+        loadCategories(currentPage),
+      ]);
+    } catch (error) {
+      console.error("Subcategory update failed:", error);
+      setNotice({
+        message: error instanceof Error ? error.message : "The subcategory could not be updated.",
+        isError: true,
+      });
+    } finally {
+      setIsSubcategorySaving(false);
+    }
+  };
+
+  const confirmDeleteSubcategory = async () => {
+    if (!deletingSubcategory || isSubcategoryDeleting) return;
+    setIsSubcategoryDeleting(true);
+    try {
+      await deleteFirestoreSubcategory(deletingSubcategory.id);
+      const localCategory = categories.find(
+        (category) => category.name
+          === (allCategories.find((item) => item.id === deletingSubcategory.categoryId)?.name
+            || deletingSubcategory.categoryName),
+      );
+      if (localCategory) {
+        deleteLocalSubcategory(localCategory.id, deletingSubcategory.name);
+      }
+
+      setDeletingSubcategory(null);
+      setNotice({ message: "Subcategory deleted.", isError: false });
+      await Promise.all([
+        loadSubcategories(currentSubcategoryPage),
+        loadCategories(currentPage),
+      ]);
+    } catch (error) {
+      console.error("Subcategory deletion failed:", error);
+      setNotice({
+        message: error instanceof Error ? error.message : "The subcategory could not be deleted.",
+        isError: true,
+      });
+    } finally {
+      setIsSubcategoryDeleting(false);
+    }
+  };
+
+  const handlePreviousPage = () => {
+    if (currentPage > 1) {
+      loadCategories(currentPage - 1);
+    }
+  };
+
+  const handleNextPage = () => {
+    if (currentPage < totalPages) {
+      loadCategories(currentPage + 1);
+    }
+  };
+
+  const handlePreviousSubcategoryPage = () => {
+    if (currentSubcategoryPage > 1) {
+      loadSubcategories(currentSubcategoryPage - 1);
+    }
+  };
+
+  const handleNextSubcategoryPage = () => {
+    if (currentSubcategoryPage < totalSubcategoryPages) {
+      loadSubcategories(currentSubcategoryPage + 1);
+    }
+  };
   return (
     <section>
       <div className="mb-5">
@@ -203,7 +532,7 @@ export default function AdminCategoriesPanel() {
           )}
           <button
             type="submit"
-            disabled={!categories.length || isCategoryLoading}
+            disabled={isCategoryLoading}
             className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-[#1b211a] px-4 py-2.5 text-sm font-extrabold text-white hover:bg-primary hover:text-[#1b211a] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isCategoryLoading ? (
@@ -212,7 +541,7 @@ export default function AdminCategoriesPanel() {
                 Creating...
               </>
             ) : (
-              "Create subcategory"
+              "Create category"
             )}
           </button>
         </form>
@@ -223,20 +552,25 @@ export default function AdminCategoriesPanel() {
             <span className="mb-2 block text-sm font-bold">Parent category *</span>
             <select required value={selectedCategory} onChange={(event) => setSelectedCategory(event.target.value)} className="h-11 w-full rounded-xl border border-border bg-white px-3 text-sm outline-none focus:border-primary">
               <option value="" disabled>Select a category</option>
-              {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+              {allCategories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
             </select>
           </label>
           <label className="mt-3 block">
             <span className="mb-2 block text-sm font-bold">Subcategory name *</span>
             <input required value={subcategoryName} onChange={(event) => setSubcategoryName(event.target.value)} maxLength={70} className="h-11 w-full rounded-xl border border-border px-3 text-sm outline-none focus:border-primary" placeholder="e.g. Bracelets" />
           </label>
-          <button type="submit" disabled={!categories.length} className="mt-4 rounded-full bg-[#1b211a] px-4 py-2.5 text-sm font-extrabold text-white hover:bg-primary hover:text-[#1b211a] disabled:opacity-50">Create subcategory</button>
+          <button type="submit" disabled={!selectedCategory || !allCategories.length} className="mt-4 rounded-full bg-[#1b211a] px-4 py-2.5 text-sm font-extrabold text-white hover:bg-primary hover:text-[#1b211a] disabled:opacity-50">Create subcategory</button>
         </form>
       </div>
 
       <section className="mt-6" aria-labelledby="category-list-title">
         <h3 id="category-list-title" className="mb-3 text-lg font-extrabold">Category list</h3>
         <div className="overflow-x-auto rounded-2xl border border-border bg-white">
+
           <table className="w-full min-w-[700px] border-collapse text-left">
             <thead className="bg-[#f5f6f1] text-sm uppercase tracking-wider text-muted">
               <tr>
@@ -247,16 +581,16 @@ export default function AdminCategoriesPanel() {
                 <th scope="col" className="px-4 py-3 text-right font-extrabold">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#eff0eb]">
-              {categories.map((category) => {
-                const categoryImage = category.image
-                  ?? products.find((product) => product.category === category.name)?.image
-                  ?? "/images/craft.svg";
+
+            <tbody className="divide-y divide-[#eff0eb]" aria-busy={isListLoading}>
+              {!isListLoading && categoryList.map((category) => {
+                const localCategory = categories.find((item) => item.name === category.name);
+                const productCount = products.filter((product) => product.category === category.name).length;
                 return (
                   <tr key={category.id} className="hover:bg-[#fbfcf9]">
                     <td className="px-4 py-3">
                       <ImagePreview
-                        src={categoryImage}
+                        src={category.image || localCategory?.image || "/images/craft.svg"}
                         alt={`${category.name} category`}
                         width={64}
                         height={64}
@@ -264,11 +598,19 @@ export default function AdminCategoriesPanel() {
                         imageClassName="size-full object-cover"
                       />
                     </td>
-                    <td className="px-4 py-3 text-sm font-extrabold">{category.name}</td>
-                    <td className="px-4 py-3 text-sm">
-                      {products.filter((product) => product.category === category.name).length}
+
+                    <td className="px-4 py-3 text-sm font-extrabold">
+                      {category.name}
                     </td>
-                    <td className="px-4 py-3 text-sm">{category.subcategories.length}</td>
+
+                    <td className="px-4 py-3 text-sm">
+                      {productCount}
+                    </td>
+
+                    <td className="px-4 py-3 text-sm">
+                      {subcategoryCounts[category.id] ?? 0}
+                    </td>
+
                     <td className="px-4 py-3 text-right">
                       <button
                         type="button"
@@ -281,100 +623,305 @@ export default function AdminCategoriesPanel() {
                   </tr>
                 );
               })}
-              {categories.length === 0 && (
-                <tr><td colSpan={5} className="px-4 py-10 text-center text-sm text-muted">No categories yet.</td></tr>
+
+              {isListLoading && (
+                <TableSkeletonRows columns={5} imageColumn />
+              )}
+              {!isListLoading && categoryList.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="px-4 py-10 text-center text-sm text-muted">
+                    No categories yet.
+                  </td>
+                </tr>
               )}
             </tbody>
           </table>
+
         </div>
+        {totalCategories > 0 && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted">
+              Showing {(currentPage - 1) * PAGE_SIZE + 1}–{Math.min(currentPage * PAGE_SIZE, totalCategories)} of {totalCategories} categories
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handlePreviousPage}
+                disabled={isListLoading || currentPage <= 1}
+                className="rounded-full border border-border px-4 py-2 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Previous
+              </button>
+              <span className="px-2 text-sm font-bold" aria-live="polite">
+                Page {currentPage} of {totalPages}
+              </span>
+              <button
+                type="button"
+                onClick={handleNextPage}
+                disabled={isListLoading || currentPage >= totalPages}
+                className="rounded-full border border-border px-4 py-2 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
       </section>
 
       <section className="mt-7" aria-labelledby="subcategory-list-title">
         <h3 id="subcategory-list-title" className="mb-3 text-lg font-extrabold">Subcategory list</h3>
         <div className="overflow-x-auto rounded-2xl border border-border bg-white">
-          <table className="w-full min-w-[700px] border-collapse text-left">
+          <table className="w-full min-w-[900px] border-collapse text-left">
             <thead className="bg-[#f5f6f1] text-sm uppercase tracking-wider text-muted">
               <tr>
                 <th scope="col" className="px-4 py-3 font-extrabold">Parent category</th>
                 <th scope="col" className="px-4 py-3 font-extrabold">Subcategory</th>
                 <th scope="col" className="px-4 py-3 font-extrabold">Products</th>
+                <th scope="col" className="px-4 py-3 font-extrabold">Created</th>
                 <th scope="col" className="px-4 py-3 text-right font-extrabold">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#eff0eb]">
-              {categories.flatMap((category) => category.subcategories.map((subcategory) => {
-                const isEditing = editingSubcategory?.categoryId === category.id
-                  && editingSubcategory.name === subcategory;
+            <tbody className="divide-y divide-[#eff0eb]" aria-busy={isSubcategoryLoading}>
+              {!isSubcategoryLoading && subcategoryList.map((subcategory) => {
+                const parentCategory = allCategories.find(
+                  (category) => category.id === subcategory.categoryId,
+                );
+                const parentName = parentCategory?.name || subcategory.categoryName;
                 const productCount = products.filter((product) =>
-                  product.category === category.name && product.subcategory === subcategory,
+                  product.category === parentName && product.subcategory === subcategory.name,
                 ).length;
                 return (
-                  <tr key={`${category.id}-${subcategory}`} className="hover:bg-[#fbfcf9]">
-                    <td className="px-4 py-3 text-sm font-bold">{category.name}</td>
-                    <td className="px-4 py-3">
-                      {isEditing ? (
-                        <form
-                          className="flex min-w-64 gap-2"
-                          onSubmit={(event) => {
-                            event.preventDefault();
-                            saveSubcategoryEdit(category.id, subcategory);
-                          }}
-                        >
-                          <input
-                            autoFocus
-                            required
-                            value={subcategoryDraft}
-                            onChange={(event) => setSubcategoryDraft(event.target.value)}
-                            maxLength={70}
-                            className="h-10 min-w-0 flex-1 rounded-lg border border-border px-3 text-sm outline-none focus:border-primary"
-                            aria-label={`Edit ${subcategory} subcategory`}
-                          />
-                          <button type="submit" className="rounded-lg bg-[#1b211a] px-3 py-2 text-sm font-bold text-white">Save</button>
-                        </form>
-                      ) : (
-                        <span className="text-sm font-bold">{subcategory}</span>
-                      )}
-                    </td>
+                  <tr key={subcategory.id} className="hover:bg-[#fbfcf9]">
+                    <td className="px-4 py-3 text-sm font-bold">{parentName || "—"}</td>
+                    <td className="px-4 py-3 text-sm font-bold">{subcategory.name}</td>
                     <td className="px-4 py-3 text-sm">{productCount}</td>
-                    <td className="px-4 py-3 text-right">
-                      {isEditing ? (
+                    <td className="px-4 py-3 text-sm text-muted">{formatSubcategoryDate(subcategory.createdAt)}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex justify-end gap-2">
                         <button
                           type="button"
-                          onClick={() => setEditingSubcategory(null)}
-                          className="rounded-full border border-border px-3 py-2 text-sm font-bold"
+                          onClick={() => setViewingSubcategory(subcategory)}
+                          aria-label={`View ${subcategory.name} details`}
+                          className="rounded-full border border-border p-2 hover:border-primary"
                         >
-                          Cancel
+                          <Eye aria-hidden="true" className="size-4" />
                         </button>
-                      ) : (
                         <button
                           type="button"
-                          onClick={() => {
-                            setEditingSubcategory({ categoryId: category.id, name: subcategory });
-                            setSubcategoryDraft(subcategory);
-                          }}
-                          className="rounded-full border border-border px-3 py-2 text-sm font-bold hover:border-primary"
+                          onClick={() => beginSubcategoryEdit(subcategory)}
+                          aria-label={`Edit ${subcategory.name}`}
+                          className="rounded-full border border-border p-2 hover:border-primary"
                         >
-                          Edit
+                          <Pencil aria-hidden="true" className="size-4" />
                         </button>
-                      )}
+                        <button
+                          type="button"
+                          onClick={() => setDeletingSubcategory(subcategory)}
+                          aria-label={`Delete ${subcategory.name}`}
+                          className="rounded-full border border-[#efd2cc] p-2 text-[#8f3d32] hover:bg-[#fff4f1]"
+                        >
+                          <Trash2 aria-hidden="true" className="size-4" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );
-              }))}
-              {categories.every((category) => category.subcategories.length === 0) && (
-                <tr><td colSpan={4} className="px-4 py-10 text-center text-sm text-muted">No subcategories yet.</td></tr>
+              })}
+              {isSubcategoryLoading && (
+                <TableSkeletonRows columns={5} />
+              )}
+              {!isSubcategoryLoading && subcategoryList.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="px-4 py-10 text-center text-sm text-muted">
+                    No subcategories yet.
+                  </td>
+                </tr>
               )}
             </tbody>
           </table>
         </div>
+        {totalSubcategories > 0 && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-sm text-muted">
+              Showing {(currentSubcategoryPage - 1) * PAGE_SIZE + 1}–{Math.min(currentSubcategoryPage * PAGE_SIZE, totalSubcategories)} of {totalSubcategories} subcategories
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handlePreviousSubcategoryPage}
+                disabled={isSubcategoryLoading || currentSubcategoryPage <= 1}
+                className="rounded-full border border-border px-4 py-2 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Previous
+              </button>
+              <span className="px-2 text-sm font-bold" aria-live="polite">
+                Page {currentSubcategoryPage} of {totalSubcategoryPages}
+              </span>
+              <button
+                type="button"
+                onClick={handleNextSubcategoryPage}
+                disabled={isSubcategoryLoading || currentSubcategoryPage >= totalSubcategoryPages}
+                className="rounded-full border border-border px-4 py-2 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Next
+              </button>
+            </div>
+          </div>
+        )}
       </section>
+
+      {editingSubcategory && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="edit-subcategory-title"
+          onClick={() => !isSubcategorySaving && setEditingSubcategory(null)}
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-[#111711]/65 p-4"
+        >
+          <form
+            onSubmit={submitSubcategoryEdit}
+            onClick={(event) => event.stopPropagation()}
+            className="w-full max-w-lg rounded-3xl bg-white p-5 shadow-2xl sm:p-7"
+          >
+            <h3 id="edit-subcategory-title" className="text-xl font-extrabold">Edit subcategory</h3>
+            <label className="mt-4 block">
+              <span className="mb-2 block text-sm font-bold">Parent category *</span>
+              <select
+                required
+                value={editSubcategoryCategoryId}
+                onChange={(event) => setEditSubcategoryCategoryId(event.target.value)}
+                className="h-11 w-full rounded-xl border border-border bg-white px-3 text-sm outline-none focus:border-primary"
+              >
+                {allCategories.map((category) => (
+                  <option key={category.id} value={category.id}>{category.name}</option>
+                ))}
+              </select>
+            </label>
+            <label className="mt-4 block">
+              <span className="mb-2 block text-sm font-bold">Subcategory name *</span>
+              <input
+                autoFocus
+                required
+                value={editSubcategoryName}
+                onChange={(event) => setEditSubcategoryName(event.target.value)}
+                maxLength={70}
+                className="h-11 w-full rounded-xl border border-border px-3 text-sm outline-none focus:border-primary"
+              />
+            </label>
+            <div className="mt-6 flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={isSubcategorySaving}
+                onClick={() => setEditingSubcategory(null)}
+                className="rounded-full border border-border px-4 py-2.5 text-sm font-bold disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isSubcategorySaving}
+                className="rounded-full bg-[#1b211a] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+              >
+                {isSubcategorySaving ? "Saving…" : "Save changes"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {viewingSubcategory && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="subcategory-details-title"
+          onClick={() => setViewingSubcategory(null)}
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-[#111711]/65 p-4"
+        >
+          <div
+            onClick={(event) => event.stopPropagation()}
+            className="w-full max-w-lg rounded-3xl bg-white p-5 shadow-2xl sm:p-7"
+          >
+            <h3 id="subcategory-details-title" className="text-xl font-extrabold">Subcategory details</h3>
+            <dl className="mt-5 space-y-4 text-sm">
+              <div>
+                <dt className="font-bold text-muted">Subcategory</dt>
+                <dd className="mt-1 font-extrabold">{viewingSubcategory.name}</dd>
+              </div>
+              <div>
+                <dt className="font-bold text-muted">Parent category</dt>
+                <dd className="mt-1 font-extrabold">
+                  {allCategories.find((category) => category.id === viewingSubcategory.categoryId)?.name
+                    || viewingSubcategory.categoryName}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-bold text-muted">Created</dt>
+                <dd className="mt-1">{formatSubcategoryDate(viewingSubcategory.createdAt)}</dd>
+              </div>
+              <div>
+                <dt className="font-bold text-muted">Last updated</dt>
+                <dd className="mt-1">{formatSubcategoryDate(viewingSubcategory.updatedAt)}</dd>
+              </div>
+            </dl>
+            <div className="mt-6 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setViewingSubcategory(null)}
+                className="rounded-full bg-[#1b211a] px-4 py-2.5 text-sm font-bold text-white"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {deletingSubcategory && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-subcategory-title"
+          onClick={() => !isSubcategoryDeleting && setDeletingSubcategory(null)}
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-[#111711]/65 p-4"
+        >
+          <div
+            onClick={(event) => event.stopPropagation()}
+            className="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl sm:p-7"
+          >
+            <h3 id="delete-subcategory-title" className="text-xl font-extrabold">Delete subcategory?</h3>
+            <p className="mt-3 text-sm leading-6 text-muted">
+              “{deletingSubcategory.name}” will be removed from {deletingSubcategory.categoryName || "this category"}.
+            </p>
+            <div className="mt-6 flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={isSubcategoryDeleting}
+                onClick={() => setDeletingSubcategory(null)}
+                className="rounded-full border border-border px-4 py-2.5 text-sm font-bold disabled:opacity-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={isSubcategoryDeleting}
+                onClick={confirmDeleteSubcategory}
+                className="rounded-full bg-[#8f3d32] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50"
+              >
+                {isSubcategoryDeleting ? "Deleting…" : "Delete"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {editingCategory && (
         <div
           role="dialog"
           aria-modal="true"
           aria-labelledby="edit-category-title"
-          onClick={() => setEditingCategory(null)}
+          onClick={() => {
+            if (!isEditSaving) setEditingCategory(null);
+          }}
           className="fixed inset-0 z-[70] flex items-center justify-center bg-[#111711]/65 p-4"
         >
           <form
@@ -398,8 +945,8 @@ export default function AdminCategoriesPanel() {
               <p className="mb-2 text-sm font-bold">Current image</p>
               <ImagePreview
                 src={editingCategory.image
-                  ?? products.find((product) => product.category === editingCategory.name)?.image
-                  ?? "/images/craft.svg"}
+                  || products.find((product) => product.category === editingCategory.name)?.image
+                  || "/images/craft.svg"}
                 alt={`${editingCategory.name} category`}
                 width={160}
                 height={120}
@@ -423,8 +970,10 @@ export default function AdminCategoriesPanel() {
               />
             )}
             <div className="mt-6 flex justify-end gap-2">
-              <button type="button" onClick={() => setEditingCategory(null)} className="rounded-full border border-border px-4 py-2.5 text-sm font-bold">Cancel</button>
-              <button type="submit" className="rounded-full bg-[#1b211a] px-4 py-2.5 text-sm font-bold text-white">Save changes</button>
+              <button type="button" disabled={isEditSaving} onClick={() => setEditingCategory(null)} className="rounded-full border border-border px-4 py-2.5 text-sm font-bold disabled:opacity-50">Cancel</button>
+              <button type="submit" disabled={isEditSaving} className="rounded-full bg-[#1b211a] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50">
+                {isEditSaving ? "Saving…" : "Save changes"}
+              </button>
             </div>
           </form>
         </div>

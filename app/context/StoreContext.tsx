@@ -48,6 +48,7 @@ type StoreContextValue = {
   updateCategory: (categoryId: string, name: string, image?: string) => boolean;
   addSubcategory: (categoryId: string, name: string) => boolean;
   updateSubcategory: (categoryId: string, currentName: string, name: string) => boolean;
+  deleteSubcategory: (categoryId: string, name: string) => boolean;
 };
 
 const StoreContext = createContext<StoreContextValue | null>(null);
@@ -536,6 +537,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return true;
   };
 
+  const deleteSubcategory = (categoryId: string, name: string) => {
+    const category = categories.find((item) => item.id === categoryId);
+    if (!category || !category.subcategories.includes(name)) return false;
+
+    const nextCategories = categories.map((item) =>
+      item.id === categoryId
+        ? { ...item, subcategories: item.subcategories.filter((subcategory) => subcategory !== name) }
+        : item,
+    );
+    const nextProducts = products.map((product) =>
+      product.category === category.name && product.subcategory === name
+        ? { ...product, subcategory: undefined }
+        : product,
+    );
+    localStorage.setItem(CATEGORY_STORAGE_KEY, JSON.stringify(nextCategories));
+    localStorage.setItem(PRODUCT_STORAGE_KEY, JSON.stringify(nextProducts));
+    setCategories(nextCategories);
+    setProducts(nextProducts);
+    return true;
+  };
+
   return (
     <StoreContext.Provider
       value={{
@@ -562,6 +584,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         updateCategory,
         addSubcategory,
         updateSubcategory,
+        deleteSubcategory,
       }}
     >
       {children}

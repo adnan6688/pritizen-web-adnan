@@ -1,8 +1,29 @@
-import {collection, doc, runTransaction, serverTimestamp,} from "firebase/firestore";
+
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  runTransaction,
+  serverTimestamp,
+  getCountFromServer,
+  updateDoc,
+} from "firebase/firestore";
+
 import { db } from "../../firebase/config";
 import { uploadImages } from "../../lib/cloudinary/upload";
-import { deleteImages } from "../../lib/cloudinary/delete";
+import { deleteCategoryCloudinaryImages } from "../../actions/cloudinary";
 
+const categoriesRef = collection(db, "categories");
+
+const PAGE_SIZE = 10;
+
+function deleteCloudinaryImages(images: CloudinaryImage[]) {
+  return deleteCategoryCloudinaryImages(images.map((image) => image.publicId));
+}
 
 export interface CloudinaryImage {
   url: string;
@@ -14,43 +35,48 @@ interface CreateCategoryInput {
   image: File | string;
 }
 
-export enum CategoryStatus {
-    active = 'active',
-    inactive = 'inactive'
+export interface CategoryOption {
+  id: string;
+  name: string;
 }
 
+export interface CategoryListItem extends CategoryOption {
+  image: string;
+}
 
+export interface PaginatedCategories {
+  categories: CategoryListItem[];
+  currentPage: number;
+  totalPages: number;
+  totalCategories: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+}
+
+export enum CategoryStatus {
+  active = "active",
+  inactive = "inactive",
+}
 
 function dataUrlToFile(dataUrl: string): File {
   const [header, base64] = dataUrl.split(",");
+  const mimeType = header?.match(/data:(.*?);base64/)?.[1];
 
-  if (!header || !base64) {
+  if (!base64 || !mimeType) {
     throw new Error("Invalid category image.");
   }
 
-  const mimeType = header.match(/data:(.*?);base64/)?.[1];
-
-  if (!mimeType) {
-    throw new Error("Invalid image format.");
-  }
-
   const binary = atob(base64);
-  const bytes = new Uint8Array(binary.length);
-
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
-  }
+  const bytes = Uint8Array.from(binary, (char) =>
+    char.charCodeAt(0)
+  );
 
   return new File([bytes], `category-${Date.now()}`, {
     type: mimeType,
   });
 }
 
-
-
-
-
-// create cetagory 
+// CREATE CATEGORY
 export async function createCategory({
   name,
   image,
@@ -58,22 +84,17 @@ export async function createCategory({
   let uploadedImage: CloudinaryImage | null = null;
 
   try {
-    // 1. Validate
     const categoryName = name.trim();
 
-    if (!categoryName) {
-      throw new Error("Category name is required.");
+    if (!categoryName || !image) {
+      throw new Error("Category name and image are required.");
     }
 
-    if (!image) {
-      throw new Error("Category image is required.");
-    }
-
-    // 2. Convert Base64 to File if necessary
     const imageFile =
-      typeof image === "string" ? dataUrlToFile(image) : image;
+      typeof image === "string"
+        ? dataUrlToFile(image)
+        : image;
 
-    // 3. Upload image first
     const uploadedImages = await uploadImages([imageFile]);
 
     if (!uploadedImages.length) {
@@ -82,30 +103,33 @@ export async function createCategory({
 
     uploadedImage = uploadedImages[0];
 
-    // 4. Save category in Firestore transaction
-    const categoryRef = doc(collection(db, "categories"));
+    const categoryRef = doc(categoriesRef);
 
     await runTransaction(db, async (transaction) => {
       transaction.set(categoryRef, {
         name: categoryName,
         image: uploadedImage!.url,
         imagePublicId: uploadedImage!.publicId,
+        categoryStatus: CategoryStatus.active,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
-        categoryStatus : CategoryStatus.active
       });
     });
 
     return {
       success: true,
       id: categoryRef.id,
+      name: categoryName,
+      image: uploadedImage.url,
       message: "Category created successfully.",
     };
   } catch (error) {
-    // 5. Firestore failed → delete uploaded Cloudinary image
     if (uploadedImage) {
       try {
-        await deleteImages([uploadedImage]);
+        const deleted = await deleteCloudinaryImages([uploadedImage]);
+        if (!deleted) {
+          console.error("Uploaded category image rollback was incomplete.");
+        }
       } catch (cleanupError) {
         console.error("Image rollback failed:", cleanupError);
       }
@@ -117,6 +141,171 @@ export async function createCategory({
       error instanceof Error
         ? error.message
         : "Failed to create category."
+    );
+  }
+}
+
+export async function updateCategory({
+  id,
+  name,
+  image,
+}: {
+  id: string;
+  name: string;
+  image?: File | string;
+}): Promise<CategoryListItem & { cleanupWarning?: string }> {
+  let uploadedImage: CloudinaryImage | null = null;
+
+  try {
+    const categoryName = name.trim();
+    if (!categoryName) {
+      throw new Error("Category name is required.");
+    }
+
+    const categoryRef = doc(categoriesRef, id);
+    const currentCategory = await getDoc(categoryRef);
+    if (!currentCategory.exists()) {
+      throw new Error("That category could not be found.");
+    }
+
+    if (image) {
+      const imageFile = typeof image === "string" ? dataUrlToFile(image) : image;
+      const uploadedImages = await uploadImages([imageFile]);
+      if (!uploadedImages.length) {
+        throw new Error("Category image upload failed.");
+      }
+      uploadedImage = uploadedImages[0];
+    }
+
+    await updateDoc(categoryRef, {
+      name: categoryName,
+      ...(uploadedImage
+        ? {
+            image: uploadedImage.url,
+            imagePublicId: uploadedImage.publicId,
+          }
+        : {}),
+      updatedAt: serverTimestamp(),
+    });
+
+    let cleanupWarning: string | undefined;
+    const previousPublicId = currentCategory.data().imagePublicId;
+    if (uploadedImage && typeof previousPublicId === "string") {
+      try {
+        const deleted = await deleteCloudinaryImages([{
+          publicId: previousPublicId,
+          url: currentCategory.data().image ?? "",
+        }]);
+        if (!deleted) {
+          cleanupWarning = "Category updated, but the previous image could not be removed.";
+        }
+      } catch (error) {
+        console.error("Previous category image cleanup failed:", error);
+        cleanupWarning = "Category updated, but the previous image could not be removed.";
+      }
+    }
+
+    return {
+      id,
+      name: categoryName,
+      image: uploadedImage?.url ?? currentCategory.data().image ?? "",
+      ...(cleanupWarning ? { cleanupWarning } : {}),
+    };
+  } catch (error) {
+    if (uploadedImage) {
+      try {
+        const deleted = await deleteCloudinaryImages([uploadedImage]);
+        if (!deleted) {
+          console.error("Updated category image rollback was incomplete.");
+        }
+      } catch (cleanupError) {
+        console.error("Category image rollback failed:", cleanupError);
+      }
+    }
+
+    console.error("Update category error:", error);
+    throw new Error(
+      error instanceof Error ? error.message : "Failed to update category.",
+    );
+  }
+}
+
+
+// GET ALL CATEGORIES
+export async function getAllCategories(): Promise<CategoryOption[]> {
+  try {
+    const snapshot = await getDocs(
+      query(categoriesRef, orderBy("name", "asc"))
+    );
+
+    return snapshot.docs.map((categoryDoc) => ({
+      id: categoryDoc.id,
+      name: categoryDoc.data().name ?? "",
+    }));
+  } catch (error) {
+    console.error("Get all categories error:", error);
+    throw new Error(
+      error instanceof Error
+        ? error.message
+        : "Failed to fetch categories."
+    );
+  }
+}
+
+
+
+export async function getPaginatedCategories(
+  page: number = 1,
+  pageLimit: number = 10
+): Promise<PaginatedCategories> {
+  try {
+    const requestedPage = Number.isFinite(page) ? Math.max(1, Math.floor(page)) : 1;
+    const perPage = Number.isFinite(pageLimit)
+      ? Math.max(1, Math.min(100, Math.floor(pageLimit)))
+      : PAGE_SIZE;
+
+    const countSnapshot = await getCountFromServer(categoriesRef);
+    const totalCategories = countSnapshot.data().count;
+
+    const totalPages = Math.ceil(totalCategories / perPage);
+    const safePage = Math.min(requestedPage, Math.max(1, totalPages));
+
+    const offset = (safePage - 1) * perPage;
+
+    const snapshot = await getDocs(
+      query(
+        categoriesRef,
+        orderBy("name", "asc"),
+        limit(offset + perPage)
+      )
+    );
+
+    const pageDocs = snapshot.docs.slice(offset);
+
+    return {
+      categories: pageDocs.map((categoryDoc): CategoryListItem => {
+        const data = categoryDoc.data();
+
+        return {
+          id: categoryDoc.id,
+          name: data.name ?? "",
+          image: data.image ?? "",
+        };
+      }),
+
+      currentPage: safePage,
+      totalPages,
+      totalCategories,
+      hasNextPage: safePage < totalPages,
+      hasPreviousPage: safePage > 1,
+    };
+  } catch (error) {
+    console.error("Get paginated categories error:", error);
+
+    throw new Error(
+      error instanceof Error
+        ? error.message
+        : "Failed to fetch categories."
     );
   }
 }
