@@ -224,55 +224,55 @@ function ProductEditor({
               const valueType = specification.valueType ?? "text";
               const choices = specification.choices ?? [];
               return (
-              <div key={index} className="grid gap-3 rounded-2xl border border-border bg-white p-3 sm:grid-cols-[0.7fr_0.7fr_1.6fr_auto]">
-                <label>
-                  <span className="mb-1.5 block text-sm font-bold text-muted">Specification</span>
-                  <input value={specification.name} onChange={(event) => updateSpecification(index, { name: event.target.value })} maxLength={50} className="h-10 w-full rounded-lg border border-border px-3 text-sm outline-none focus:border-primary" placeholder="Material" />
-                </label>
-                <label>
-                  <span className="mb-1.5 block text-sm font-bold text-muted">Value type</span>
-                  <select
-                    value={valueType}
-                    onChange={(event) => {
-                      const nextValueType = event.currentTarget.value;
-                      if (nextValueType === "text" || nextValueType === "textarea" || nextValueType === "dropdown") {
-                        updateSpecificationType(index, nextValueType);
-                      }
-                    }}
-                    className="h-10 w-full rounded-lg border border-border bg-white px-3 text-sm outline-none focus:border-primary"
-                  >
-                    <option value="text">Text</option>
-                    <option value="textarea">Textarea</option>
-                    <option value="dropdown">Dropdown / select</option>
-                  </select>
-                </label>
-                <div>
-                  {valueType === "text" && (
-                    <label className="block">
-                      <span className="mb-1.5 block text-sm font-bold text-muted">Value</span>
-                      <input value={specification.value} onChange={(event) => updateSpecification(index, { value: event.target.value })} maxLength={160} className="h-10 w-full rounded-lg border border-border px-3 text-sm outline-none focus:border-primary" placeholder="Handmade glass beads" />
-                    </label>
-                  )}
-                  {valueType === "textarea" && (
-                    <label className="block">
-                      <span className="mb-1.5 block text-sm font-bold text-muted">Value</span>
-                      <textarea value={specification.value} onChange={(event) => updateSpecification(index, { value: event.target.value })} maxLength={1000} rows={3} className="w-full rounded-lg border border-border px-3 py-2 text-sm outline-none focus:border-primary" placeholder="Care instructions or a longer description" />
-                    </label>
-                  )}
-                  {valueType === "dropdown" && (
-                    <div className="grid gap-2 sm:grid-cols-2">
+                <div key={index} className="grid gap-3 rounded-2xl border border-border bg-white p-3 sm:grid-cols-[0.7fr_0.7fr_1.6fr_auto]">
+                  <label>
+                    <span className="mb-1.5 block text-sm font-bold text-muted">Specification</span>
+                    <input value={specification.name} onChange={(event) => updateSpecification(index, { name: event.target.value })} maxLength={50} className="h-10 w-full rounded-lg border border-border px-3 text-sm outline-none focus:border-primary" placeholder="Material" />
+                  </label>
+                  <label>
+                    <span className="mb-1.5 block text-sm font-bold text-muted">Value type</span>
+                    <select
+                      value={valueType}
+                      onChange={(event) => {
+                        const nextValueType = event.currentTarget.value;
+                        if (nextValueType === "text" || nextValueType === "textarea" || nextValueType === "dropdown") {
+                          updateSpecificationType(index, nextValueType);
+                        }
+                      }}
+                      className="h-10 w-full rounded-lg border border-border bg-white px-3 text-sm outline-none focus:border-primary"
+                    >
+                      <option value="text">Text</option>
+                      <option value="textarea">Textarea</option>
+                      <option value="dropdown">Dropdown / select</option>
+                    </select>
+                  </label>
+                  <div>
+                    {valueType === "text" && (
                       <label className="block">
-                        <span className="mb-1.5 block text-sm font-bold text-muted">Choices, comma-separated</span>
-                        <input value={choices.join(", ")} onChange={(event) => updateSpecificationChoices(index, event.target.value)} className="h-10 w-full rounded-lg border border-border px-3 text-sm outline-none focus:border-primary" placeholder="M, L, XL, XXL" />
+                        <span className="mb-1.5 block text-sm font-bold text-muted">Value</span>
+                        <input value={specification.value} onChange={(event) => updateSpecification(index, { value: event.target.value })} maxLength={160} className="h-10 w-full rounded-lg border border-border px-3 text-sm outline-none focus:border-primary" placeholder="Handmade glass beads" />
                       </label>
-                      <p className="flex items-center rounded-lg bg-[#f7f8f4] px-3 py-2 text-sm text-muted">
-                        Customers choose one of these values on the product page.
-                      </p>
-                    </div>
-                  )}
+                    )}
+                    {valueType === "textarea" && (
+                      <label className="block">
+                        <span className="mb-1.5 block text-sm font-bold text-muted">Value</span>
+                        <textarea value={specification.value} onChange={(event) => updateSpecification(index, { value: event.target.value })} maxLength={1000} rows={3} className="w-full rounded-lg border border-border px-3 py-2 text-sm outline-none focus:border-primary" placeholder="Care instructions or a longer description" />
+                      </label>
+                    )}
+                    {valueType === "dropdown" && (
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        <label className="block">
+                          <span className="mb-1.5 block text-sm font-bold text-muted">Choices, comma-separated</span>
+                          <input value={choices.join(", ")} onChange={(event) => updateSpecificationChoices(index, event.target.value)} className="h-10 w-full rounded-lg border border-border px-3 text-sm outline-none focus:border-primary" placeholder="M, L, XL, XXL" />
+                        </label>
+                        <p className="flex items-center rounded-lg bg-[#f7f8f4] px-3 py-2 text-sm text-muted">
+                          Customers choose one of these values on the product page.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                  <button type="button" onClick={() => setSpecifications((current) => current.filter((_, specificationIndex) => specificationIndex !== index))} className="self-end rounded-lg px-3 py-2 text-sm font-bold text-[#a94336] hover:bg-[#fff4f1]">Remove</button>
                 </div>
-                <button type="button" onClick={() => setSpecifications((current) => current.filter((_, specificationIndex) => specificationIndex !== index))} className="self-end rounded-lg px-3 py-2 text-sm font-bold text-[#a94336] hover:bg-[#fff4f1]">Remove</button>
-              </div>
               );
             })}
           </div>

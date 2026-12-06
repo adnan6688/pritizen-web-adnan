@@ -4,6 +4,7 @@ import { useState, type ChangeEvent, type FormEvent } from "react";
 import { useStore } from "@/app/context/StoreContext";
 import { compressImageFile } from "@/app/utils/compressImage";
 import ImagePreview from "@/app/components/ui/ImagePreview";
+import { createCategory } from "@/app/server/services/category/categoriesaction";
 
 async function prepareCategoryImage(file: File) {
   if (!file.type.startsWith("image/")) {
@@ -102,22 +103,53 @@ export default function AdminCategoriesPanel() {
     if (updated) setEditingSubcategory(null);
   };
 
-  const submitCategory = (event: FormEvent<HTMLFormElement>) => {
+  const submitCategory = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    const form = event.currentTarget; // Store before await
+
+    if (!categoryName.trim()) {
+      setNotice({
+        message: "Category name is required.",
+        isError: true,
+      });
+      return;
+    }
+
     if (!categoryImage) {
       setImageError("Add an image before creating this category.");
       return;
     }
+
     try {
-      const category = addCategory(categoryName.trim(), categoryImage);
+      const category = await createCategory({
+        name: categoryName.trim(),
+        image: categoryImage,
+      });
+
+      console.log("Created Category:", category);
+      console.log("Category ID:", category.id);
+
       setSelectedCategory(category.id);
       setCategoryName("");
       setCategoryImage("");
-      event.currentTarget.reset();
-      setNotice({ message: "Category created.", isError: false });
-    } catch (error) {
+      setImageError("");
+
+      form.reset(); // Now works
+
       setNotice({
-        message: error instanceof Error ? error.message : "The category could not be saved.",
+        message: "Category created.",
+        isError: false,
+      });
+
+    } catch (error) {
+      console.error("Category Creation Error:", error);
+
+      setNotice({
+        message:
+          error instanceof Error
+            ? error.message
+            : "The category could not be saved.",
         isError: true,
       });
     }

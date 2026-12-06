@@ -25,6 +25,7 @@ async function getResponseError(response: Response, fallback: string): Promise<s
 }
 
 export function createAuthSession(idToken: string): Promise<void> {
+  
   return queueSessionRequest(async () => {
     const response = await fetch("/api/auth/session", {
       method: "POST",

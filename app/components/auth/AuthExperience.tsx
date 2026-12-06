@@ -117,6 +117,7 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
 
 
 
+  // login fuction 
   async function handleLoginSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setNotice("");
