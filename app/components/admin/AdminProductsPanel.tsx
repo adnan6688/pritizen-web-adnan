@@ -15,14 +15,10 @@ import { getProductSpecifications } from "@/app/utils/productOptions";
 
 const editableTags: ProductTag[] = ["New", "Trending", "Popular", "Best Selling"];
 
-function parseSpecificationChoices(value: string) {
-  return [...new Set(value.split(",").map((choice) => choice.trim()).filter(Boolean))];
-}
 
 function ProductEditor({
   product,
   categories,
-  onSave,
   onCancel,
 }: {
   product?: Product;
@@ -74,9 +70,12 @@ function ProductEditor({
     }
   };
 
+
+  // create product 
   const submitProduct = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFormError("");
+
     if (images.length < 3 || images.slice(0, 3).some((image) => !image)) {
       setFormError("Add all three product images before saving.");
       return;
@@ -86,62 +85,95 @@ function ProductEditor({
     const price = Number(formData.get("price"));
     const stock = Number(formData.get("stock"));
     const oldPriceInput = String(formData.get("oldPrice") ?? "");
-    if (!Number.isFinite(price) || price <= 0 || !Number.isInteger(stock) || stock < 0) {
+
+    if (
+      !Number.isFinite(price) ||
+      price <= 0 ||
+      !Number.isInteger(stock) ||
+      stock < 0
+    ) {
       setFormError("Enter a valid price and a whole-number stock quantity.");
       return;
     }
-    const specificationNames = specifications.map((specification) => specification.name.trim().toLowerCase());
+
+    const specificationNames = specifications.map((specification) =>
+      specification.name.trim().toLowerCase()
+    );
+
     const invalidSpecification = specifications.some((specification) => {
       const valueType = specification.valueType ?? "text";
-      const choices = (specification.choices ?? []).map((choice) => choice.trim()).filter(Boolean);
-      return !specification.name.trim()
-        || (valueType === "dropdown" ? !choices.length : !specification.value.trim());
+      const choices = (specification.choices ?? [])
+        .map((choice) => choice.trim())
+        .filter(Boolean);
+
+      return (
+        !specification.name.trim() ||
+        (valueType === "dropdown"
+          ? !choices.length
+          : !specification.value.trim())
+      );
     });
-    if (invalidSpecification || new Set(specificationNames).size !== specificationNames.length) {
-      setFormError("Give each specification a unique name and complete its value. Dropdown specifications need at least one choice.");
+
+    if (
+      invalidSpecification ||
+      new Set(specificationNames).size !== specificationNames.length
+    ) {
+      setFormError(
+        "Give each specification a unique name and complete its value. Dropdown specifications need at least one choice."
+      );
       return;
     }
 
     setSaving(true);
+
     try {
-      onSave({
+      const productData = {
         name: String(formData.get("name") ?? "").trim(),
         subtitle: String(formData.get("subtitle") ?? "").trim() || undefined,
         category: categoryName,
         subcategory: subcategoryName,
         price,
         oldPrice: oldPriceInput ? Number(oldPriceInput) : undefined,
-        image: images[0],
+
         images: images.slice(0, 3),
-        options: undefined,
         specifications: specifications.map((specification) => {
           const valueType = specification.valueType ?? "text";
+
           return {
             name: specification.name.trim(),
             value: valueType === "dropdown" ? "" : specification.value.trim(),
             valueType,
             ...(valueType === "dropdown"
               ? {
-                cchoices: [
+                choices: [
                   ...new Set(
                     (specification.choices ?? [])
                       .map((choice) => choice.trim())
                       .filter(Boolean)
                   ),
-                ]
+                ],
               }
               : {}),
           };
         }),
-        sizes: undefined,
-        colors: undefined,
         stock,
         tags,
         description: String(formData.get("description") ?? "").trim(),
-      }, product?.id);
+      };
+
+      // Log only product data
+      console.log("Product Data:", productData);
+
+
     } catch (error) {
       console.error("Could not save product in browser storage.", error);
-      setFormError(error instanceof Error ? error.message : "The product could not be saved.");
+
+      setFormError(
+        error instanceof Error
+          ? error.message
+          : "The product could not be saved."
+      );
+
       setSaving(false);
     }
   };
@@ -418,6 +450,10 @@ export default function AdminProductsPanel() {
       setNotice("Product could not be removed from this browser.");
     }
   };
+
+
+  //load categories 
+
 
   return (
     <section>

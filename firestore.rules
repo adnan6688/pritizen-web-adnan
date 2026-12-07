@@ -1,0 +1,39 @@
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Users Collection
+    match /users/{uid} {
+
+      // Email availability check
+      allow read: if true;
+
+      // Create own account
+      allow create: if request.auth != null
+                    && request.auth.uid == uid;
+
+      // Update own account
+      allow update: if request.auth != null
+                    && request.auth.uid == uid;
+
+      // Delete own account only if Firebase token has admin role
+      allow delete: if request.auth != null
+                    && request.auth.uid == uid
+                    && request.auth.token.role == 'admin';
+    }
+
+    // Categories Collection
+    // Client-side direct access is disabled.
+    // Use Next.js API + Firebase Admin SDK.
+    match /categories/{categoryId} {
+      allow read, write: if false;
+    }
+
+    // Deny all other collections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

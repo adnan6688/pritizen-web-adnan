@@ -161,14 +161,12 @@ export default function AdminExperience({
             </Link>
           </header>
 
-          <div role="alert" className="mb-6 rounded-2xl border border-[#efd2cc] bg-[#fff4f1] px-4 py-3 text-sm leading-5 text-[#8f3d32]">
-            Admin routes require an admin or subadmin account. User accounts and access settings are managed securely through Firebase; other store data is stored in this browser only.
-          </div>
+
 
           <main className="min-w-0 rounded-3xl border border-border bg-[#fafbf8] p-4 sm:p-6">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#e9ebe5] pb-4">
               <h2 className="text-sm font-extrabold">{activeSection.label}</h2>
-              <p className="text-sm font-bold text-muted">This browser only · not synced</p>
+
             </div>
             {section === "overview" && <AdminOverviewPanel onNavigate={selectSection} />}
             {section === "products" && <AdminProductsPanel />}

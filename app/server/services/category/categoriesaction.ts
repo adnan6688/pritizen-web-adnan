@@ -11,6 +11,7 @@ import {
   serverTimestamp,
   getCountFromServer,
   updateDoc,
+  where,
 } from "firebase/firestore";
 
 import { db } from "../../firebase/config";
@@ -274,9 +275,12 @@ export async function updateCategory({
 export async function getAllCategories(): Promise<CategoryOption[]> {
   try {
     const snapshot = await getDocs(
-      query(categoriesRef, orderBy("name", "asc"))
+      query(
+        categoriesRef,
+        where("categoryStatus", "==", "active"),
+        orderBy("name", "asc")
+      )
     );
-
     return snapshot.docs.map((categoryDoc) => ({
       id: categoryDoc.id,
       name: categoryDoc.data().name ?? "",
