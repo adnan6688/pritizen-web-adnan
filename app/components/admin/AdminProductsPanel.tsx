@@ -43,6 +43,8 @@ function ProductEditor({
   const category = categories.find((item) => item.name === categoryName);
   const subcategories = category?.subcategories ?? [];
 
+
+
   const handleImageChange = async (index: number, event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     setImageError("");
@@ -119,7 +121,15 @@ function ProductEditor({
             value: valueType === "dropdown" ? "" : specification.value.trim(),
             valueType,
             ...(valueType === "dropdown"
-              ? { choices: [...new Set((specification.choices ?? []).map((choice) => choice.trim()).filter(Boolean))] }
+              ? {
+                cchoices: [
+                  ...new Set(
+                    (specification.choices ?? [])
+                      .map((choice) => choice.trim())
+                      .filter(Boolean)
+                  ),
+                ]
+              }
               : {}),
           };
         }),
@@ -160,11 +170,16 @@ function ProductEditor({
     }));
   };
   const updateSpecificationChoices = (index: number, value: string) => {
-    const choices = parseSpecificationChoices(value);
-    setSpecifications((current) => current.map((specification, specificationIndex) => {
-      if (specificationIndex !== index) return specification;
-      return { ...specification, choices };
-    }));
+    setSpecifications((current) =>
+      current.map((specification, specificationIndex) => {
+        if (specificationIndex !== index) return specification;
+
+        return {
+          ...specification,
+          choices: value.split(",").map((choice) => choice.trim()),
+        };
+      }),
+    );
   };
 
   return (
@@ -213,16 +228,13 @@ function ProductEditor({
         </label>
         <fieldset className="sm:col-span-2">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <legend className="text-sm font-bold">Product specifications <span className="font-normal text-muted">(optional)</span></legend>
-              <p className="mt-1 text-sm text-muted">Choose Text, Textarea or Dropdown. Customers select one of the configured dropdown values.</p>
-            </div>
+
             <button type="button" onClick={() => setSpecifications((current) => [...current, { name: "", value: "", valueType: "text" }])} className="rounded-full border border-border bg-white px-3 py-2 text-sm font-bold hover:border-primary">+ Add specification</button>
           </div>
           <div className="mt-3 space-y-3">
             {specifications.map((specification, index) => {
               const valueType = specification.valueType ?? "text";
-              const choices = specification.choices ?? [];
+
               return (
                 <div key={index} className="grid gap-3 rounded-2xl border border-border bg-white p-3 sm:grid-cols-[0.7fr_0.7fr_1.6fr_auto]">
                   <label>
@@ -262,9 +274,20 @@ function ProductEditor({
                     {valueType === "dropdown" && (
                       <div className="grid gap-2 sm:grid-cols-2">
                         <label className="block">
-                          <span className="mb-1.5 block text-sm font-bold text-muted">Choices, comma-separated</span>
-                          <input value={choices.join(", ")} onChange={(event) => updateSpecificationChoices(index, event.target.value)} className="h-10 w-full rounded-lg border border-border px-3 text-sm outline-none focus:border-primary" placeholder="M, L, XL, XXL" />
+                          <span className="mb-1.5 block text-sm font-bold text-muted">
+                            Choices, comma-separated
+                          </span>
+
+                          <input
+                            value={(specification.choices ?? []).join(", ")}
+                            onChange={(event) =>
+                              updateSpecificationChoices(index, event.target.value)
+                            }
+                            className="h-10 w-full rounded-lg border border-border px-3 text-sm outline-none focus:border-primary"
+                            placeholder="M, L, XL, XXL"
+                          />
                         </label>
+
                         <p className="flex items-center rounded-lg bg-[#f7f8f4] px-3 py-2 text-sm text-muted">
                           Customers choose one of these values on the product page.
                         </p>
