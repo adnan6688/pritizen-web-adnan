@@ -22,7 +22,9 @@ const categoriesRef = collection(db, "categories");
 const PAGE_SIZE = 10;
 
 function deleteCloudinaryImages(images: CloudinaryImage[]) {
-  return deleteCategoryCloudinaryImages(images.map((image) => image.publicId));
+  return deleteCategoryCloudinaryImages(
+    images.map((image) => image.publicId)
+  );
 }
 
 export interface CloudinaryImage {
@@ -40,9 +42,14 @@ export interface CategoryOption {
   name: string;
 }
 
+export enum CategoryStatus {
+  active = "active",
+  inactive = "inactive",
+}
+
 export interface CategoryListItem extends CategoryOption {
   image: string;
-  categoryStatus: CategoryStatus
+  categoryStatus: CategoryStatus;
 }
 
 export interface PaginatedCategories {
@@ -52,11 +59,6 @@ export interface PaginatedCategories {
   totalCategories: number;
   hasNextPage: boolean;
   hasPreviousPage: boolean;
-}
-
-export enum CategoryStatus {
-  active = "active",
-  inactive = "inactive",
 }
 
 function dataUrlToFile(dataUrl: string): File {
@@ -128,6 +130,7 @@ export async function createCategory({
     if (uploadedImage) {
       try {
         const deleted = await deleteCloudinaryImages([uploadedImage]);
+
         if (!deleted) {
           console.error("Uploaded category image rollback was incomplete.");
         }
@@ -146,63 +149,93 @@ export async function createCategory({
   }
 }
 
+// UPDATE CATEGORY
 export async function updateCategory({
   id,
   name,
   image,
+  categoryStatus,
 }: {
   id: string;
   name: string;
   image?: File | string;
+  categoryStatus: CategoryStatus;
 }): Promise<CategoryListItem & { cleanupWarning?: string }> {
   let uploadedImage: CloudinaryImage | null = null;
+  let updateCompleted = false;
 
   try {
     const categoryName = name.trim();
+
     if (!categoryName) {
       throw new Error("Category name is required.");
     }
 
+    if (
+      categoryStatus !== CategoryStatus.active &&
+      categoryStatus !== CategoryStatus.inactive
+    ) {
+      throw new Error("Invalid category status.");
+    }
+
     const categoryRef = doc(categoriesRef, id);
     const currentCategory = await getDoc(categoryRef);
+
     if (!currentCategory.exists()) {
       throw new Error("That category could not be found.");
     }
 
     if (image) {
-      const imageFile = typeof image === "string" ? dataUrlToFile(image) : image;
+      const imageFile =
+        typeof image === "string"
+          ? dataUrlToFile(image)
+          : image;
+
       const uploadedImages = await uploadImages([imageFile]);
+
       if (!uploadedImages.length) {
         throw new Error("Category image upload failed.");
       }
+
       uploadedImage = uploadedImages[0];
     }
 
     await updateDoc(categoryRef, {
       name: categoryName,
+      categoryStatus,
       ...(uploadedImage
         ? {
-          image: uploadedImage.url,
-          imagePublicId: uploadedImage.publicId,
-        }
+            image: uploadedImage.url,
+            imagePublicId: uploadedImage.publicId,
+          }
         : {}),
       updatedAt: serverTimestamp(),
     });
 
+    updateCompleted = true;
+
     let cleanupWarning: string | undefined;
+
     const previousPublicId = currentCategory.data().imagePublicId;
+
     if (uploadedImage && typeof previousPublicId === "string") {
       try {
-        const deleted = await deleteCloudinaryImages([{
-          publicId: previousPublicId,
-          url: currentCategory.data().image ?? "",
-        }]);
+        const deleted = await deleteCloudinaryImages([
+          {
+            publicId: previousPublicId,
+            url: currentCategory.data().image ?? "",
+          },
+        ]);
+
         if (!deleted) {
-          cleanupWarning = "Category updated, but the previous image could not be removed.";
+          cleanupWarning =
+            "Category updated, but the previous image could not be removed.";
         }
       } catch (error) {
         console.error("Previous category image cleanup failed:", error);
-        cleanupWarning = "Category updated, but the previous image could not be removed.";
+
+        cleanupWarning =
+          "Category updated, but the previous image could not be removed.";
       }
     }
 
@@ -210,14 +243,16 @@ export async function updateCategory({
       id,
       name: categoryName,
       image: uploadedImage?.url ?? currentCategory.data().image ?? "",
-      categoryStatus:
-        currentCategory.data().categoryStatus ?? CategoryStatus.active,
+      categoryStatus,
       ...(cleanupWarning ? { cleanupWarning } : {}),
     };
   } catch (error) {
-    if (uploadedImage) {
+    // Do not delete a newly uploaded image after Firebase has
+    // successfully saved its URL.
+    if (uploadedImage && !updateCompleted) {
       try {
         const deleted = await deleteCloudinaryImages([uploadedImage]);
+
         if (!deleted) {
           console.error("Updated category image rollback was incomplete.");
         }
@@ -227,12 +262,14 @@ export async function updateCategory({
     }
 
     console.error("Update category error:", error);
+
     throw new Error(
-      error instanceof Error ? error.message : "Failed to update category.",
+      error instanceof Error
+        ? error.message
+        : "Failed to update category."
     );
   }
 }
-
 
 // GET ALL CATEGORIES
 export async function getAllCategories(): Promise<CategoryOption[]> {
@@ -247,6 +284,7 @@ export async function getAllCategories(): Promise<CategoryOption[]> {
     }));
   } catch (error) {
     console.error("Get all categories error:", error);
+
     throw new Error(
       error instanceof Error
         ? error.message
@@ -255,14 +293,16 @@ export async function getAllCategories(): Promise<CategoryOption[]> {
   }
 }
 
-
-
+// GET PAGINATED CATEGORIES
 export async function getPaginatedCategories(
   page: number = 1,
   pageLimit: number = 10
 ): Promise<PaginatedCategories> {
   try {
-    const requestedPage = Number.isFinite(page) ? Math.max(1, Math.floor(page)) : 1;
+    const requestedPage = Number.isFinite(page)
+      ? Math.max(1, Math.floor(page))
+      : 1;
+
     const perPage = Number.isFinite(pageLimit)
       ? Math.max(1, Math.min(100, Math.floor(pageLimit)))
       : PAGE_SIZE;
@@ -271,7 +311,11 @@ export async function getPaginatedCategories(
     const totalCategories = countSnapshot.data().count;
 
     const totalPages = Math.ceil(totalCategories / perPage);
-    const safePage = Math.min(requestedPage, Math.max(1, totalPages));
+
+    const safePage = Math.min(
+      requestedPage,
+      Math.max(1, totalPages)
+    );
 
     const offset = (safePage - 1) * perPage;
 
@@ -293,7 +337,10 @@ export async function getPaginatedCategories(
           id: categoryDoc.id,
           name: data.name ?? "",
           image: data.image ?? "",
-          categoryStatus: data?.categoryStatus ?? ""
+          categoryStatus:
+            data.categoryStatus === CategoryStatus.inactive
+              ? CategoryStatus.inactive
+              : CategoryStatus.active,
         };
       }),
 
