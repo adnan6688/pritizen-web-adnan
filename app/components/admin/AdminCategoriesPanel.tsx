@@ -9,8 +9,7 @@ import {
   type FormEvent,
 } from "react";
 
-import { Eye, Pencil, Trash2 } from "lucide-react";
-import { useStore } from "@/app/context/StoreContext";
+import { Eye, Pencil } from "lucide-react";
 
 import { compressImageFile } from "@/app/utils/compressImage";
 import ImagePreview from "@/app/components/ui/ImagePreview";

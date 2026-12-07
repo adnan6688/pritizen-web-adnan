@@ -43,3 +43,14 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 config.bat
+
+
+# Firebase local configuration
+.firebase/
+
+# Firebase debug logs
+firebase-debug.log
+firebase-debug.*.log
+
+# Firebase project aliases (optional)
+# .firebaserc
