@@ -98,9 +98,7 @@ function formatSubcategoryDate(value: string | null) {
 }
 
 export default function AdminCategoriesPanel() {
-  // Only products are taken from StoreContext.
-  // Categories and subcategories are managed through Firebase.
-  const { products } = useStore();
+
 
   const [categoryName, setCategoryName] = useState("");
   const [categoryImage, setCategoryImage] = useState("");
@@ -784,9 +782,7 @@ export default function AdminCategoriesPanel() {
             >
               {!isListLoading &&
                 categoryList.map((category) => {
-                  const productCount = products.filter(
-                    (product) => product.category === category.name
-                  ).length;
+     
 
                   return (
                     <tr key={category.id} className="hover:bg-[#fbfcf9]">
@@ -806,7 +802,7 @@ export default function AdminCategoriesPanel() {
                       </td>
 
                       <td className="px-4 py-3 text-sm">
-                        {productCount}
+                        {0}
                       </td>
 
                       <td className="px-4 py-3 text-sm">
@@ -926,12 +922,7 @@ export default function AdminCategoriesPanel() {
                   const parentName =
                     parentCategory?.name || subcategory.categoryName;
 
-                  const productCount = products.filter(
-                    (product) =>
-                      product.category === parentName &&
-                      product.subcategory === subcategory.name
-                  ).length;
-
+                 
                   return (
                     <tr key={subcategory.id} className="hover:bg-[#fbfcf9]">
                       <td className="px-4 py-3 text-sm font-bold">
@@ -943,7 +934,7 @@ export default function AdminCategoriesPanel() {
                       </td>
 
                       <td className="px-4 py-3 text-sm">
-                        {productCount}
+                        {0}
                       </td>
 
                       <td className="px-4 py-3 text-sm text-muted">
