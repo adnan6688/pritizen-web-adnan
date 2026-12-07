@@ -205,9 +205,9 @@ export async function updateCategory({
       categoryStatus,
       ...(uploadedImage
         ? {
-            image: uploadedImage.url,
-            imagePublicId: uploadedImage.publicId,
-          }
+          image: uploadedImage.url,
+          imagePublicId: uploadedImage.publicId,
+        }
         : {}),
       updatedAt: serverTimestamp(),
     });
@@ -244,7 +244,6 @@ export async function updateCategory({
       name: categoryName,
       image: uploadedImage?.url ?? currentCategory.data().image ?? "",
       categoryStatus,
-      ...(cleanupWarning ? { cleanupWarning } : {}),
     };
   } catch (error) {
     // Do not delete a newly uploaded image after Firebase has

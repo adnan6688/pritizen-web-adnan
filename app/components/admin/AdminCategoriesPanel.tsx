@@ -30,7 +30,6 @@ import type {
 
 import {
   createSubcategory as createFirestoreSubcategory,
-  deleteSubcategory as deleteFirestoreSubcategory,
   getPaginatedSubcategories,
   getSubcategoryCounts,
   updateSubcategory as updateFirestoreSubcategory,
@@ -137,9 +136,6 @@ export default function AdminCategoriesPanel() {
   const [viewingSubcategory, setViewingSubcategory] =
     useState<SubcategoryRecord | null>(null);
 
-  const [deletingSubcategory, setDeletingSubcategory] =
-    useState<SubcategoryRecord | null>(null);
-
   const [isCategoryLoading, setIsCategoryLoading] = useState(false);
 
   const [allCategories, setAllCategories] = useState<CategoryOption[]>([]);
@@ -164,7 +160,7 @@ export default function AdminCategoriesPanel() {
 
   const [isSubcategoryLoading, setIsSubcategoryLoading] = useState(true);
   const [isSubcategorySaving, setIsSubcategorySaving] = useState(false);
-  const [isSubcategoryDeleting, setIsSubcategoryDeleting] = useState(false);
+
 
   // CATEGORY IMAGE
   const handleCategoryImageChange = async (
@@ -974,14 +970,7 @@ export default function AdminCategoriesPanel() {
                             <Pencil aria-hidden="true" className="size-4" />
                           </button>
 
-                          <button
-                            type="button"
-                            onClick={() => setDeletingSubcategory(subcategory)}
-                            aria-label={`Delete ${subcategory.name}`}
-                            className="rounded-full border border-[#efd2cc] p-2 text-[#8f3d32] hover:bg-[#fff4f1]"
-                          >
-                            <Trash2 aria-hidden="true" className="size-4" />
-                          </button>
+                       
                         </div>
                       </td>
                     </tr>
@@ -1198,47 +1187,7 @@ export default function AdminCategoriesPanel() {
         </div>
       )}
 
-      {/* DELETE SUBCATEGORY MODAL */}
-      {deletingSubcategory && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="delete-subcategory-title"
-          onClick={() =>
-            !isSubcategoryDeleting && setDeletingSubcategory(null)
-          }
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-[#111711]/65 p-4"
-        >
-          <div
-            onClick={(event) => event.stopPropagation()}
-            className="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl sm:p-7"
-          >
-            <h3
-              id="delete-subcategory-title"
-              className="text-xl font-extrabold"
-            >
-              Delete subcategory?
-            </h3>
 
-            <p className="mt-3 text-sm leading-6 text-muted">
-              “{deletingSubcategory.name}” will be removed from{" "}
-              {deletingSubcategory.categoryName || "this category"}.
-            </p>
-
-            <div className="mt-6 flex justify-end gap-2">
-              <button
-                type="button"
-                disabled={isSubcategoryDeleting}
-                onClick={() => setDeletingSubcategory(null)}
-                className="rounded-full border border-border px-4 py-2.5 text-sm font-bold disabled:opacity-50"
-              >
-                Cancel
-              </button>
-
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* EDIT CATEGORY MODAL */}
       {editingCategory && (
