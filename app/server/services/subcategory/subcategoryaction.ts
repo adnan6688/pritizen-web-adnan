@@ -1,6 +1,5 @@
 import {
   collection,
-  deleteDoc,
   doc,
   getCountFromServer,
   getDoc,
@@ -71,7 +70,7 @@ async function ensureUniqueName(categoryId: string, name: string, excludeId?: st
   const duplicate = existing.docs.some((subcategory) =>
     subcategory.id !== excludeId
     && String(subcategory.data().name ?? "").trim().toLocaleLowerCase()
-      === name.toLocaleLowerCase(),
+    === name.toLocaleLowerCase(),
   );
 
   if (duplicate) {
@@ -152,19 +151,6 @@ export async function updateSubcategory({
   };
 }
 
-export async function deleteSubcategory(id: string): Promise<void> {
-  if (!id.trim()) {
-    throw new Error("A subcategory ID is required.");
-  }
-
-  const subcategoryRef = doc(subcategoriesRef, id);
-  const existing = await getDoc(subcategoryRef);
-  if (!existing.exists()) {
-    throw new Error("That subcategory could not be found.");
-  }
-
-  await deleteDoc(subcategoryRef);
-}
 
 export async function getSubcategoryCounts(
   categoryIds: string[],
@@ -210,4 +196,27 @@ export async function getPaginatedSubcategories(
     totalPages,
     totalSubcategories,
   };
+}
+
+//get sub catgory by category id 
+
+export async function getSubCategoryByCategoryId(categoryId: string) {
+  try {
+    if (!categoryId) return [];
+
+    const q = query(
+      collection(db, "subcategories"),
+      where("categoryId", "==", categoryId)
+    );
+
+    const snapshot = await getDocs(q);
+
+    return snapshot.docs.map((doc) => ({
+      id: doc.id,
+      name: doc.data().name as string,
+    }));
+  } catch (error) {
+    console.error("Failed to load subcategories:", error);
+    throw error;
+  }
 }
