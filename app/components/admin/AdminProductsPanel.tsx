@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "react";
 import { useStore } from "@/app/context/StoreContext";
 import ImagePreview from "@/app/components/ui/ImagePreview";
 import type {
@@ -10,19 +10,35 @@ import type {
 } from "@/app/data/products";
 import type { ProductTag } from "@/app/components/ui/ProductTags";
 import { compressImageFile } from "@/app/utils/compressImage";
-import type { CatalogCategory } from "@/app/types/commerce";
 import { getProductSpecifications } from "@/app/utils/productOptions";
+import { CategoryOption, getAllCategories } from "@/app/server/services/category/categoriesaction";
+import { getSubCategoryByCategoryId } from "@/app/server/services/subcategory/subcategoryaction";
 
 const editableTags: ProductTag[] = ["New", "Trending", "Popular", "Best Selling"];
+export const CATEGORY_TYPES = [
+  { label: "Jersey & Apparel", value: "apparel" },
+  { label: "Jewellery", value: "jewellery" },
+  { label: "Flowers & Bouquets", value: "flowers" },
+  { label: "Handmade & Crafts", value: "handmade" },
+  { label: "Mehendi Art", value: "mehendi" },
+  { label: "Fashion Accessories", value: "accessories" },
+  { label: "Beauty & Personal Care", value: "beauty" },
+  { label: "Home & Decoration", value: "home_decor" },
+  { label: "Gifts & Hampers", value: "gifts" },
+  { label: "Digital Products", value: "digital" },
+  { label: "Other Products", value: "other" },
+] as const;
 
+export type CategoryType =
+  (typeof CATEGORY_TYPES)[number]["value"];
 
 function ProductEditor({
   product,
-  categories,
+  allCategories,
   onCancel,
 }: {
   product?: Product;
-  categories: CatalogCategory[];
+  allCategories?: CategoryOption[]
   onSave: (data: Omit<Product, "id" | "createdAt" | "newTagAddedAt">, productId?: string) => void;
   onCancel: () => void;
 }) {
@@ -31,13 +47,51 @@ function ProductEditor({
   const [specifications, setSpecifications] = useState<ProductSpecification[]>(
     () => product ? getProductSpecifications(product) : [],
   );
-  const [categoryName, setCategoryName] = useState(product?.category ?? categories[0]?.name ?? "");
-  const [subcategoryName, setSubcategoryName] = useState(product?.subcategory ?? "");
+  const [categoryId, setCategoryId] = useState(""); // store category id when user select category id 
+
+
+  const [subcategoryId, setSubcategoryId] = useState(product?.subcategory ?? "");
   const [imageError, setImageError] = useState("");
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
-  const category = categories.find((item) => item.name === categoryName);
-  const subcategories = category?.subcategories ?? [];
+
+  //store sub category
+  const [subcategories, setSubcategories] = useState<
+    { id: string; name: string }[]
+  >([]);
+
+  //load subcategory 
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchSubcategories = async () => {
+      if (!categoryId) {
+        setSubcategories([]);
+        return;
+      }
+
+      try {
+
+        const result = await getSubCategoryByCategoryId(categoryId);
+
+        if (!cancelled) {
+          setSubcategories(result);
+        }
+      } catch (error) {
+        console.error("Failed to load subcategories:", error);
+
+        if (!cancelled) {
+          setSubcategories([]);
+        }
+      }
+    };
+
+    void fetchSubcategories();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [categoryId]);
 
 
 
@@ -130,8 +184,8 @@ function ProductEditor({
       const productData = {
         name: String(formData.get("name") ?? "").trim(),
         subtitle: String(formData.get("subtitle") ?? "").trim() || undefined,
-        category: categoryName,
-        subcategory: subcategoryName,
+        category: categoryId,
+        subcategory: subcategoryId,
         price,
         oldPrice: oldPriceInput ? Number(oldPriceInput) : undefined,
 
@@ -231,20 +285,69 @@ function ProductEditor({
         </label>
         <label className="block">
           <span className="mb-2 block text-sm font-bold">Category *</span>
-          <select required value={categoryName} onChange={(event) => { setCategoryName(event.target.value); setSubcategoryName(""); }} className="h-11 w-full rounded-xl border border-border bg-white px-3 text-sm outline-none focus:border-primary">
-            {categories.map((item) => <option key={item.id} value={item.name}>{item.name}</option>)}
+          <select
+            required
+            value={categoryId}
+            onChange={(event) => {
+              setCategoryId(event.target.value);
+              setSubcategoryId("");
+            }}
+            className="h-11 w-full rounded-xl border border-border bg-white px-3 text-sm outline-none focus:border-primary"
+          >
+            <option value="">Select category</option>
+
+            {allCategories?.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
           </select>
         </label>
         <label className="block">
           <span className="mb-2 block text-sm font-bold">Subcategory <span className="font-normal text-muted">(optional)</span></span>
-          <select name="subcategory" value={subcategoryName} onChange={(event) => setSubcategoryName(event.target.value)} className="h-11 w-full rounded-xl border border-border bg-white px-3 text-sm outline-none focus:border-primary">
-            <option value="">Directly in {categoryName || "category"}</option>
-            {subcategories.map((subcategory) => <option key={subcategory} value={subcategory}>{subcategory}</option>)}
+          <select name="subcategory" value={subcategoryId} onChange={(event) => setSubcategoryId(event.target.value)} className="h-11 w-full rounded-xl border border-border bg-white px-3 text-sm outline-none focus:border-primary">
+            <option value="">Select Subcategory</option>
+            {subcategories?.map((subcategory) => (
+              <option key={subcategory.id} value={subcategory.id}>
+                {subcategory.name}
+              </option>
+            ))}
           </select>
         </label>
-        <label className="block sm:col-span-2">
-          <span className="mb-2 block text-sm font-bold">Subtitle <span className="font-normal text-muted">(optional)</span></span>
-          <input name="subtitle" defaultValue={product?.subtitle} maxLength={160} className="h-11 w-full rounded-xl border border-border bg-white px-3 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary/15" placeholder="Short product subtitle" />
+
+        <label className="block">
+          <span className="mb-2 block text-sm font-bold">
+            Category Type <span className="text-red-500">*</span>
+          </span>
+
+          <select
+            required
+            name="categoryType"
+            defaultValue={""}
+            className="h-11 w-full rounded-xl border border-border bg-white px-3 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/15"
+          >
+            <option value="">Select category type</option>
+
+            {CATEGORY_TYPES?.map((type) => (
+              <option key={type.value} value={type.value}>
+                {type.label}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="block">
+          <span className="mb-2 block text-sm font-bold">
+            Subtitle <span className="font-normal text-muted">(optional)</span>
+          </span>
+
+          <input
+            name="subtitle"
+            defaultValue={product?.subtitle}
+            maxLength={160}
+            className="h-11 w-full rounded-xl border border-border bg-white px-3 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
+            placeholder="Short product subtitle"
+          />
         </label>
         <label className="block">
           <span className="mb-2 block text-sm font-bold">Price (৳) *</span>
@@ -397,7 +500,9 @@ function inventoryStatus(stock: number) {
 const productPageSize = 10;
 
 export default function AdminProductsPanel() {
-  const { products, categories, addProduct, updateProduct, deleteProduct } = useStore();
+
+
+  const { products, addProduct, updateProduct, deleteProduct } = useStore();
   const [search, setSearch] = useState("");
   const [stockFilter, setStockFilter] = useState("all");
   const [editingProduct, setEditingProduct] = useState<Product | undefined>();
@@ -405,6 +510,10 @@ export default function AdminProductsPanel() {
   const [showEditor, setShowEditor] = useState(false);
   const [notice, setNotice] = useState("");
   const [page, setPage] = useState(1);
+
+
+  const [allCategories, setAllCategories] = useState<CategoryOption[]>([]);
+  const [categoryError, setCategoryError] = useState("");
 
   const filteredProducts = useMemo(() => products.filter((product) => {
     const matchesSearch = `${product.name} ${product.category} ${product.subcategory} ${product.subtitle ?? ""}`
@@ -417,6 +526,8 @@ export default function AdminProductsPanel() {
       || (stockFilter === "out" && stock <= 0);
     return matchesSearch && matchesStock;
   }), [products, search, stockFilter]);
+
+
   const pageCount = Math.max(1, Math.ceil(filteredProducts.length / productPageSize));
   const currentPage = Math.min(page, pageCount);
   const visibleProducts = filteredProducts.slice((currentPage - 1) * productPageSize, currentPage * productPageSize);
@@ -452,7 +563,37 @@ export default function AdminProductsPanel() {
   };
 
 
-  //load categories 
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchCategories = async () => {
+      try {
+        const options = await getAllCategories();
+
+
+        if (!cancelled) {
+          setAllCategories(options);
+        }
+      } catch (error) {
+        console.error("Failed to load category options:", error);
+
+        if (!cancelled) {
+          setCategoryError(
+            error instanceof Error
+              ? error.message
+              : "Failed to load category options."
+          );
+        }
+      }
+    };
+
+    void fetchCategories();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
 
 
   return (
@@ -472,8 +613,8 @@ export default function AdminProductsPanel() {
         <ProductEditor
           key={editingProduct?.id ?? "new-product"}
           product={editingProduct}
-          categories={categories}
           onSave={saveProduct}
+          allCategories={allCategories}
           onCancel={() => { setShowEditor(false); setEditingProduct(undefined); }}
         />
       )}
