@@ -9,7 +9,6 @@ export enum ProductTag {
   POPULAR = "Popular",
   BEST_SELLING = "Best Selling",
 }
-
 /**
  * Product Publish Status
  */
@@ -32,7 +31,7 @@ export interface CloudinaryImage {
 export interface ProductSpecification {
   name: string;
   type: string;
-  value: unknown;
+  value: string;
   options?: string[];
 }
 
@@ -44,6 +43,7 @@ export interface CreateProductInput {
   subtitle: string;
   category: string;
   subcategory?: string;
+  categoryType: string;
   price: number;
   oldPrice?: number | null;
   stock: number;
@@ -97,3 +97,48 @@ export async function base64ImagesToFiles(
     )
   );
 }
+
+
+
+
+
+export interface ProductListItem {
+  id: string;
+  sku: string;
+  name: string;
+  subtitle: string;
+  image: string;
+  category: string;
+  price: number;
+  oldPrice: number | null;
+  stock: number;
+  tags: string[];
+  publishStatus: string;
+  createdAt: Date | null;
+  createdBy: string;
+  createdByName: string;
+}
+
+export interface PaginatedProducts {
+  products: ProductListItem[];
+  currentPage: number;
+  limit: number;
+  totalProducts: number;
+  totalPages: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+}
+
+export const CATEGORY_TYPES = [
+  { label: "Jersey & Apparel", value: "apparel" },
+  { label: "Jewellery", value: "jewellery" },
+  { label: "Flowers & Bouquets", value: "flowers" },
+  { label: "Handmade & Crafts", value: "handmade" },
+  { label: "Mehendi Art", value: "mehendi" },
+  { label: "Fashion Accessories", value: "accessories" },
+  { label: "Beauty & Personal Care", value: "beauty" },
+  { label: "Home & Decoration", value: "home_decor" },
+  { label: "Gifts & Hampers", value: "gifts" },
+  { label: "Digital Products", value: "digital" },
+  { label: "Other Products", value: "other" },
+] as const;
