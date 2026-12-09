@@ -1,11 +1,16 @@
-import { addDoc, collection, serverTimestamp } from "firebase/firestore";
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { addDoc, collection, getCountFromServer, getDocs, orderBy, query, serverTimestamp, Timestamp, startAfter, limit as firestoreLimit, QueryDocumentSnapshot, DocumentData, where, doc, getDoc, updateDoc } from "firebase/firestore";
 import { auth, db } from "../../firebase/config";
 import { uploadImages } from "../../lib/cloudinary/upload";
-import { base64ImagesToFiles, CreateProductInput, ProductPublishStatus } from "./productType";
+import { base64ImagesToFiles, CreateProductInput, PaginatedProducts, ProductListItem, ProductPublishStatus } from "./productType";
 import { generateProductSku } from "./generateProductSkuCode";
+import { getCreatorName } from "./creatorCache";
+import { getCategoryMap } from "./categoryCache";
+import { ProductTag } from "@/app/components/ui/ProductTags";
+
 
 // Firestore collection name
-const COLLECTION_NAME = "products";
+const PRODUCT_COLLECTION = "products";
 
 /**
  * Create a new product.
@@ -114,10 +119,699 @@ export async function createProduct(
     // -----------------------------------------
 
     const docRef = await addDoc(
-        collection(db, COLLECTION_NAME),
+        collection(db, PRODUCT_COLLECTION),
         product
     );
 
     // Return newly created product ID
     return docRef.id;
+}
+
+
+
+export async function updateProduct(
+    productId: string,
+    productData: CreateProductInput
+): Promise<void> {
+    const currentUser = auth.currentUser;
+
+    if (!currentUser) {
+        throw new Error("You must be logged in to update a product.");
+    }
+
+    if (!productId.trim()) {
+        throw new Error("Product ID is required.");
+    }
+
+    if (!productData.name.trim()) {
+        throw new Error("Product name is required.");
+    }
+
+    if (!productData.category) {
+        throw new Error("Product category is required.");
+    }
+
+    if (productData.images.length !== 3) {
+        throw new Error("Exactly 3 product images are required.");
+    }
+
+    const productRef = doc(
+        db,
+        PRODUCT_COLLECTION,
+        productId
+    );
+
+    const existingSnapshot = await getDoc(productRef);
+
+    if (!existingSnapshot.exists()) {
+        throw new Error("Product not found.");
+    }
+
+    const existingData = existingSnapshot.data();
+
+    // Only upload new Base64 images.
+    // Existing Cloudinary URLs remain unchanged.
+    const imagesToUpload: {
+        index: number;
+        file: File;
+    }[] = [];
+
+    for (let index = 0; index < 3; index++) {
+        const image = productData.images[index];
+
+        if (!image) {
+            throw new Error(`Product image ${index + 1} is required.`);
+        }
+
+        if (image.startsWith("data:image/")) {
+            const files = await base64ImagesToFiles([image]);
+
+            if (!files[0]) {
+                throw new Error(`Could not prepare image ${index + 1}.`);
+            }
+
+            imagesToUpload.push({
+                index,
+                file: files[0],
+            });
+        }
+    }
+
+    const existingImages = Array.isArray(existingData.images)
+        ? [...existingData.images]
+        : [];
+
+    const uploadedImages = imagesToUpload.length
+        ? await uploadImages(
+            imagesToUpload.map((item) => item.file)
+        )
+        : [];
+
+    if (uploadedImages.length !== imagesToUpload.length) {
+        throw new Error("Failed to upload replacement images.");
+    }
+
+    // Preserve existing image objects and public IDs.
+    const finalImages: unknown[] = [...existingImages];
+
+    // Replace only the selected image positions.
+    imagesToUpload.forEach((item, index) => {
+        finalImages[item.index] = uploadedImages[index];
+    });
+
+    // Fill any missing image positions from the submitted URLs.
+    for (let index = 0; index < 3; index++) {
+        if (imagesToUpload.some((item) => item.index === index)) {
+            continue;
+        }
+
+        const submittedImage = productData.images[index];
+
+        if (!finalImages[index]) {
+            finalImages[index] = submittedImage;
+        }
+    }
+
+    const updatedData = {
+        name: productData.name.trim(),
+        subtitle: productData.subtitle.trim(),
+
+        category: productData.category,
+        subcategory: productData.subcategory || null,
+
+        price: Number(productData.price),
+
+        oldPrice:
+            productData.oldPrice != null
+                ? Number(productData.oldPrice)
+                : null,
+
+        stock: Number(productData.stock),
+
+        description: productData.description,
+
+        images: finalImages.slice(0, 3),
+
+        tags: productData.tags,
+
+        publishStatus:
+            productData.publishStatus ||
+            ProductPublishStatus.DRAFT,
+
+        specifications: productData.specifications.map((specification: any) => ({
+            name: specification.name,
+            value: specification.value ?? "",
+            type:
+                specification.type ??
+                specification.type ??
+                "text",
+            options: specification.options ?? [],
+        })),
+
+        updatedAt: serverTimestamp(),
+    };
+
+    await updateDoc(productRef, updatedData);
+}
+
+
+
+
+const DEFAULT_PAGE = 1;
+const DEFAULT_LIMIT = 10;
+
+type ProductStatusFilter = string;
+
+const cursorCache = new Map<
+    string,
+    Map<number, QueryDocumentSnapshot<DocumentData>>
+>();
+
+function getCursorKey(
+    publishStatus: ProductStatusFilter,
+    pageSize: number
+): string {
+    return `${publishStatus}_${pageSize}`;
+}
+
+function getFirstImage(images: any[]): string {
+    if (!Array.isArray(images) || images.length === 0) {
+        return "";
+    }
+
+    const firstImage = images[0];
+
+    if (typeof firstImage === "string") {
+        return firstImage;
+    }
+
+    return (
+        firstImage?.url ||
+        firstImage?.secure_url ||
+        firstImage?.image ||
+        ""
+    );
+}
+
+// Main pagination function
+export async function getPaginatedProducts(
+    page: number = DEFAULT_PAGE, pageSize: number = DEFAULT_LIMIT, publishStatus: string = ProductPublishStatus.PUBLISH): Promise<PaginatedProducts> {
+
+    // 1. Validate pagination
+    if (
+        !Number.isInteger(page) ||
+        !Number.isInteger(pageSize) ||
+        page < 1 ||
+        pageSize < 1
+    ) {
+        throw new Error("Invalid pagination parameters.");
+    }
+
+    const productsRef = collection(
+        db,
+        PRODUCT_COLLECTION
+    );
+
+
+    // 2. Get cursor cache for this filter
+    const cursorKey = getCursorKey(
+        publishStatus,
+        pageSize
+    );
+
+    let pageCursors = cursorCache.get(cursorKey);
+
+    if (!pageCursors) {
+        pageCursors = new Map();
+        cursorCache.set(cursorKey, pageCursors);
+    }
+
+
+    // 3. Get total product count
+    const countQuery =
+        publishStatus === "all"
+            ? productsRef
+            : query(
+                productsRef,
+                where("publishStatus", "==", publishStatus)
+            );
+
+    const countSnapshot = await getCountFromServer(
+        countQuery
+    );
+
+    const totalProducts = countSnapshot.data().count;
+
+    const totalPages = Math.ceil(
+        totalProducts / pageSize
+    );
+
+    if (totalPages === 0) {
+        pageCursors.clear();
+
+        return {
+            products: [],
+            currentPage: page,
+            limit: pageSize,
+            totalProducts: 0,
+            totalPages: 0,
+            hasNextPage: false,
+            hasPreviousPage: false,
+        };
+    }
+
+
+    // 4. Validate requested page
+    if (page > totalPages) {
+        throw new Error("Requested page does not exist.");
+    }
+
+
+    // 5. Build Firestore query
+    const constraints: any[] = [];
+
+    if (publishStatus !== "all") {
+        constraints.push(
+            where("publishStatus", "==", publishStatus)
+        );
+    }
+
+    constraints.push(
+        orderBy("createdAt", "desc")
+    );
+
+    if (page > 1) {
+        const previousCursor = pageCursors.get(page);
+
+        if (!previousCursor) {
+            throw new Error(
+                "Page cursor not found. Please navigate from page 1."
+            );
+        }
+
+        constraints.push(
+            startAfter(previousCursor)
+        );
+    }
+
+    constraints.push(
+        firestoreLimit(pageSize)
+    );
+
+    const productsQuery = query(
+        productsRef,
+        ...constraints
+    );
+
+
+    let productsSnapshot;
+
+    try {
+        productsSnapshot = await getDocs(productsQuery);
+
+    } catch (error) {
+        console.error("FIRESTORE PRODUCT QUERY ERROR:", error);
+        throw error;
+    }
+
+
+    // 7. Save next page cursor
+    if (!productsSnapshot.empty) {
+        pageCursors.set(
+            page + 1,
+            productsSnapshot.docs[
+            productsSnapshot.docs.length - 1
+            ]
+        );
+    }
+
+
+    // 8. Get category names
+    const categoryMap = await getCategoryMap();
+
+
+    // 9. Get unique creator IDs
+    const creatorIds = [
+        ...new Set(
+            productsSnapshot.docs
+                .map((productDoc) => {
+                    return productDoc.data().createdBy;
+                })
+                .filter(
+                    (uid): uid is string =>
+                        typeof uid === "string" &&
+                        uid.length > 0
+                )
+        ),
+    ];
+
+
+    // 10. Fetch creator names
+    const creatorEntries = await Promise.all(
+        creatorIds.map(async (uid) => {
+            const name = await getCreatorName(uid);
+
+            return [uid, name] as const;
+        })
+    );
+
+    const creatorMap = new Map(creatorEntries);
+
+
+    // 11. Format products
+    const products: ProductListItem[] =
+        productsSnapshot.docs.map((productDoc) => {
+
+            const data = productDoc.data();
+
+            return {
+                id: productDoc.id,
+
+                sku: data.sku || "",
+
+                name: data.name || "",
+
+                subtitle: data.subtitle || "",
+
+                image: getFirstImage(data.images || []),
+
+                category:
+                    categoryMap.get(data.category) ||
+                    data.category ||
+                    "Uncategorized",
+
+                price: Number(data.price || 0),
+
+                oldPrice:
+                    data.oldPrice != null
+                        ? Number(data.oldPrice)
+                        : null,
+
+                stock: Number(data.stock || 0),
+
+                tags: Array.isArray(data.tags)
+                    ? data.tags
+                    : [],
+
+                publishStatus: getProductPublishStatus(data.publishStatus),
+
+                createdAt:
+                    data.createdAt?.toDate?.() || null,
+
+                createdBy:
+                    data.createdBy || "",
+
+                createdByName:
+                    creatorMap.get(data.createdBy) || "Unknown",
+            };
+        });
+
+
+    // 12. Return response
+    return {
+        products,
+
+        currentPage: page,
+
+        limit: pageSize,
+
+        totalProducts,
+
+        totalPages,
+
+        hasNextPage: page < totalPages,
+
+        hasPreviousPage: page > 1,
+    };
+}
+
+// Reset pagination cursor
+export function resetProductPagination(): void {
+    cursorCache.clear();
+}
+
+
+
+
+
+
+
+
+export type ProductImage =
+    | string
+    | {
+        url?: string;
+        secure_url?: string;
+        image?: string;
+        public_id?: string;
+        [key: string]: unknown;
+    };
+
+export type ProductSpecificationDetails = {
+    name: string;
+    value: string;
+    type: "text" | "textarea" | "dropdown";
+    options: string[];
+};
+
+export type ProductDetails = {
+    id: string;
+
+    sku: string;
+    name: string;
+    subtitle: string;
+
+    category: string;
+    categoryName: string;
+
+    subcategory: string | null;
+
+    price: number;
+    oldPrice: number | null;
+    stock: number;
+
+    description: string;
+
+    images: ProductImage[];
+    imageUrls: string[];
+
+    tags: ProductTag[];
+    publishStatus: ProductPublishStatus;
+
+    specifications: ProductSpecificationDetails[];
+
+    createdBy: string;
+    createdByName: string;
+
+    createdAt: Date | null;
+    updatedAt: Date | null;
+
+    // Additional Firestore fields
+    [key: string]: unknown;
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+    return (
+        typeof value === "object" &&
+        value !== null &&
+        !Array.isArray(value)
+    );
+}
+
+function getString(value: unknown, fallback = ""): string {
+    return typeof value === "string" ? value : fallback;
+}
+function getProductPublishStatus(
+    value: unknown
+): ProductPublishStatus {
+    const statuses = Object.values(
+        ProductPublishStatus
+    ) as ProductPublishStatus[];
+
+    if (typeof value !== "string") {
+        return ProductPublishStatus.DRAFT;
+    }
+
+    const matchedStatus = statuses.find(
+        (status) =>
+            status.toLowerCase() === value.trim().toLowerCase()
+    );
+
+    return matchedStatus ?? ProductPublishStatus.DRAFT;
+}
+function getNumber(value: unknown, fallback = 0): number {
+    if (typeof value === "number" && Number.isFinite(value)) {
+        return value;
+    }
+
+    return fallback;
+}
+
+function getNullableNumber(value: unknown): number | null {
+    if (value === null || value === undefined) {
+        return null;
+    }
+
+    return typeof value === "number" && Number.isFinite(value)
+        ? value
+        : null;
+}
+
+function getFirestoreDate(value: unknown): Date | null {
+    if (value instanceof Timestamp) {
+        return value.toDate();
+    }
+
+    if (value instanceof Date) {
+        return value;
+    }
+
+    return null;
+}
+
+function getProductImages(value: unknown): ProductImage[] {
+    if (!Array.isArray(value)) {
+        return [];
+    }
+
+    return value.filter(
+        (image): image is ProductImage =>
+            typeof image === "string" || isRecord(image)
+    );
+}
+
+function getImageUrl(image: ProductImage): string {
+    if (typeof image === "string") {
+        return image;
+    }
+
+    return (
+        getString(image.url) ||
+        getString(image.secure_url) ||
+        getString(image.image)
+    );
+}
+
+function getProductTags(value: unknown): ProductTag[] {
+    if (!Array.isArray(value)) {
+        return [];
+    }
+
+    return value.filter(
+        (tag): tag is ProductTag => typeof tag === "string"
+    );
+}
+
+function getProductSpecifications(
+    value: unknown
+): ProductSpecificationDetails[] {
+    if (!Array.isArray(value)) {
+        return [];
+    }
+
+    return value
+        .filter(isRecord)
+        .map((item) => {
+            const rawType = item.type ?? item.type;
+
+            const type: ProductSpecificationDetails["type"] =
+                rawType === "textarea" || rawType === "dropdown"
+                    ? rawType
+                    : "text";
+
+            return {
+                name: getString(item.name),
+                value: getString(item.value),
+                type,
+                options: getProductTags(item.options),
+            };
+        });
+}
+
+
+
+
+export async function getProductById(
+    productId: string
+): Promise<ProductDetails | null> {
+
+    if (!productId.trim()) {
+        throw new Error("Product ID is required.");
+    }
+
+    // 1. Fetch single product from Firestore
+    const productRef = doc(
+        db,
+        PRODUCT_COLLECTION,
+        productId
+    );
+
+    const snapshot = await getDoc(productRef);
+
+    if (!snapshot.exists()) {
+        return null;
+    }
+
+    const data = snapshot.data() as Record<string, unknown>;
+
+    // 2. Fetch category and creator information
+    const createdBy = getString(data.createdBy);
+    const categoryId = getString(data.category);
+
+    const [categoryMap, createdByName] = await Promise.all([
+        getCategoryMap(),
+        createdBy
+            ? getCreatorName(createdBy)
+            : Promise.resolve("Unknown"),
+    ]);
+
+    // 3. Normalize images
+    const images = getProductImages(data.images);
+
+    // 4. Return complete product details
+    const product: ProductDetails = {
+        ...data,
+
+        id: snapshot.id,
+
+        sku: getString(data.sku),
+        name: getString(data.name),
+        subtitle: getString(data.subtitle),
+
+        category: categoryId,
+        categoryName:
+            categoryMap.get(categoryId) ??
+            categoryId ??
+            "Uncategorized",
+
+        subcategory:
+            typeof data.subcategory === "string"
+                ? data.subcategory
+                : null,
+
+        price: getNumber(data.price),
+        oldPrice: getNullableNumber(data.oldPrice),
+        stock: getNumber(data.stock),
+
+        description: getString(data.description),
+
+        images,
+        imageUrls: images.map(getImageUrl).filter(Boolean),
+
+        tags: getProductTags(data.tags),
+
+        publishStatus: getProductPublishStatus(data.publishStatus),
+
+        specifications: getProductSpecifications(
+            data.specifications
+        ),
+
+        createdBy,
+        createdByName: createdByName || "Unknown",
+
+        createdAt: getFirestoreDate(data.createdAt),
+        updatedAt: getFirestoreDate(data.updatedAt),
+    };
+
+    return product;
 }

@@ -162,21 +162,21 @@ export default function ProductDetail({ product }: { product: Product }) {
           </p>
 
           {productSpecifications.some((specification) =>
-            specification.valueType !== "dropdown" && specification.name && specification.value,
+            specification.type !== "dropdown" && specification.name && specification.value,
           ) && (
             <dl className="mt-5 grid gap-2 rounded-2xl bg-[#f7f8f4] p-4 sm:grid-cols-2">
               {productSpecifications
                 .filter((specification) =>
-                  specification.valueType !== "dropdown" && specification.name && specification.value,
+                  specification.type !== "dropdown" && specification.name && specification.value,
                 )
                 .map((specification) => (
                   <div
                     key={specification.name}
-                    data-specification-type={specification.valueType ?? "text"}
+                    data-specification-type={specification.type ?? "text"}
                     className="flex justify-between gap-3 text-xs"
                   >
                     <dt className="font-bold text-muted">{specification.name}</dt>
-                    <dd className={`text-right font-semibold ${specification.valueType === "textarea" ? "whitespace-pre-wrap" : ""}`}>
+                    <dd className={`text-right font-semibold ${specification.type === "textarea" ? "whitespace-pre-wrap" : ""}`}>
                       {specification.value}
                     </dd>
                   </div>

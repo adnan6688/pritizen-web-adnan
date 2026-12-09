@@ -1,5 +1,6 @@
-import type { Product, ProductOption, ProductSpecification } from "@/app/data/products";
+import type { Product, ProductOption } from "@/app/data/products";
 import type { StoreItem } from "@/app/types/commerce";
+import { ProductSpecification } from "../server/services/product/productType";
 
 type ProductChoiceFields = Pick<Product, "options" | "sizes" | "colors" | "specifications">;
 
@@ -22,13 +23,13 @@ function getLegacyProductOptions(product: ProductChoiceFields): ProductOption[] 
 export function getProductOptions(product: ProductChoiceFields): ProductOption[] {
   const specificationOptions = (product.specifications ?? [])
     .filter((specification) =>
-      specification.valueType === "dropdown"
+      specification.type === "dropdown"
       && specification.name.trim()
-      && specification.choices?.length,
+      && specification.options?.length,
     )
     .map((specification) => ({
       name: specification.name.trim(),
-      values: [...new Set((specification.choices ?? []).map((value) => value.trim()).filter(Boolean))],
+      values: [...new Set((specification.options ?? []).map((value) => value.trim()).filter(Boolean))],
     }))
     .filter((option) => option.values.length > 0);
   const optionNames = new Set(specificationOptions.map((option) => option.name.toLowerCase()));
@@ -46,14 +47,14 @@ export function getProductSpecifications(product: ProductChoiceFields): ProductS
     const customerChoiceField: ProductSpecification = {
       name: option.name,
       value: "",
-      valueType: "dropdown",
-      choices: option.values,
+      type: "dropdown",
+      options: option.values,
     };
     if (specificationIndex < 0) {
       specifications.push(customerChoiceField);
-    } else if (specifications[specificationIndex].valueType !== "dropdown") {
+    } else if (specifications[specificationIndex].type !== "dropdown") {
       specifications[specificationIndex] = customerChoiceField;
-    } else if (!specifications[specificationIndex].choices?.length) {
+    } else if (!specifications[specificationIndex].options?.length) {
       specifications[specificationIndex] = customerChoiceField;
     }
   }

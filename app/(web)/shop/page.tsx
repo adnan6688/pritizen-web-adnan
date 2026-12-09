@@ -2,17 +2,30 @@
 
 import { useEffect, useMemo, useState } from "react";
 import ProductCard from "@/app/components/ui/ProductCard";
-import type { ProductTag } from "@/app/components/ui/ProductTags";
 import { useStore } from "@/app/context/StoreContext";
+import { ProductTag } from "@/app/server/services/product/productType";
 
-const tags: ("All" | ProductTag)[] = ["All", "Popular", "Trending", "New", "Best Selling"];
+type ProductTagFilter =
+  | "All"
+  | "Popular"
+  | "Trending"
+  | "New"
+  | "Best Selling";
+
+const tags: ProductTagFilter[] = [
+  "All",
+  "Popular",
+  "Trending",
+  "New",
+  "Best Selling",
+];
 const clubs = ["All Clubs"];
 
 export default function ShopPage() {
   const { products, categories } = useStore();
   const [category, setCategory] = useState("All");
   const [subcategory, setSubcategory] = useState("All");
-  const [tag, setTag] = useState<"All" | ProductTag>("All");
+  const [tag, setTag] = useState<ProductTagFilter>("All");
   const [sort, setSort] = useState("Popular");
   const [maxPrice, setMaxPrice] = useState(10000);
   const [search, setSearch] = useState("");
