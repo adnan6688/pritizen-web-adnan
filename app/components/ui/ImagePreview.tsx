@@ -49,7 +49,7 @@ export default function ImagePreview({
           onKeyDown={(event) => {
             if (event.key === "Escape") setOpen(false);
           }}
-          className="fixed inset-0 z-[110] flex items-center justify-center bg-black/85 p-4"
+          className="fixed inset-0 z-110 flex items-center justify-center bg-black/85 p-4"
         >
           <div className="relative max-h-[90vh] max-w-[92vw]" onClick={(event) => event.stopPropagation()}>
             <h2 id={titleId} className="sr-only">{alt}</h2>

@@ -8,13 +8,17 @@ import type {
   ProductSpecification,
   SpecificationValueType,
 } from "@/app/data/products";
-import type { ProductTag } from "@/app/components/ui/ProductTags";
+
 import { compressImageFile } from "@/app/utils/compressImage";
 import { getProductSpecifications } from "@/app/utils/productOptions";
 import { CategoryOption, getAllCategories } from "@/app/server/services/category/categoriesaction";
 import { getSubCategoryByCategoryId } from "@/app/server/services/subcategory/subcategoryaction";
+import { createProduct } from "@/app/server/services/product/productfirebaseactions";
+import { ProductPublishStatus, ProductTag } from "@/app/server/services/product/productType";
 
-const editableTags: ProductTag[] = ["New", "Trending", "Popular", "Best Selling"];
+
+const editableTags = Object.values(ProductTag);
+
 export const CATEGORY_TYPES = [
   { label: "Jersey & Apparel", value: "apparel" },
   { label: "Jewellery", value: "jewellery" },
@@ -43,12 +47,14 @@ function ProductEditor({
   onCancel: () => void;
 }) {
   const [images, setImages] = useState<string[]>(product?.images ?? []);
-  const [tags, setTags] = useState<ProductTag[]>(product?.tags ?? ["New"]);
+  const [tags, setTags] = useState<ProductTag[]>([ProductTag.NEW]);
+
+
   const [specifications, setSpecifications] = useState<ProductSpecification[]>(
     () => product ? getProductSpecifications(product) : [],
   );
   const [categoryId, setCategoryId] = useState(""); // store category id when user select category id 
-
+  const [publishStatus, setPublishStatus] = useState<ProductPublishStatus>(ProductPublishStatus.DRAFT);
 
   const [subcategoryId, setSubcategoryId] = useState(product?.subcategory ?? "");
   const [imageError, setImageError] = useState("");
@@ -125,17 +131,18 @@ function ProductEditor({
   };
 
 
-  // create product 
-  const submitProduct = (event: FormEvent<HTMLFormElement>) => {
+  //product create function 
+  const submitProduct = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setFormError("");
 
-    if (images.length < 3 || images.slice(0, 3).some((image) => !image)) {
+    if (images.length !== 3 || images.some((image) => !image)) {
       setFormError("Add all three product images before saving.");
       return;
     }
 
     const formData = new FormData(event.currentTarget);
+
     const price = Number(formData.get("price"));
     const stock = Number(formData.get("stock"));
     const oldPriceInput = String(formData.get("oldPrice") ?? "");
@@ -147,6 +154,14 @@ function ProductEditor({
       stock < 0
     ) {
       setFormError("Enter a valid price and a whole-number stock quantity.");
+      return;
+    }
+
+    if (oldPriceInput && (
+      !Number.isFinite(Number(oldPriceInput)) ||
+      Number(oldPriceInput) <= 0
+    )) {
+      setFormError("Enter a valid compare-at price.");
       return;
     }
 
@@ -181,23 +196,25 @@ function ProductEditor({
     setSaving(true);
 
     try {
+      // Prepare product data
       const productData = {
         name: String(formData.get("name") ?? "").trim(),
-        subtitle: String(formData.get("subtitle") ?? "").trim() || undefined,
+        subtitle: String(formData.get("subtitle") ?? "").trim(),
         category: categoryId,
-        subcategory: subcategoryId,
+        subcategory: subcategoryId || undefined,
         price,
         oldPrice: oldPriceInput ? Number(oldPriceInput) : undefined,
-
+        publishStatus,
         images: images.slice(0, 3),
+
         specifications: specifications.map((specification) => {
-          const valueType = specification.valueType ?? "text";
+          const type = specification.valueType ?? "text";
 
           return {
             name: specification.name.trim(),
-            value: valueType === "dropdown" ? "" : specification.value.trim(),
-            valueType,
-            ...(valueType === "dropdown"
+            value: type === "dropdown" ? "" : specification.value.trim(),
+            type,
+            ...(type === "dropdown"
               ? {
                 choices: [
                   ...new Set(
@@ -210,17 +227,29 @@ function ProductEditor({
               : {}),
           };
         }),
+
         stock,
         tags,
         description: String(formData.get("description") ?? "").trim(),
       };
 
-      // Log only product data
-      console.log("Product Data:", productData);
 
+      // Create product in Firebase
+      const productId = await createProduct(productData);
+
+      console.log("Product created successfully:", productId);
+
+      // Reset form after successful creation
+      setImages([]);
+      setTags([]);
+      setSpecifications([]);
+      setSaving(false);
+
+      // Close product editor if needed
+      // setIsProductEditorOpen(false);
 
     } catch (error) {
-      console.error("Could not save product in browser storage.", error);
+      console.error("Could not create product:", error);
 
       setFormError(
         error instanceof Error
@@ -231,6 +260,7 @@ function ProductEditor({
       setSaving(false);
     }
   };
+
 
   const updateSpecification = (index: number, changes: Partial<ProductSpecification>) => {
     setSpecifications((current) => current.map((specification, specificationIndex) =>
@@ -435,23 +465,71 @@ function ProductEditor({
             })}
           </div>
         </fieldset>
-        <fieldset className="sm:col-span-2">
-          <legend className="mb-2 text-sm font-bold">Product tags</legend>
-          <div className="flex flex-wrap gap-2">
-            {editableTags.map((tag) => (
-              <label key={tag} className={`cursor-pointer rounded-full border px-3 py-2 text-sm font-bold ${tags.includes(tag) ? "border-primary bg-blush text-[#465e1f]" : "border-border bg-white text-muted"}`}>
-                <input
-                  type="checkbox"
-                  checked={tags.includes(tag)}
-                  onChange={() => setTags((current) => current.includes(tag) ? current.filter((value) => value !== tag) : [...current, tag])}
-                  className="sr-only"
-                />
-                {tag}
-              </label>
-            ))}
-          </div>
-          <p className="mt-2 text-sm text-muted">New is selected by default and expires after three days.</p>
-        </fieldset>
+        <div className="flex gap-4">
+
+          <fieldset className="flex-1 min-w-0">
+            <legend className="mb-2 text-sm font-bold">Product tags</legend>
+
+            <div className="flex flex-wrap gap-2">
+              {editableTags.map((tag) => (
+                <label
+                  key={tag}
+                  className={`cursor-pointer rounded-full border px-3 py-2 text-sm font-bold ${tags.includes(tag)
+                    ? "border-primary bg-blush text-[#465e1f]"
+                    : "border-border bg-white text-muted"
+                    }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={tags.includes(tag)}
+                    onChange={() =>
+                      setTags((current) =>
+                        current.includes(tag)
+                          ? current.filter((value) => value !== tag)
+                          : [...current, tag]
+                      )
+                    }
+                    className="sr-only"
+                  />
+                  {tag}
+                </label>
+              ))}
+            </div>
+
+            <p className="mt-2 text-sm text-muted">
+              New is selected by default and expires after three days.
+            </p>
+          </fieldset>
+
+
+          <fieldset className="flex-1 min-w-0">
+            <legend className="mb-2 text-sm font-bold">Publish Status</legend>
+
+            <div className="flex flex-wrap gap-2">
+              {Object.values(ProductPublishStatus).map((status) => (
+                <label
+                  key={status}
+                  className={`cursor-pointer rounded-full border px-3 py-2 text-sm font-bold transition ${publishStatus === status
+                    ? "border-primary bg-blush text-[#465e1f]"
+                    : "border-border bg-white text-muted hover:border-primary"
+                    }`}
+                >
+                  <input
+                    type="radio"
+                    name="publishStatus"
+                    value={status}
+                    checked={publishStatus === status}
+                    onChange={() => setPublishStatus(status)}
+                    className="sr-only"
+                  />
+                  {status}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
+
+        </div>
         <div className="sm:col-span-2">
           <p className="text-sm font-bold">Product images * <span className="font-normal text-muted">Upload exactly three</span></p>
           <div className="mt-3 grid gap-3 sm:grid-cols-3">
