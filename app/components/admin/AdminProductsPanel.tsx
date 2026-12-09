@@ -167,7 +167,7 @@ function ProductEditor({
 
   const [publishStatus, setPublishStatus] =
     useState<ProductPublishStatus>(
-      product?.publishStatus ?? ProductPublishStatus.DRAFT
+      product?.publishStatus ?? ProductPublishStatus.PUBLISH
     );
 
   const [subcategories, setSubcategories] = useState<
