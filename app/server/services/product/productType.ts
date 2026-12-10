@@ -1,3 +1,5 @@
+import { CategoryOption } from "../category/categoriesaction";
+import { ProductDetails } from "./productfirebaseactions";
 
 /**
  * Product Tags
@@ -142,3 +144,38 @@ export const CATEGORY_TYPES = [
   { label: "Digital Products", value: "digital" },
   { label: "Other Products", value: "other" },
 ] as const;
+
+
+
+export type CategoryType =
+  (typeof CATEGORY_TYPES)[number]["value"];
+
+export type ProductFormData = {
+  name: string;
+  subtitle: string;
+  category: string;
+  subcategory?: string;
+  categoryType: CategoryType;
+  price: number;
+  oldPrice?: number;
+  stock: number;
+  description: string;
+  images: string[];
+  tags: ProductTag[];
+  publishStatus: ProductPublishStatus;
+  specifications: ProductSpecification[];
+};
+
+
+export type ProductEditorProps = {
+  product?: ProductDetails;
+  allCategories: CategoryOption[];
+  onSave: (
+    data: ProductFormData,
+    productId?: string
+  ) => Promise<void>;
+  onCancel: () => void;
+  onCreateSuccess: () => void;
+};
+
+export type ProductStockFilter = "all" | "in" | "low" | "out";

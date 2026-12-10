@@ -9,7 +9,7 @@ import {
   type FormEvent,
 } from "react";
 
-import { Eye, Pencil } from "lucide-react";
+import { Eye, Pencil, Search } from "lucide-react";
 
 
 import ImagePreview from "@/app/components/ui/ImagePreview";
@@ -139,6 +139,10 @@ export default function AdminCategoriesPanel() {
   const [movingCategoryId, setMovingCategoryId] = useState<string | null>(null);
   const [newOrder, setNewOrder] = useState<number>(1);
 
+  const [searchInput, setSearchInput] = useState("");
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
+
   // EDIT CATEGORY
   const beginCategoryEdit = (category: CategoryListItem) => {
     setEditingCategory(category);
@@ -257,7 +261,7 @@ export default function AdminCategoriesPanel() {
     setIsListLoading(true);
 
     try {
-      const response = await getPaginatedCategories(page, PAGE_SIZE);
+      const response = await getPaginatedCategories(page, PAGE_SIZE, statusFilter ,search);
 
       const counts = await getSubcategoryCounts(
         response.categories.map((category) => category.id)
@@ -281,7 +285,7 @@ export default function AdminCategoriesPanel() {
     } finally {
       setIsListLoading(false);
     }
-  }, []);
+  }, [statusFilter,search]);
 
   // LOAD SUBCATEGORIES
   const loadSubcategories = useCallback(async (page = 1) => {
@@ -575,6 +579,18 @@ export default function AdminCategoriesPanel() {
     setNewOrder(category.order!);
   };
 
+
+
+  const handleSearchChange = (value : string) => {
+    setSearchInput(value);
+
+    if (value.trim().length >= 3) {
+      setSearch(value.trim());
+    } else {
+      setSearch("");
+    }
+  };
+
   return (
     <section>
       <div className="mb-5">
@@ -724,16 +740,43 @@ export default function AdminCategoriesPanel() {
 
       {/* CATEGORY LIST */}
       <section className="mt-6" aria-labelledby="category-list-title">
-        <h3
-          id="category-list-title"
-          className="mb-3 text-lg font-extrabold"
-        >
-          Category list
-        </h3>
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <h3
+            id="category-list-title"
+            className="text-lg font-extrabold text-gray-800"
+          >
+            Category list
+          </h3>
 
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="relative">
+              <Search
+                size={17}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+              />
+              <input
+                type="text"
+                placeholder="Search category..."
+                value={searchInput}
+                onChange={(e) => handleSearchChange(e.target.value)}
+                className="h-10 w-full rounded-lg border border-gray-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-[#E62E77] focus:ring-2 focus:ring-[#E62E77]/10 sm:w-56"
+              />
+            </div>
+
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="h-10 w-full cursor-pointer rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 outline-none focus:border-[#E62E77] focus:ring-2 focus:ring-[#E62E77]/10 sm:w-36"
+            >
+              <option value="All">All Status</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+          </div>
+        </div>
 
         <div className="overflow-x-auto rounded-2xl border border-[#f3dce7] bg-white ">
-          <table className="w-full min-w-[900px] border-collapse text-left">
+          <table className="w-full min-w-225 border-collapse text-left">
             <thead className="bg-[#f8f9fa] text-[16px] tracking-normal text-[#555b66]">
               <tr>
                 <th className="px-4 py-4 font-semibold">Image</th>
@@ -934,7 +977,7 @@ export default function AdminCategoriesPanel() {
         </h3>
 
         <div className="overflow-x-auto rounded-2xl border border-border bg-white">
-          <table className="w-full min-w-[900px] border-collapse text-left">
+          <table className="w-full min-w-225 border-collapse text-left">
             <thead className="bg-[#f5f6f1] text-sm uppercase tracking-normalr text-muted">
               <tr>
                 <th className="px-4 py-3 font-extrabold">Parent category</th>
@@ -1074,7 +1117,7 @@ export default function AdminCategoriesPanel() {
           onClick={() =>
             !isSubcategorySaving && setEditingSubcategory(null)
           }
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-[#111711]/65 p-4"
+          className="fixed inset-0 z-70 flex items-center justify-center bg-[#111711]/65 p-4"
         >
           <form
             onSubmit={submitSubcategoryEdit}
@@ -1155,7 +1198,7 @@ export default function AdminCategoriesPanel() {
           aria-modal="true"
           aria-labelledby="subcategory-details-title"
           onClick={() => setViewingSubcategory(null)}
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-[#111711]/65 p-4"
+          className="fixed inset-0 z-70 flex items-center justify-center bg-[#111711]/65 p-4"
         >
           <div
             onClick={(event) => event.stopPropagation()}
@@ -1225,7 +1268,7 @@ export default function AdminCategoriesPanel() {
           onClick={() => {
             if (!isEditSaving) setEditingCategory(null);
           }}
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-[#111711]/65 p-4"
+          className="fixed inset-0 z-70 flex items-center justify-center bg-[#111711]/65 p-4"
         >
           <form
             onSubmit={submitCategoryEdit}

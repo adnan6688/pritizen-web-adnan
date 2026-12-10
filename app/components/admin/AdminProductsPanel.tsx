@@ -31,105 +31,16 @@ import {
 } from "@/app/server/services/product/productfirebaseactions";
 
 import {
-  CATEGORY_TYPES,
-  ProductListItem,
-  ProductPublishStatus,
-  ProductSpecification,
-  ProductTag,
+  CATEGORY_TYPES, CategoryType, ProductEditorProps, ProductFormData, ProductListItem, ProductPublishStatus, ProductSpecification, ProductStockFilter, ProductTag,
 } from "@/app/server/services/product/productType";
-
-// --------------------------------------------------
-// TYPES
-// --------------------------------------------------
-
-export type CategoryType =
-  (typeof CATEGORY_TYPES)[number]["value"];
+import { getInitialCategoryType, getInitialSpecifications, getProductImages, inventoryStatus } from "@/app/server/services/product/product.utils";
 
 const PRODUCT_PAGE_SIZE = 10;
 const MAX_IMAGE_SIZE = 8 * 1024 * 1024;
 
-type ProductFormData = {
-  name: string;
-  subtitle: string;
-  category: string;
-  subcategory?: string;
-  categoryType: CategoryType;
-  price: number;
-  oldPrice?: number;
-  stock: number;
-  description: string;
-  images: string[];
-  tags: ProductTag[];
-  publishStatus: ProductPublishStatus;
-  specifications: ProductSpecification[];
-};
 
-type ProductEditorProps = {
-  product?: ProductDetails;
-  allCategories: CategoryOption[];
-  onSave: (
-    data: ProductFormData,
-    productId?: string
-  ) => Promise<void>;
-  onCancel: () => void;
-  onCreateSuccess: () => void;
-};
 
 const editableTags = Object.values(ProductTag);
-
-// --------------------------------------------------
-// HELPERS
-// --------------------------------------------------
-
-function getProductImages(product?: ProductDetails): string[] {
-  return Array.from({ length: 3 }, (_, index) => {
-    return product?.imageUrls?.[index] ?? "";
-  });
-}
-
-function getInitialSpecifications(
-  product?: ProductDetails
-): ProductSpecification[] {
-  if (!product?.specifications) return [];
-
-  return product.specifications.map((item) => ({
-    name: item.name ?? "",
-    value: item.value ?? "",
-    type: item.type ?? "text",
-    options: [...(item.options ?? [])],
-  }));
-}
-
-function getInitialCategoryType(
-  product?: ProductDetails
-): CategoryType | "" {
-  const value = String(product?.categoryType ?? "");
-
-  return CATEGORY_TYPES.some((item) => item.value === value)
-    ? (value as CategoryType)
-    : "";
-}
-
-function inventoryStatus(stock: number) {
-  if (stock <= 0) {
-    return {
-      label: "Out of stock",
-      className: "bg-[#fde8e7] text-[#b42318]",
-    };
-  }
-
-  if (stock < 5) {
-    return {
-      label: "Low stock",
-      className: "bg-[#fff4dd] text-[#8a5a00]",
-    };
-  }
-
-  return {
-    label: "In stock",
-    className: "bg-[#eaf1dc] text-[#506b20]",
-  };
-}
 
 // --------------------------------------------------
 // PRODUCT EDITOR
@@ -884,8 +795,8 @@ function ProductEditor({
                 <label
                   key={tag}
                   className={`cursor-pointer rounded-full border px-3 py-2 text-sm font-bold ${tags.includes(tag)
-                      ? "border-primary bg-blush text-[#465e1f]"
-                      : "border-border bg-white text-muted"
+                    ? "border-primary bg-blush text-[#465e1f]"
+                    : "border-border bg-white text-muted"
                     }`}
                 >
                   <input
@@ -917,8 +828,8 @@ function ProductEditor({
                 <label
                   key={status}
                   className={`cursor-pointer rounded-full border px-3 py-2 text-sm font-bold ${publishStatus === status
-                      ? "border-primary bg-blush text-[#465e1f]"
-                      : "border-border bg-white text-muted"
+                    ? "border-primary bg-blush text-[#465e1f]"
+                    : "border-border bg-white text-muted"
                     }`}
                 >
                   <input
@@ -1071,7 +982,7 @@ function ProductTableSkeleton() {
 
 export default function AdminProductsPanel() {
   const [search, setSearch] = useState("");
-  const [stockFilter, setStockFilter] = useState("all");
+  const [stockFilter, setStockFilter] = useState<ProductStockFilter>("all");
 
   // IMPORTANT:
   // ProductListItem is only for table data.
@@ -1160,7 +1071,8 @@ export default function AdminProductsPanel() {
         const result = await getPaginatedProducts(
           page,
           PRODUCT_PAGE_SIZE,
-          ProductPublishStatus.PUBLISH
+          ProductPublishStatus.PUBLISH,
+          stockFilter
         );
 
         if (cancelledCheck()) return;
@@ -1186,7 +1098,7 @@ export default function AdminProductsPanel() {
         }
       }
     },
-    []
+    [stockFilter]
   );
 
   useEffect(() => {
@@ -1318,34 +1230,10 @@ export default function AdminProductsPanel() {
     setCurrentPageofProduct(page);
   };
 
-  // --------------------------------------------------
-  // FILTERS
-  // --------------------------------------------------
-
-  const filteredProducts = productsItem.filter((product) => {
-    const searchTerm = search.toLowerCase().trim();
-
-    const matchesSearch =
-      !searchTerm ||
-      product.name.toLowerCase().includes(searchTerm) ||
-      product.category.toLowerCase().includes(searchTerm) ||
-      (product.subtitle ?? "").toLowerCase().includes(searchTerm);
-
-    const stock = product.stock ?? 0;
-
-    const matchesStock =
-      stockFilter === "all" ||
-      (stockFilter === "in" && stock >= 5) ||
-      (stockFilter === "low" && stock > 0 && stock < 5) ||
-      (stockFilter === "out" && stock <= 0);
-
-    return matchesSearch && matchesStock;
-  });
 
   // --------------------------------------------------
   // RENDER
   // --------------------------------------------------
-
   return (
     <section>
       {/* HEADER */}
@@ -1432,7 +1320,9 @@ export default function AdminProductsPanel() {
 
         <select
           value={stockFilter}
-          onChange={(event) => setStockFilter(event.target.value)}
+          onChange={(e) => {
+            setStockFilter(e.target.value as ProductStockFilter);
+          }}
           className="h-11 rounded-xl border border-border bg-white px-3 text-sm"
         >
           <option value="all">All stock statuses</option>
@@ -1463,7 +1353,7 @@ export default function AdminProductsPanel() {
           <tbody className="divide-y divide-[#eff0eb]">
             {loading ? (
               <ProductTableSkeleton />
-            ) : filteredProducts.length === 0 ? (
+            ) : productsItem.length === 0 ? (
               <tr>
                 <td
                   colSpan={9}
@@ -1473,7 +1363,7 @@ export default function AdminProductsPanel() {
                 </td>
               </tr>
             ) : (
-              filteredProducts.map((product) => {
+              productsItem?.map((product) => {
                 const stock = product.stock ?? 0;
                 const status = inventoryStatus(stock);
 
@@ -1577,8 +1467,8 @@ export default function AdminProductsPanel() {
                     <td className="px-4 py-3">
                       <span
                         className={`inline-flex rounded-full px-3 py-1 text-xs font-bold ${product.publishStatus === "Publish"
-                            ? "bg-green-100 text-green-700"
-                            : "bg-gray-100 text-gray-600"
+                          ? "bg-green-100 text-green-700"
+                          : "bg-gray-100 text-gray-600"
                           }`}
                       >
                         {product.publishStatus}
@@ -1712,8 +1602,8 @@ export default function AdminProductsPanel() {
 
                       <span
                         className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-sm font-semibold ${detailsProduct.publishStatus === "Publish"
-                            ? "bg-emerald-50 text-emerald-700"
-                            : "bg-gray-100 text-gray-600"
+                          ? "bg-emerald-50 text-emerald-700"
+                          : "bg-gray-100 text-gray-600"
                           }`}
                       >
                         {detailsProduct.publishStatus || "Draft"}

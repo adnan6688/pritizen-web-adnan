@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { addDoc, collection, getCountFromServer, getDocs, orderBy, query, serverTimestamp, Timestamp, startAfter, limit as firestoreLimit, QueryDocumentSnapshot, DocumentData, where, doc, getDoc, updateDoc } from "firebase/firestore";
+import { addDoc, collection, getCountFromServer, getDocs, orderBy, query, serverTimestamp, Timestamp, startAfter, limit as firestoreLimit, QueryDocumentSnapshot, DocumentData, where, doc, getDoc, updateDoc, QueryConstraint } from "firebase/firestore";
 import { auth, db } from "../../firebase/config";
 import { uploadImages } from "../../lib/cloudinary/upload";
-import { base64ImagesToFiles, CreateProductInput, PaginatedProducts, ProductListItem, ProductPublishStatus } from "./productType";
+import { base64ImagesToFiles, CreateProductInput, PaginatedProducts, ProductListItem, ProductPublishStatus, ProductStockFilter } from "./productType";
 import { generateProductSku } from "./generateProductSkuCode";
 import { getCreatorName } from "./creatorCache";
 import { getCategoryMap } from "./categoryCache";
@@ -289,11 +289,11 @@ const cursorCache = new Map<
 
 function getCursorKey(
     publishStatus: ProductStatusFilter,
-    pageSize: number
+    pageSize: number,
+    stock: ProductStockFilter
 ): string {
-    return `${publishStatus}_${pageSize}`;
+    return `${publishStatus}_${stock}_${pageSize}`;
 }
-
 function getFirstImage(images: any[]): string {
     if (!Array.isArray(images) || images.length === 0) {
         return "";
@@ -313,9 +313,13 @@ function getFirstImage(images: any[]): string {
     );
 }
 
-// Main pagination function
+
 export async function getPaginatedProducts(
-    page: number = DEFAULT_PAGE, pageSize: number = DEFAULT_LIMIT, publishStatus: string = ProductPublishStatus.PUBLISH): Promise<PaginatedProducts> {
+    page: number = DEFAULT_PAGE,
+    pageSize: number = DEFAULT_LIMIT,
+    publishStatus: string = ProductPublishStatus.PUBLISH,
+    stock: ProductStockFilter
+): Promise<PaginatedProducts> {
 
     // 1. Validate pagination
     if (
@@ -327,16 +331,13 @@ export async function getPaginatedProducts(
         throw new Error("Invalid pagination parameters.");
     }
 
-    const productsRef = collection(
-        db,
-        PRODUCT_COLLECTION
-    );
+    const productsRef = collection(db, PRODUCT_COLLECTION);
 
-
-    // 2. Get cursor cache for this filter
+    // 2. Get cursor cache for this exact filter combination
     const cursorKey = getCursorKey(
         publishStatus,
-        pageSize
+        pageSize,
+        stock
     );
 
     let pageCursors = cursorCache.get(cursorKey);
@@ -346,26 +347,45 @@ export async function getPaginatedProducts(
         cursorCache.set(cursorKey, pageCursors);
     }
 
+    // 3. Build common filters
+    const filterConstraints: QueryConstraint[] = [];
 
-    // 3. Get total product count
-    const countQuery =
-        publishStatus === "all"
-            ? productsRef
-            : query(
-                productsRef,
-                where("publishStatus", "==", publishStatus)
-            );
+    // Publish status filter
+    if (publishStatus !== "all") {
+        filterConstraints.push(
+            where("publishStatus", "==", publishStatus)
+        );
+    }
 
-    const countSnapshot = await getCountFromServer(
-        countQuery
+    // Stock filter
+    if (stock === "in") {
+        filterConstraints.push(
+            where("stock", ">=", 5)
+        );
+    } else if (stock === "low") {
+        filterConstraints.push(
+            where("stock", ">", 0),
+            where("stock", "<", 5)
+        );
+    } else if (stock === "out") {
+        filterConstraints.push(
+            where("stock", "<=", 0)
+        );
+    }
+
+    // 4. Get total product count
+    const countQuery = query(
+        productsRef,
+        ...filterConstraints
     );
+
+    const countSnapshot = await getCountFromServer(countQuery);
 
     const totalProducts = countSnapshot.data().count;
 
-    const totalPages = Math.ceil(
-        totalProducts / pageSize
-    );
+    const totalPages = Math.ceil(totalProducts / pageSize);
 
+    // No products found
     if (totalPages === 0) {
         pageCursors.clear();
 
@@ -380,26 +400,29 @@ export async function getPaginatedProducts(
         };
     }
 
-
-    // 4. Validate requested page
+    // 5. Validate requested page
     if (page > totalPages) {
         throw new Error("Requested page does not exist.");
     }
 
+    // 6. Build products query
+    const queryConstraints: QueryConstraint[] = [
+        ...filterConstraints,
+    ];
 
-    // 5. Build Firestore query
-    const constraints: any[] = [];
-
-    if (publishStatus !== "all") {
-        constraints.push(
-            where("publishStatus", "==", publishStatus)
+    // Firestore range filters require the range field
+    // as the first ordering field.
+    if (stock !== "all") {
+        queryConstraints.push(
+            orderBy("stock", "asc")
         );
     }
 
-    constraints.push(
+    queryConstraints.push(
         orderBy("createdAt", "desc")
     );
 
+    // Cursor pagination
     if (page > 1) {
         const previousCursor = pageCursors.get(page);
 
@@ -409,48 +432,48 @@ export async function getPaginatedProducts(
             );
         }
 
-        constraints.push(
+        queryConstraints.push(
             startAfter(previousCursor)
         );
     }
 
-    constraints.push(
+    queryConstraints.push(
         firestoreLimit(pageSize)
     );
 
     const productsQuery = query(
         productsRef,
-        ...constraints
+        ...queryConstraints
     );
 
-
+    // 7. Fetch products
     let productsSnapshot;
 
     try {
         productsSnapshot = await getDocs(productsQuery);
-
     } catch (error) {
-        console.error("FIRESTORE PRODUCT QUERY ERROR:", error);
+        console.error(
+            "FIRESTORE PRODUCT QUERY ERROR:",
+            error
+        );
+
         throw error;
     }
 
-
-    // 7. Save next page cursor
+    // 8. Save next page cursor
     if (!productsSnapshot.empty) {
         pageCursors.set(
             page + 1,
             productsSnapshot.docs[
-            productsSnapshot.docs.length - 1
+                productsSnapshot.docs.length - 1
             ]
         );
     }
 
-
-    // 8. Get category names
+    // 9. Get category names
     const categoryMap = await getCategoryMap();
 
-
-    // 9. Get unique creator IDs
+    // 10. Get unique creator IDs
     const creatorIds = [
         ...new Set(
             productsSnapshot.docs
@@ -465,8 +488,7 @@ export async function getPaginatedProducts(
         ),
     ];
 
-
-    // 10. Fetch creator names
+    // 11. Fetch creator names
     const creatorEntries = await Promise.all(
         creatorIds.map(async (uid) => {
             const name = await getCreatorName(uid);
@@ -477,8 +499,7 @@ export async function getPaginatedProducts(
 
     const creatorMap = new Map(creatorEntries);
 
-
-    // 11. Format products
+    // 12. Format products
     const products: ProductListItem[] =
         productsSnapshot.docs.map((productDoc) => {
 
@@ -513,21 +534,22 @@ export async function getPaginatedProducts(
                     ? data.tags
                     : [],
 
-                publishStatus: getProductPublishStatus(data.publishStatus),
+                publishStatus: getProductPublishStatus(
+                    data.publishStatus
+                ),
 
                 createdAt:
                     data.createdAt?.toDate?.() || null,
 
-                createdBy:
-                    data.createdBy || "",
+                createdBy: data.createdBy || "",
 
                 createdByName:
-                    creatorMap.get(data.createdBy) || "Unknown",
+                    creatorMap.get(data.createdBy) ||
+                    "Unknown",
             };
         });
 
-
-    // 12. Return response
+    // 13. Return response
     return {
         products,
 
