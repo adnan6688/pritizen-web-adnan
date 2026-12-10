@@ -262,7 +262,7 @@ export default function CheckoutExperience() {
               <p className="text-[10px] font-extrabold uppercase tracking-[0.17em] text-[#6d833b]">
                 {isCashOnDelivery ? "Pay delivery fee to" : "Pay order total to"}
               </p>
-              <p className="mt-2 text-xl font-extrabold tracking-wide text-[#22271f]">
+              <p className="mt-2 text-xl font-extrabold tracking-normal text-[#22271f]">
                 {merchantPaymentNumber || "Merchant number will be added soon"}
               </p>
               <p className="mt-1 text-xs leading-5 text-muted">

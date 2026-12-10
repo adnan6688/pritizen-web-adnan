@@ -83,11 +83,11 @@ export default function AdminCustomersPanel() {
               </div>
               <div className="grid grid-cols-2 gap-3 text-right">
                 <div>
-                  <p className="text-sm font-extrabold uppercase tracking-wider text-muted">Orders</p>
+                  <p className="text-sm font-extrabold uppercase tracking-normalr text-muted">Orders</p>
                   <p className="mt-1 text-sm font-extrabold">{customer.orders.length}</p>
                 </div>
                 <div>
-                  <p className="text-sm font-extrabold uppercase tracking-wider text-muted">Completed spend</p>
+                  <p className="text-sm font-extrabold uppercase tracking-normalr text-muted">Completed spend</p>
                   <p className="mt-1 text-sm font-extrabold">৳{customer.completedSpend.toLocaleString("en-US")}</p>
                 </div>
               </div>

@@ -81,7 +81,7 @@ export default function ProductCard({
           {product.tags.length > 0 && <ProductTags tags={product.tags} inline />}
         </div>
         {typeof product.stock === "number" && product.stock <= 0 && (
-          <span className="absolute bottom-2 left-2 z-10 rounded-full bg-[#c62828] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-wide text-white shadow">
+          <span className="absolute bottom-2 left-2 z-10 rounded-full bg-[#c62828] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-normal text-white shadow">
             Out of stock
           </span>
         )}

@@ -259,7 +259,7 @@ export default function ProductDetail({ product }: { product: Product }) {
                 {productReviews.length ? averageRating.toFixed(1) : "—"}
               </span>
               <div>
-                <p aria-label={`${averageRating.toFixed(1)} out of 5 stars`} className="tracking-widest text-[#dfa927]">
+                <p aria-label={`${averageRating.toFixed(1)} out of 5 stars`} className="tracking-normalst text-[#dfa927]">
                   {"★".repeat(Math.round(averageRating))}{"☆".repeat(5 - Math.round(averageRating))}
                 </p>
                 <p className="text-xs text-muted">
@@ -312,7 +312,7 @@ export default function ProductDetail({ product }: { product: Product }) {
                         </p>
                       </div>
                     </div>
-                    <span aria-label={`${review.rating} out of 5 stars`} className="tracking-widest text-[#dfa927]">
+                    <span aria-label={`${review.rating} out of 5 stars`} className="tracking-normalst text-[#dfa927]">
                       {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}
                     </span>
                   </div>

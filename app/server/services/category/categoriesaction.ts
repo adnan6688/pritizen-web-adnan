@@ -12,6 +12,7 @@ import {
   getCountFromServer,
   updateDoc,
   where,
+  writeBatch,
 } from "firebase/firestore";
 
 import { db } from "../../firebase/config";
@@ -41,6 +42,7 @@ interface CreateCategoryInput {
 export interface CategoryOption {
   id: string;
   name: string;
+  order?: number;
 }
 
 export enum CategoryStatus {
@@ -51,6 +53,7 @@ export enum CategoryStatus {
 export interface CategoryListItem extends CategoryOption {
   image: string;
   categoryStatus: CategoryStatus;
+  order?: number;
 }
 
 export interface PaginatedCategories {
@@ -107,14 +110,26 @@ export async function createCategory({
 
     uploadedImage = uploadedImages[0];
 
+
     const categoryRef = doc(categoriesRef);
 
     await runTransaction(db, async (transaction) => {
+      const snapshot = await getDocs(
+        query(
+          categoriesRef,
+          orderBy("order", "desc"),
+          limit(1)
+        )
+      );
+
+      const lastOrder = snapshot.docs[0]?.data().order ?? 0;
+
       transaction.set(categoryRef, {
         name: categoryName,
         image: uploadedImage!.url,
         imagePublicId: uploadedImage!.publicId,
         categoryStatus: CategoryStatus.active,
+        order: lastOrder + 1,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       });
@@ -277,8 +292,9 @@ export async function getAllCategories(): Promise<CategoryOption[]> {
     const snapshot = await getDocs(
       query(
         categoriesRef,
-        where("categoryStatus", "==", "active"),
-        orderBy("name", "asc")
+        where("categoryStatus", "==", CategoryStatus.active),
+        orderBy("order", "asc")
+
       )
     );
     return snapshot.docs.map((categoryDoc) => ({
@@ -325,7 +341,7 @@ export async function getPaginatedCategories(
     const snapshot = await getDocs(
       query(
         categoriesRef,
-        orderBy("name", "asc"),
+        orderBy("order", "asc"),
         limit(offset + perPage)
       )
     );
@@ -340,6 +356,7 @@ export async function getPaginatedCategories(
           id: categoryDoc.id,
           name: data.name ?? "",
           image: data.image ?? "",
+          order: data?.order ?? 0,
           categoryStatus:
             data.categoryStatus === CategoryStatus.inactive
               ? CategoryStatus.inactive
@@ -360,6 +377,67 @@ export async function getPaginatedCategories(
       error instanceof Error
         ? error.message
         : "Failed to fetch categories."
+    );
+  }
+}
+
+
+
+
+// MOVE CATEGORY WITH AUTOMATIC REORDERING
+export async function handleMoveCategory(
+  categoryId: string,
+  newOrder: number
+): Promise<void> {
+  try {
+    if (!Number.isInteger(newOrder) || newOrder < 1) {
+      throw new Error("Please enter a valid order number.");
+    }
+
+    const snapshot = await getDocs(
+      query(categoriesRef, orderBy("order", "asc"))
+    );
+
+    const categories = snapshot.docs.map((categoryDoc) => ({
+      id: categoryDoc.id,
+    }));
+
+    const currentIndex = categories.findIndex(
+      (category) => category.id === categoryId
+    );
+
+    if (currentIndex === -1) {
+      throw new Error("Category not found.");
+    }
+
+    if (newOrder > categories.length) {
+      throw new Error(
+        `Order cannot exceed ${categories.length}.`
+      );
+    }
+
+    const [selectedCategory] = categories.splice(currentIndex, 1);
+
+    categories.splice(newOrder - 1, 0, selectedCategory);
+
+    const batch = writeBatch(db);
+
+    categories.forEach((category, index) => {
+      batch.update(doc(categoriesRef, category.id), {
+        order: index + 1,
+        updatedAt: serverTimestamp(),
+      });
+    });
+
+    await batch.commit();
+
+  } catch (error) {
+    console.error("Move category error:", error);
+
+    throw new Error(
+      error instanceof Error
+        ? error.message
+        : "Failed to reorder categories."
     );
   }
 }

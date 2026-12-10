@@ -283,7 +283,7 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
 
           <Link href="/" className="inline-flex w-fit flex-col leading-none">
             <span className="font-serif text-xl font-bold tracking-[0.14em]">PRITIZEN</span>
-            <span className="mt-1 font-serif text-[10px] italic tracking-wide text-white/70">
+            <span className="mt-1 font-serif text-[10px] italic tracking-normal text-white/70">
               by Prity &amp; Diya
             </span>
           </Link>
@@ -324,7 +324,7 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
                 className="object-cover object-center opacity-75"
               />
             </div>
-            <span className="absolute bottom-4 right-4 z-10 rounded-full border border-white/20 bg-[#1b211a]/75 px-3 py-1.5 text-[9px] font-bold tracking-wide text-white/80 backdrop-blur">
+            <span className="absolute bottom-4 right-4 z-10 rounded-full border border-white/20 bg-[#1b211a]/75 px-3 py-1.5 text-[9px] font-bold tracking-normal text-white/80 backdrop-blur">
               YOUR KIND OF JOY
             </span>
           </div>

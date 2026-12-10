@@ -144,7 +144,7 @@ export default function AdminUsersPanel() {
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-border bg-white">
           <table className="w-full min-w-[900px] border-collapse text-left">
-            <thead className="bg-[#f5f6f1] text-xs uppercase tracking-wider text-muted">
+            <thead className="bg-[#f5f6f1] text-xs uppercase tracking-normalr text-muted">
               <tr>
                 <th scope="col" className="px-4 py-3 font-extrabold">User</th>
                 <th scope="col" className="px-4 py-3 font-extrabold">Role</th>

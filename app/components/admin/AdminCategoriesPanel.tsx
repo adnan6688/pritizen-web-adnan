@@ -11,7 +11,7 @@ import {
 
 import { Eye, Pencil } from "lucide-react";
 
-import { compressImageFile } from "@/app/utils/compressImage";
+
 import ImagePreview from "@/app/components/ui/ImagePreview";
 
 import {
@@ -19,6 +19,7 @@ import {
   createCategory,
   getAllCategories,
   getPaginatedCategories,
+  handleMoveCategory,
   updateCategory as updateFirestoreCategory,
 } from "@/app/server/services/category/categoriesaction";
 
@@ -37,22 +38,9 @@ import {
 import type {
   SubcategoryRecord,
 } from "@/app/server/services/subcategory/subcategoryaction";
+import { formatSubcategoryDate, handleCategoryImageChange, prepareCategoryImage } from "@/app/server/services/category/category.utils";
 
-async function prepareCategoryImage(file: File) {
-  if (!file.type.startsWith("image/")) {
-    throw new Error("Choose an image file for this category.");
-  }
 
-  if (file.size > 8 * 1024 * 1024) {
-    throw new Error("Choose an image smaller than 8 MB.");
-  }
-
-  return compressImageFile(file, {
-    maxDimension: 1200,
-    quality: 0.72,
-    maxDataUrlLength: 500_000,
-  });
-}
 
 const PAGE_SIZE = 10;
 
@@ -71,8 +59,8 @@ function TableSkeletonRows({
             <td key={column} className="px-4 py-3">
               <div
                 className={`animate-pulse rounded bg-[#e8ebe4] ${imageColumn && column === 0
-                    ? "size-14"
-                    : "h-4 w-3/4"
+                  ? "size-14"
+                  : "h-4 w-3/4"
                   }`}
               />
             </td>
@@ -83,18 +71,7 @@ function TableSkeletonRows({
   );
 }
 
-function formatSubcategoryDate(value: string | null) {
-  if (!value) return "Not available";
 
-  const date = new Date(value);
-
-  return Number.isNaN(date.getTime())
-    ? "Not available"
-    : date.toLocaleString("en-BD", {
-      dateStyle: "medium",
-      timeStyle: "short",
-    });
-}
 
 export default function AdminCategoriesPanel() {
 
@@ -159,29 +136,8 @@ export default function AdminCategoriesPanel() {
   const [isSubcategorySaving, setIsSubcategorySaving] = useState(false);
 
 
-  // CATEGORY IMAGE
-  const handleCategoryImageChange = async (
-    event: ChangeEvent<HTMLInputElement>
-  ) => {
-    const file = event.target.files?.[0];
-
-    setCategoryImage("");
-    setImageError("");
-
-    if (!file) return;
-
-    try {
-      setCategoryImage(await prepareCategoryImage(file));
-    } catch (error) {
-      setImageError(
-        error instanceof Error
-          ? error.message
-          : "The category image could not be prepared."
-      );
-
-      event.target.value = "";
-    }
-  };
+  const [movingCategoryId, setMovingCategoryId] = useState<string | null>(null);
+  const [newOrder, setNewOrder] = useState<number>(1);
 
   // EDIT CATEGORY
   const beginCategoryEdit = (category: CategoryListItem) => {
@@ -612,6 +568,13 @@ export default function AdminCategoriesPanel() {
     }
   };
 
+
+
+  const beginCategoryMove = (category: CategoryListItem) => {
+    setMovingCategoryId(category.id);
+    setNewOrder(category.order!);
+  };
+
   return (
     <section>
       <div className="mb-5">
@@ -628,8 +591,8 @@ export default function AdminCategoriesPanel() {
         <p
           role="status"
           className={`mb-4 text-sm font-bold ${notice.isError
-              ? "text-red-700"
-              : "text-[#607a2b]"
+            ? "text-red-700"
+            : "text-[#607a2b]"
             }`}
         >
           {notice.message}
@@ -668,7 +631,13 @@ export default function AdminCategoriesPanel() {
               required
               type="file"
               accept="image/*"
-              onChange={handleCategoryImageChange}
+              onChange={(event) =>
+                handleCategoryImageChange(
+                  event,
+                  setCategoryImage,
+                  setImageError
+                )
+              }
               className="block w-full rounded-xl border border-border bg-white p-2 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[#edf4df] file:px-3 file:py-2 file:text-sm file:font-bold"
             />
           </label>
@@ -762,95 +731,163 @@ export default function AdminCategoriesPanel() {
           Category list
         </h3>
 
-        <div className="overflow-x-auto rounded-2xl border border-border bg-white">
-          <table className="w-full min-w-[800px] border-collapse text-left">
-            <thead className="bg-[#f5f6f1] text-sm uppercase tracking-wider text-muted">
+
+        <div className="overflow-x-auto rounded-2xl border border-[#f3dce7] bg-white ">
+          <table className="w-full min-w-[900px] border-collapse text-left">
+            <thead className="bg-[#f8f9fa] text-[16px] tracking-normal text-[#555b66]">
               <tr>
-                <th className="px-4 py-3 font-extrabold">Image</th>
-                <th className="px-4 py-3 font-extrabold">Category</th>
-                <th className="px-4 py-3 font-extrabold">Products</th>
-                <th className="px-4 py-3 font-extrabold">Subcategories</th>
-                <th className="px-4 py-3 font-extrabold">Status</th>
-                <th className="px-4 py-3 text-right font-extrabold">Actions</th>
+                <th className="px-4 py-4 font-semibold">Image</th>
+                <th className="px-4 py-4 font-semibold">Category</th>
+                <th className="px-4 py-4 text-center font-semibold">Products</th>
+                <th className="px-4 py-4 text-center font-semibold">Subcategories</th>
+                <th className="px-4 py-4 font-semibold">Status</th>
+                <th className="px-4 py-4 text-center font-semibold">Order</th>
+                <th className="px-4 py-4 text-right font-semibold">Actions</th>
               </tr>
             </thead>
 
             <tbody
-              className="divide-y divide-[#eff0eb]"
+              className="divide-y divide-[#f5e8ee]"
               aria-busy={isListLoading}
             >
               {!isListLoading &&
-                categoryList.map((category) => {
-     
+                categoryList.map((category) => (
+                  <tr
+                    key={category.id}
+                    className="transition-colors hover:bg-[#fff9fc]"
+                  >
+                    <td className="px-4 py-3">
+                      <ImagePreview
+                        src={category.image || "/images/craft.svg"}
+                        alt={`${category.name} category`}
+                        width={64}
+                        height={64}
+                        className="block size-14 overflow-hidden rounded-xl border border-[#f3e3eb]"
+                        imageClassName="size-full object-cover"
+                      />
+                    </td>
 
-                  return (
-                    <tr key={category.id} className="hover:bg-[#fbfcf9]">
-                      <td className="px-4 py-3">
-                        <ImagePreview
-                          src={category.image || "/images/craft.svg"}
-                          alt={`${category.name} category`}
-                          width={64}
-                          height={64}
-                          className="block size-14 overflow-hidden rounded-lg"
-                          imageClassName="size-full object-cover"
-                        />
-                      </td>
+                    <td className="px-4 py-3 text-sm font-semibold text-[#393039]">
+                      {category.name}
+                    </td>
 
-                      <td className="px-4 py-3 text-sm font-extrabold">
-                        {category.name}
-                      </td>
+                    <td className="px-4 py-3 text-center text-sm text-[#756675]">
+                      {0}
+                    </td>
 
-                      <td className="px-4 py-3 text-sm">
-                        {0}
-                      </td>
+                    <td className="px-4 py-3 text-center text-sm text-[#756675]">
+                      {subcategoryCounts[category.id] ?? 0}
+                    </td>
 
-                      <td className="px-4 py-3 text-sm">
-                        {subcategoryCounts[category.id] ?? 0}
-                      </td>
-
-                      <td className="px-4 py-3 text-sm">
+                    <td className="px-4 py-3">
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ${category.categoryStatus === CategoryStatus.active
+                          ? "bg-emerald-50 text-emerald-700"
+                          : "bg-rose-50 text-rose-700"
+                          }`}
+                      >
                         <span
-                          className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-bold ${category.categoryStatus === CategoryStatus.active
-                              ? "bg-green-100 text-green-700"
-                              : "bg-red-100 text-red-700"
+                          className={`size-1.5 rounded-full ${category.categoryStatus === CategoryStatus.active
+                            ? "bg-emerald-500"
+                            : "bg-rose-500"
                             }`}
-                        >
-                          {category.categoryStatus === CategoryStatus.active
-                            ? "Active"
-                            : "Inactive"}
-                        </span>
-                      </td>
+                        />
+                        {category.categoryStatus === CategoryStatus.active
+                          ? "active"
+                          : "inactive"}
+                      </span>
+                    </td>
 
-                      <td className="px-4 py-3 text-right">
-                        <button
-                          type="button"
-                          onClick={() => beginCategoryEdit(category)}
-                          className="rounded-full border border-border px-3 py-2 text-sm font-bold hover:border-primary"
-                        >
-                          Edit
-                        </button>
-                      </td>
-                    </tr>
-                  );
-                })}
+                    <td className="px-4 py-3 text-center">
+                      <span className="inline-flex min-w-9 items-center justify-center rounded-lg bg-[#fff1f6] px-2.5 py-1.5 text-sm font-bold text-[#d52c72]">
+                        {category.order ?? 0}
+                      </span>
+                    </td>
+
+                    <td className="px-4 py-3">
+                      <div className="flex flex-col items-end gap-2">
+                        <div className="flex items-center justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => beginCategoryEdit(category)}
+                            className="rounded-full border border-[#eadce4] px-4 py-2 text-xs font-semibold text-[#554451] transition hover:border-black hover:bg-[#fff1f6] hover:text-black"
+                          >
+                            edit
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => beginCategoryMove(category)}
+                            className="rounded-full border border-[#eadce4] px-4 py-2 text-xs font-semibold text-[#554451] transition hover:border-black hover:bg-[#fff1f6] hover:text-black"
+                          >
+                            move
+                          </button>
+                        </div>
+
+                        {movingCategoryId === category.id && (
+                          <div className="flex items-center justify-end gap-2 rounded-xl border border-[#f3dce7] bg-[#fff9fc] p-2">
+                            <input
+                              type="number"
+                              min={1}
+                              max={categoryList.length}
+                              value={newOrder}
+                              onChange={(e) =>
+                                setNewOrder(Number(e.target.value))
+                              }
+                              aria-label="new category order"
+                              className="w-16 rounded-lg border border-[#eadce4] bg-white px-2 py-2 text-center text-sm font-semibold text-[#393039] outline-none focus:border-[#84916a] focus:ring-2 focus:ring-[#d52c72]/10"
+                            />
+
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  await handleMoveCategory(category.id, newOrder);
+
+                                  setMovingCategoryId(null);
+                                  setCurrentPage(1);
+                                  await loadCategories(1);
+                                } catch (error) {
+                                  console.error("Category move failed:", error);
+                                }
+                              }}
+                              className="rounded-lg bg-[#84916a] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#6f7b58]"
+                            >
+                              save
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => setMovingCategoryId(null)}
+                              className="rounded-lg border border-[#eadce4] bg-white px-3 py-2 text-xs font-semibold text-[#756675] hover:bg-gray-50"
+                            >
+                              cancel
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
 
               {isListLoading && (
-                <TableSkeletonRows columns={6} imageColumn />
+                <TableSkeletonRows columns={7} imageColumn />
               )}
 
               {!isListLoading && categoryList.length === 0 && (
                 <tr>
                   <td
-                    colSpan={6}
-                    className="px-4 py-10 text-center text-sm text-muted"
+                    colSpan={7}
+                    className="px-4 py-12 text-center text-sm text-[#9b8995]"
                   >
-                    No categories yet.
+                    no categories yet.
                   </td>
                 </tr>
               )}
             </tbody>
           </table>
         </div>
+
 
         {totalCategories > 0 && (
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -898,7 +935,7 @@ export default function AdminCategoriesPanel() {
 
         <div className="overflow-x-auto rounded-2xl border border-border bg-white">
           <table className="w-full min-w-[900px] border-collapse text-left">
-            <thead className="bg-[#f5f6f1] text-sm uppercase tracking-wider text-muted">
+            <thead className="bg-[#f5f6f1] text-sm uppercase tracking-normalr text-muted">
               <tr>
                 <th className="px-4 py-3 font-extrabold">Parent category</th>
                 <th className="px-4 py-3 font-extrabold">Subcategory</th>
@@ -921,7 +958,7 @@ export default function AdminCategoriesPanel() {
                   const parentName =
                     parentCategory?.name || subcategory.categoryName;
 
-                 
+
                   return (
                     <tr key={subcategory.id} className="hover:bg-[#fbfcf9]">
                       <td className="px-4 py-3 text-sm font-bold">
@@ -960,7 +997,7 @@ export default function AdminCategoriesPanel() {
                             <Pencil aria-hidden="true" className="size-4" />
                           </button>
 
-                       
+
                         </div>
                       </td>
                     </tr>
@@ -1042,7 +1079,7 @@ export default function AdminCategoriesPanel() {
           <form
             onSubmit={submitSubcategoryEdit}
             onClick={(event) => event.stopPropagation()}
-            className="w-full max-w-lg rounded-3xl bg-white p-5 shadow-2xl sm:p-7"
+            className="w-full max-w-lg rounded-3xl bg-white p-5  sm:p-7"
           >
             <h3
               id="edit-subcategory-title"
@@ -1122,7 +1159,7 @@ export default function AdminCategoriesPanel() {
         >
           <div
             onClick={(event) => event.stopPropagation()}
-            className="w-full max-w-lg rounded-3xl bg-white p-5 shadow-2xl sm:p-7"
+            className="w-full max-w-lg rounded-3xl bg-white p-5 sm:p-7"
           >
             <h3
               id="subcategory-details-title"
@@ -1193,7 +1230,7 @@ export default function AdminCategoriesPanel() {
           <form
             onSubmit={submitCategoryEdit}
             onClick={(event) => event.stopPropagation()}
-            className="w-full max-w-lg rounded-3xl bg-white p-5 shadow-2xl sm:p-7"
+            className="w-full max-w-lg rounded-3xl bg-white p-5 sm:p-7"
           >
             <h3
               id="edit-category-title"

@@ -1446,7 +1446,7 @@ export default function AdminProductsPanel() {
 
       <div className="overflow-x-auto rounded-2xl border border-border bg-white">
         <table className="w-full min-w-[850px] border-collapse text-left">
-          <thead className="bg-[#f5f6f1] text-sm uppercase tracking-wider text-muted">
+          <thead className="bg-[#f5f6f1] text-sm uppercase tracking-normalr text-muted">
             <tr>
               <th className="px-4 py-3">Product</th>
               <th className="px-4 py-3">Category</th>

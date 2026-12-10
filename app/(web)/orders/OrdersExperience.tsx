@@ -60,7 +60,7 @@ export default function OrdersExperience() {
               <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eff0eb] bg-[#fafbf8] px-5 py-4 sm:px-6">
                 <div>
                   <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#7e9d38]">Order reference</p>
-                  <h2 className="mt-1 text-sm font-extrabold tracking-wide">{order.id}</h2>
+                  <h2 className="mt-1 text-sm font-extrabold tracking-normal">{order.id}</h2>
                   <p className="mt-1 text-[11px] text-muted">
                     {new Date(order.createdAt).toLocaleString("en-BD", { dateStyle: "medium", timeStyle: "short" })}
                   </p>

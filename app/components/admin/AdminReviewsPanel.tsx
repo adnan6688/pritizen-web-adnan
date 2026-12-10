@@ -56,7 +56,7 @@ export default function AdminReviewsPanel() {
                   </p>
                 </div>
                 <div className="text-right">
-                  <p aria-label={`${review.rating} out of 5 stars`} className="tracking-widest text-[#dfa927]">
+                  <p aria-label={`${review.rating} out of 5 stars`} className="tracking-normalst text-[#dfa927]">
                     {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}
                   </p>
                   <span className={`mt-1 inline-flex rounded-full px-2.5 py-1 text-sm font-extrabold ${
