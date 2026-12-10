@@ -79,7 +79,7 @@ export default function AdminExperience({
       )}
       <aside
         className={`fixed left-3 top-1/2 z-40 flex h-[min(76dvh,560px)] max-h-[calc(100dvh-2rem)] ${
-          mobileSidebarExpanded ? "w-[220px]" : "w-[68px]"
+          mobileSidebarExpanded ? "w-55" : "w-17"
         } -translate-y-1/2 flex-col overflow-x-hidden overflow-y-auto rounded-2xl border border-white/10 bg-[#25301f] p-2 text-white shadow-[0_20px_70px_rgba(27,33,26,0.28)] transition-[width,background-color,box-shadow] duration-300 lg:sticky lg:left-auto lg:top-0 lg:h-screen lg:max-h-none lg:w-[250px] lg:translate-y-0 lg:rounded-none lg:border-y-0 lg:border-l-0 lg:border-r lg:border-white/10 lg:p-0 lg:shadow-none`}
       >
         <div className="mb-1 flex items-center justify-center lg:mx-4 lg:mt-4 lg:justify-between">

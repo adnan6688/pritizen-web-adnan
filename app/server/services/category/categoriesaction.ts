@@ -313,9 +313,12 @@ export async function getAllCategories(): Promise<CategoryOption[]> {
 }
 
 // GET PAGINATED CATEGORIES
+
 export async function getPaginatedCategories(
   page: number = 1,
-  pageLimit: number = 10
+  pageLimit: number = 10,
+  status: CategoryStatus | string = "All",
+  search: string = ""
 ): Promise<PaginatedCategories> {
   try {
     const requestedPage = Number.isFinite(page)
@@ -326,9 +329,49 @@ export async function getPaginatedCategories(
       ? Math.max(1, Math.min(100, Math.floor(pageLimit)))
       : PAGE_SIZE;
 
-    const countSnapshot = await getCountFromServer(categoriesRef);
-    const totalCategories = countSnapshot.data().count;
+    const offset = (requestedPage - 1) * perPage;
 
+    // Apply status filter first
+    const constraints = [
+      ...(status !== "All"
+        ? [where("categoryStatus", "==", status)]
+        : []),
+      orderBy("order", "asc"),
+    ];
+
+    const snapshot = await getDocs(
+      query(categoriesRef, ...constraints)
+    );
+
+    // Map all matching categories
+    const allCategories: CategoryListItem[] = snapshot.docs.map(
+      (categoryDoc): CategoryListItem => {
+        const data = categoryDoc.data();
+
+        return {
+          id: categoryDoc.id,
+          name: data.name ?? "",
+          image: data.image ?? "",
+          order: data.order ?? 0,
+          categoryStatus:
+            data.categoryStatus === CategoryStatus.inactive
+              ? CategoryStatus.inactive
+              : CategoryStatus.active,
+        };
+      }
+    );
+
+    // Case-insensitive partial search
+    const searchTerm = search.trim().toLowerCase();
+
+    const filteredCategories = searchTerm.length >= 3
+      ? allCategories.filter((category) =>
+        category.name.toLowerCase().includes(searchTerm)
+      )
+      : allCategories;
+
+    // Calculate pagination after filtering
+    const totalCategories = filteredCategories.length;
     const totalPages = Math.ceil(totalCategories / perPage);
 
     const safePage = Math.min(
@@ -336,34 +379,15 @@ export async function getPaginatedCategories(
       Math.max(1, totalPages)
     );
 
-    const offset = (safePage - 1) * perPage;
+    const safeOffset = (safePage - 1) * perPage;
 
-    const snapshot = await getDocs(
-      query(
-        categoriesRef,
-        orderBy("order", "asc"),
-        limit(offset + perPage)
-      )
+    const pageDocs = filteredCategories.slice(
+      safeOffset,
+      safeOffset + perPage
     );
 
-    const pageDocs = snapshot.docs.slice(offset);
-
     return {
-      categories: pageDocs.map((categoryDoc): CategoryListItem => {
-        const data = categoryDoc.data();
-
-        return {
-          id: categoryDoc.id,
-          name: data.name ?? "",
-          image: data.image ?? "",
-          order: data?.order ?? 0,
-          categoryStatus:
-            data.categoryStatus === CategoryStatus.inactive
-              ? CategoryStatus.inactive
-              : CategoryStatus.active,
-        };
-      }),
-
+      categories: pageDocs,
       currentPage: safePage,
       totalPages,
       totalCategories,
