@@ -829,7 +829,7 @@ export default function AdminCategoriesPanel() {
                             <input
                               type="number"
                               min={1}
-                              max={categoryList.length}
+                              max={allCategories.length}
                               value={newOrder}
                               onChange={(e) =>
                                 setNewOrder(Number(e.target.value))
