@@ -759,22 +759,14 @@ export default function AdminCategoriesPanel() {
                 placeholder="Search category..."
                 value={searchInput}
                 onChange={(e) => handleSearchChange(e.target.value)}
-<<<<<<< HEAD
                 className="h-10 w-full rounded-lg border border-gray-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-[#84916a] focus:ring-2 focus:ring-[#84916a]/10 sm:w-56"
-=======
-                className="h-10 w-full rounded-lg border border-gray-200 bg-white pl-9 pr-3 text-sm outline-none focus:border-[#E62E77] focus:ring-2 focus:ring-[#E62E77]/10 sm:w-56"
->>>>>>> ba56da2b298c3dcbabfe3d076a27b6e0d6458ecd
               />
             </div>
 
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-<<<<<<< HEAD
               className="h-10 w-full cursor-pointer rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 outline-none focus:border-[#84916a] focus:ring-2 focus:ring-[#84916a]/10 sm:w-36"
-=======
-              className="h-10 w-full cursor-pointer rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-700 outline-none focus:border-[#E62E77] focus:ring-2 focus:ring-[#E62E77]/10 sm:w-36"
->>>>>>> ba56da2b298c3dcbabfe3d076a27b6e0d6458ecd
             >
               <option value="All">All Status</option>
               <option value="active">Active</option>
