@@ -176,7 +176,7 @@ export default function CartPage() {
                   />
                 </div>
                 <div className="min-w-0 py-1">
-                  <p className="text-[10px] font-bold uppercase tracking-[0.15em] text-[#7e9d38]">Your pick</p>
+                  <p className="text-[10px] font-bold uppercase tracking-normal text-[#7e9d38]">Your pick</p>
                   <h2 className="mt-1 font-bold sm:text-lg">{item.name}</h2>
                   {formatStoreItemOptions(item).map((option) => (
                     <p key={option} className="mt-1 text-xs font-bold text-muted">{option}</p>

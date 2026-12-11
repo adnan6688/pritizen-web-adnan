@@ -25,15 +25,20 @@
   --color-muted: var(--muted);
   --color-border: var(--border);
 
-  --font-sans: var(--font-manrope);
+  --font-sans: Arial, Helvetica, sans-serif;
 }
 
 body {
   background:
-    radial-gradient(circle at 80% 10%, rgba(132, 145, 106, 0.1), transparent 24rem),
+    radial-gradient(
+      circle at 80% 10%,
+      rgba(132, 145, 106, 0.1),
+      transparent 24rem
+    ),
     var(--background);
+
   color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  font-family: Arial, Helvetica, sans-serif;
 }
 
 button {

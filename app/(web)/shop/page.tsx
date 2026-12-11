@@ -128,7 +128,7 @@ export default function ShopPage() {
         <aside className="h-fit rounded-2xl border border-border bg-white p-5 lg:sticky lg:top-24">
           <h2 className="text-sm font-bold">Filter products</h2>
           <div className="mt-5">
-            <p className="mb-3 text-xs font-bold uppercase tracking-[0.14em] text-muted">Tags</p>
+            <p className="mb-3 text-xs font-bold uppercase tracking-normal text-muted">Tags</p>
             <div className="flex flex-wrap gap-2 lg:flex-col">
               {tags.map((item) => (
                 <button key={item} type="button" onClick={() => setTag(item)} className={`rounded-lg px-3 py-2 text-left text-sm transition ${tag === item ? "bg-[#edf4df] font-bold text-[#181a18]" : "text-muted hover:bg-[#f5f5f2]"}`}>
@@ -139,7 +139,7 @@ export default function ShopPage() {
           </div>
           <div className="mt-6">
             <div className="mb-3 flex items-center justify-between">
-              <p className="text-xs font-bold uppercase tracking-[0.14em] text-muted">Price up to</p>
+              <p className="text-xs font-bold uppercase tracking-normal text-muted">Price up to</p>
               <span className="text-xs font-bold">৳{maxPrice.toLocaleString("en-US")}</span>
             </div>
             <input type="range" min="0" max="10000" step="100" value={maxPrice} onChange={(event) => setMaxPrice(Number(event.target.value))} className="w-full accent-[#6e7c56]" />

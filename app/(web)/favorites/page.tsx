@@ -24,7 +24,7 @@ export default function FavoritesPage() {
           <Heart aria-hidden="true" className="size-6" />
         </span>
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#6e7c56]">Saved for later</p>
+          <p className="text-xs font-bold uppercase tracking-normal text-[#6e7c56]">Saved for later</p>
           <h1 className="mt-1 text-3xl font-extrabold">Your favorites</h1>
         </div>
       </div>

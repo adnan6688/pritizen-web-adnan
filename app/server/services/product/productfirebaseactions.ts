@@ -317,7 +317,7 @@ function getFirstImage(images: any[]): string {
 export async function getPaginatedProducts(
     page: number = DEFAULT_PAGE,
     pageSize: number = DEFAULT_LIMIT,
-    publishStatus: string = ProductPublishStatus.PUBLISH,
+    publishStatus: string | "all" = ProductPublishStatus.PUBLISH,
     stock: ProductStockFilter
 ): Promise<PaginatedProducts> {
 

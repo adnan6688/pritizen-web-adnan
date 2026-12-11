@@ -11,6 +11,7 @@ import {
   PackageSearch,
   ShieldCheck,
   Star,
+  UserRound,
   UsersRound,
   type LucideIcon,
 } from "lucide-react";
@@ -25,6 +26,7 @@ import AdminUsersPanel from "./AdminUsersPanel";
 import { useAuth } from "@/app/hooks/useAuth";
 import { normalizeUserRole } from "@/app/utils/authRole";
 import { isAdminSection, type AdminSection } from "./types";
+import ComboPackPage from "@/app/(dashboard)/combo-pack/page";
 
 const navigation: { id: AdminSection; label: string; icon: LucideIcon }[] = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
@@ -32,6 +34,7 @@ const navigation: { id: AdminSection; label: string; icon: LucideIcon }[] = [
   { id: "categories", label: "Categories", icon: FolderTree },
   { id: "orders", label: "Customer orders", icon: ClipboardList },
   { id: "customers", label: "Customers", icon: UsersRound },
+  { id: "comboPacks", label: "Combo Pack", icon: UserRound },
   { id: "users", label: "Users & access", icon: ShieldCheck },
   { id: "reviews", label: "Review approval", icon: Star },
 ];
@@ -78,9 +81,8 @@ export default function AdminExperience({
         />
       )}
       <aside
-        className={`fixed left-3 top-1/2 z-40 flex h-[min(76dvh,560px)] max-h-[calc(100dvh-2rem)] ${
-          mobileSidebarExpanded ? "w-55" : "w-17"
-        } -translate-y-1/2 flex-col overflow-x-hidden overflow-y-auto rounded-2xl border border-white/10 bg-[#25301f] p-2 text-white shadow-[0_20px_70px_rgba(27,33,26,0.28)] transition-[width,background-color,box-shadow] duration-300 lg:sticky lg:left-auto lg:top-0 lg:h-screen lg:max-h-none lg:w-[250px] lg:translate-y-0 lg:rounded-none lg:border-y-0 lg:border-l-0 lg:border-r lg:border-white/10 lg:p-0 lg:shadow-none`}
+        className={`fixed left-3 top-1/2 z-40 flex h-[min(76dvh,560px)] max-h-[calc(100dvh-2rem)] ${mobileSidebarExpanded ? "w-55" : "w-17"
+          } -translate-y-1/2 flex-col overflow-x-hidden overflow-y-auto rounded-2xl border border-white/10 bg-[#25301f] p-2 text-white shadow-[0_20px_70px_rgba(27,33,26,0.28)] transition-[width,background-color,box-shadow] duration-300 lg:sticky lg:left-auto lg:top-0 lg:h-screen lg:max-h-none lg:w-[250px] lg:translate-y-0 lg:rounded-none lg:border-y-0 lg:border-l-0 lg:border-r lg:border-white/10 lg:p-0 lg:shadow-none`}
       >
         <div className="mb-1 flex items-center justify-center lg:mx-4 lg:mt-4 lg:justify-between">
           <Link
@@ -104,9 +106,8 @@ export default function AdminExperience({
           className="flex min-h-0 flex-1 flex-col pt-2 lg:px-3 lg:pb-3 lg:pt-5"
         >
           <p
-            className={`px-3 pb-2 text-sm font-extrabold uppercase tracking-[0.18em] text-white/55 ${
-              mobileSidebarExpanded ? "block" : "hidden"
-            } lg:block`}
+            className={`px-3 pb-2 text-sm font-extrabold uppercase tracking-normal text-white/55 ${mobileSidebarExpanded ? "block" : "hidden"
+              } lg:block`}
           >
             Workspace
           </p>
@@ -122,11 +123,9 @@ export default function AdminExperience({
                   setMobileSidebarExpanded(false);
                 }}
                 aria-current={section === item.id ? "page" : undefined}
-                className={`flex w-full items-center rounded-xl py-3 text-left text-sm font-extrabold transition ${
-                  mobileSidebarExpanded ? "justify-start gap-3 px-3" : "justify-center px-2"
-                } lg:justify-start lg:gap-3 lg:px-3 ${
-                  section === item.id ? "bg-[#84916a] text-white shadow-sm" : "text-white/75 hover:bg-white/10 hover:text-white"
-                }`}
+                className={`flex w-full items-center rounded-xl py-3 text-left text-sm font-extrabold transition ${mobileSidebarExpanded ? "justify-start gap-3 px-3" : "justify-center px-2"
+                  } lg:justify-start lg:gap-3 lg:px-3 ${section === item.id ? "bg-[#84916a] text-white shadow-sm" : "text-white/75 hover:bg-white/10 hover:text-white"
+                  }`}
               >
                 <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-lg bg-white/10">
                   <item.icon className="size-4" />
@@ -139,9 +138,8 @@ export default function AdminExperience({
           </div>
           <Link
             href="/orders"
-            className={`mt-auto rounded-xl border border-white/15 px-3 py-3 text-sm font-bold text-white/75 transition hover:border-white/35 hover:bg-white/10 hover:text-white ${
-              mobileSidebarExpanded ? "block" : "hidden"
-            } lg:block`}
+            className={`mt-auto rounded-xl border border-white/15 px-3 py-3 text-sm font-bold text-white/75 transition hover:border-white/35 hover:bg-white/10 hover:text-white ${mobileSidebarExpanded ? "block" : "hidden"
+              } lg:block`}
           >
             Customer order view <ArrowUpRight aria-hidden="true" className="ml-1 inline size-4" />
           </Link>
@@ -173,6 +171,7 @@ export default function AdminExperience({
             {section === "categories" && <AdminCategoriesPanel />}
             {section === "orders" && <AdminOrdersPanel />}
             {section === "customers" && <AdminCustomersPanel />}
+            {section === "comboPacks" && <ComboPackPage />}
             {section === "users" && normalizeUserRole(role) === "admin" && <AdminUsersPanel />}
             {section === "reviews" && <AdminReviewsPanel />}
           </main>

@@ -70,7 +70,7 @@ export default function OrdersExperience() {
 
               <div className="grid gap-6 p-5 sm:p-6 lg:grid-cols-[1fr_0.85fr]">
                 <div>
-                  <h3 className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#747a70]">Delivery progress</h3>
+                  <h3 className="text-xs font-extrabold uppercase tracking-normal text-[#747a70]">Delivery progress</h3>
                   <div className="mt-4">
                     <OrderStatusView status={order.status} />
                   </div>
@@ -127,7 +127,7 @@ export default function OrdersExperience() {
                 </div>
 
                 <div className="rounded-2xl bg-[#f7f8f4] p-4 sm:p-5">
-                  <h3 className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#747a70]">Delivery details</h3>
+                  <h3 className="text-xs font-extrabold uppercase tracking-normal text-[#747a70]">Delivery details</h3>
                   <p className="mt-3 text-sm font-extrabold">{order.customer.name}</p>
                   <p className="mt-1 text-xs text-[#555b52]">{order.customer.phone}</p>
                   <p className="mt-2 text-xs leading-5 text-[#555b52]">

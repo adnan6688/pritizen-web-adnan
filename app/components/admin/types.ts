@@ -1,4 +1,4 @@
-export type AdminSection = "overview" | "products" | "categories" | "orders" | "customers" | "users" | "reviews";
+export type AdminSection = "overview" | "products" | "comboPacks" | "categories" | "orders" | "customers" | "users" | "reviews";
 
 const adminSections: ReadonlySet<string> = new Set([
   "overview",
