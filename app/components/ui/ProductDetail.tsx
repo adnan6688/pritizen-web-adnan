@@ -134,7 +134,7 @@ export default function ProductDetail({ product }: { product: Product }) {
         </section>
 
         <section className="lg:sticky lg:top-24 lg:h-fit">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#7e9d38]">
+          <p className="text-xs font-bold uppercase tracking-normal text-[#7e9d38]">
             {product.subcategory}
           </p>
           <h1 className="mt-3 text-3xl font-bold leading-tight tracking-normal sm:text-4xl">

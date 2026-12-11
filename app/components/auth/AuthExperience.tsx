@@ -282,7 +282,7 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
           <div className="absolute -bottom-40 -right-36 -z-10 size-[30rem] rounded-full bg-[#84916a]/[0.14] blur-3xl" />
 
           <Link href="/" className="inline-flex w-fit flex-col leading-none">
-            <span className="font-serif text-xl font-bold tracking-[0.14em]">PRITIZEN</span>
+            <span className="font-serif text-xl font-bold tracking-normal">PRITIZEN</span>
             <span className="mt-1 font-serif text-[10px] italic tracking-normal text-white/70">
               by Prity &amp; Diya
             </span>

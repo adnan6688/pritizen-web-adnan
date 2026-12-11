@@ -430,7 +430,7 @@ function ProductEditor({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#7e9d38]">
+          <p className="text-sm font-extrabold uppercase tracking-normal text-[#7e9d38]">
             Product editor
           </p>
 
@@ -1071,7 +1071,7 @@ export default function AdminProductsPanel() {
         const result = await getPaginatedProducts(
           page,
           PRODUCT_PAGE_SIZE,
-          ProductPublishStatus.PUBLISH,
+          "all",
           stockFilter
         );
 

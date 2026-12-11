@@ -67,7 +67,7 @@ export default function AdminOverviewPanel({
   return (
     <section>
       <div className="mb-5">
-        <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#7e9d38]">Store at a glance</p>
+        <p className="text-sm font-extrabold uppercase tracking-normal text-[#7e9d38]">Store at a glance</p>
         <h2 className="mt-1 text-xl font-extrabold">Today’s overview</h2>
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -109,7 +109,7 @@ export default function AdminOverviewPanel({
         </section>
 
         <section className="rounded-3xl bg-[#1b211a] p-5 text-white sm:p-6">
-          <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-primary">Quick actions</p>
+          <p className="text-sm font-extrabold uppercase tracking-normal text-primary">Quick actions</p>
           <h3 className="mt-2 text-lg font-extrabold">Keep things moving.</h3>
           <div className="mt-5 grid gap-2">
             <button type="button" onClick={() => onNavigate("products")} className="rounded-xl bg-white/10 px-4 py-3 text-left text-sm font-bold transition hover:bg-white/15">Add or update products ↗</button>

@@ -15,7 +15,7 @@ export default function Footer() {
               href="/"
               className="flex items-center gap-2.5 text-xl font-bold tracking-normal"
             >
-              <span className="font-serif text-lg font-bold tracking-[0.14em]">PRITIZEN</span>
+              <span className="font-serif text-lg font-bold tracking-normal">PRITIZEN</span>
             </Link>
             <p className="mt-2 font-serif text-sm italic text-white/70">by Prity &amp; Diya</p>
             <p className="mt-4 max-w-xs text-sm leading-6 text-white/60">
@@ -24,7 +24,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Sports & Jerseys</h3>
+            <h3 className="text-xs font-bold uppercase tracking-normal text-primary">Sports & Jerseys</h3>
             <ul className="mt-4 space-y-3 text-sm text-white/65">
               <li>
                 <Link href="/shop?category=club-jerseys" className="transition hover:text-white">Club Jerseys</Link>
@@ -39,7 +39,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Handmade</h3>
+            <h3 className="text-xs font-bold uppercase tracking-normal text-primary">Handmade</h3>
             <ul className="mt-4 space-y-3 text-sm text-white/65">
               <li>
                 <Link href="/shop?category=jewellery" className="transition hover:text-white">Jewellery & Bracelets</Link>
@@ -54,7 +54,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-primary">Account & Help</h3>
+            <h3 className="text-xs font-bold uppercase tracking-normal text-primary">Account & Help</h3>
             <ul className="mt-4 space-y-3 text-sm text-white/65">
               {!loading && user && (
                 <>

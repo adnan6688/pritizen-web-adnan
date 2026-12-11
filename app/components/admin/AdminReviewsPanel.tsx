@@ -49,7 +49,7 @@ export default function AdminReviewsPanel() {
             <article key={review.id} className="rounded-2xl border border-border bg-white p-4 sm:p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-sm font-extrabold uppercase tracking-[0.14em] text-[#7e9d38]">{product?.name ?? "Removed product"}</p>
+                  <p className="text-sm font-extrabold uppercase tracking-normal text-[#7e9d38]">{product?.name ?? "Removed product"}</p>
                   <h3 className="mt-1 text-sm font-extrabold">{review.customerName}</h3>
                   <p className="mt-1 text-sm text-muted">
                     Order {review.orderId} · {new Date(review.createdAt).toLocaleDateString("en-BD", { dateStyle: "medium" })}

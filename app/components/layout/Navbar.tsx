@@ -57,7 +57,7 @@ export default function Navbar() {
             href="/"
             className="group flex flex-col leading-none text-[#414a37]"
           >
-            <span className="font-serif text-lg font-bold tracking-[0.14em] sm:text-xl">
+            <span className="font-serif text-lg font-bold tracking-normal sm:text-xl">
               PRITIZEN
             </span>
             <span className="mt-1 hidden sm:block font-serif text-[10px] italic tracking-normal text-[#73785e]">

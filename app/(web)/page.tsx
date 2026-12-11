@@ -149,7 +149,7 @@ export default function Home() {
               <div className="absolute inset-0 bg-gradient-to-t from-[#101410]/90 via-[#101410]/15 to-[#101410]/10 transition duration-500 group-hover:from-[#101410]/95" />
 
               <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4 sm:p-5">
-                <span className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur-md">
+                <span className="rounded-full border border-white/25 bg-white/15 px-3 py-1.5 text-[9px] font-bold uppercase tracking-normal text-white backdrop-blur-md">
                   {item.note}
                 </span>
                 <span className="text-xs font-semibold tracking-[0.16em] text-white/75">
@@ -271,7 +271,7 @@ export default function Home() {
         <div className="rounded-[2rem] bg-[#f0eee8] p-5 sm:p-8 lg:p-10">
           <div className="mb-7 flex flex-wrap items-end justify-between gap-5">
             <div className="max-w-2xl">
-              <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#758d3a] shadow-sm">
+              <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-normal text-[#758d3a] shadow-sm">
                 <span aria-hidden="true" className="size-2 rounded-full bg-[#d68c76]" />
                 Made with care
               </p>
@@ -322,7 +322,7 @@ export default function Home() {
               <section key={category.id} aria-labelledby={`category-${category.id}`}>
                 <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#7e9d38]">Store category</p>
+                    <p className="text-xs font-bold uppercase tracking-normal text-[#7e9d38]">Store category</p>
                     <h3 id={`category-${category.id}`} className="mt-2 text-xl font-bold sm:text-2xl">{category.name}</h3>
                   </div>
                   <Link href={`/shop?category=${encodeURIComponent(category.name)}`} className="text-sm font-bold underline decoration-primary decoration-2 underline-offset-4">Browse category</Link>
@@ -374,7 +374,7 @@ export default function Home() {
                     className="object-cover transition duration-700 ease-out group-hover:scale-110"
                   />
                   <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#101410]/95 via-[#101410]/20 to-[#101410]/5" />
-                  <span className="absolute left-1/2 top-4 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/25 bg-[#171b18]/35 px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-[0.14em] text-white backdrop-blur-md">
+                  <span className="absolute left-1/2 top-4 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/25 bg-[#171b18]/35 px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-normal text-white backdrop-blur-md">
                     {product.category}
                   </span>
                   <div
@@ -385,7 +385,7 @@ export default function Home() {
                   </div>
                   <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 px-5 pb-7 text-left text-white">
                     <div className="min-w-0">
-                      <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-white/70">Featured pick · 0{index + 1}</p>
+                      <p className="text-[9px] font-bold uppercase tracking-normal text-white/70">Featured pick · 0{index + 1}</p>
                       <h3 className="mt-1 line-clamp-2 text-sm font-extrabold leading-5 sm:text-base">{product.name}</h3>
                     </div>
                     <span aria-hidden="true" className="circle-card-button grid size-9 shrink-0 place-items-center rounded-full bg-primary text-lg text-[#171b18]">
