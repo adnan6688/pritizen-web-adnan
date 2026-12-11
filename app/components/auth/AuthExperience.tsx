@@ -314,7 +314,7 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
               </p>
             </div>
             <div className="absolute bottom-0 right-0 top-0 w-[46%] overflow-hidden">
-              <div className="absolute inset-0 bg-gradient-to-r from-[#242c21] via-[#242c21]/30 to-transparent" />
+              <div className="absolute inset-0 bg-linear-to-r from-[#242c21] via-[#242c21]/30 to-transparent" />
               <Image
                 src="/images/kanerdul.png"
                 alt="Handmade jewellery from Pritizen"

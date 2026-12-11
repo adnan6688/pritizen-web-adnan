@@ -148,24 +148,11 @@ export default function AdminExperience({
 
       <div className="min-w-0 flex-1 pb-10 pl-[92px] pr-4 pt-6 sm:pl-[92px] sm:pr-6 lg:px-8 lg:pt-8">
         <div className="mx-auto">
-          <header className="mb-7 flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="text-sm font-extrabold uppercase tracking-normal text-[#6e7c56]">Pritizen · store admin</p>
-              <h1 className="mt-2 text-3xl font-extrabold tracking-normal sm:text-4xl">Store admin</h1>
-              <p className="mt-2 text-sm text-muted">Catalog, orders, stock and customer reviews in one place.</p>
-            </div>
-            <Link href="/shop" className="rounded-full border border-border bg-white px-4 py-2.5 text-sm font-bold transition hover:border-primary">
-              View storefront ↗
-            </Link>
-          </header>
 
 
-
-          <main className="min-w-0 rounded-3xl border border-border bg-[#fafbf8] p-4 sm:p-6">
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#e9ebe5] pb-4">
-              <h2 className="text-sm font-extrabold">{activeSection.label}</h2>
-
-            </div>
+          <main className="min-w-0 rounded-3xl border border-border  p-4 sm:p-4">
+    
+   
             {section === "overview" && <AdminOverviewPanel onNavigate={selectSection} />}
             {section === "products" && <AdminProductsPanel />}
             {section === "categories" && <AdminCategoriesPanel />}
