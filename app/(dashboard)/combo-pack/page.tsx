@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 
 import { getPaginatedProducts } from "@/app/server/services/product/productfirebaseactions";
+import Image from "next/image";
 
 // --------------------------------------------------
 // Types
@@ -393,16 +394,21 @@ export default function AdminComboPacksPanel() {
                 >
                     <div className="relative aspect-square overflow-hidden rounded-xl bg-[#eee9dc]">
                         {product.image ? (
-                            <img
-                                src={product.image}
-                                alt={product.name}
-                                draggable={false}
-                                className="
-                  h-full w-full object-cover
-                  transition-transform duration-500
-                  group-hover:scale-110
-                "
-                            />
+                            <div className="relative h-full w-full overflow-hidden">
+                                <Image
+                                    src={product.image}
+                                    alt={product.name}
+                                    fill
+                                    unoptimized
+                                    draggable={false}
+                                    sizes="(max-width: 640px) 100vw, 300px"
+                                    className="
+      object-cover
+      transition-transform duration-500
+      group-hover:scale-110
+    "
+                                />
+                            </div>
                         ) : (
                             <div className="flex h-full items-center justify-center">
                                 <ShoppingBag
