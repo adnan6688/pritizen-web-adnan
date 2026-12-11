@@ -53,4 +53,3 @@ firebase-debug.*.log
 # Firebase project aliases (optional)
 # .firebaserc
 
-.env
