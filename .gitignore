@@ -53,3 +53,7 @@ firebase-debug.*.log
 # Firebase project aliases (optional)
 # .firebaserc
 
+# Environment variables
+.env
+.env.*
+!.env.example
