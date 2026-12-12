@@ -117,8 +117,8 @@ export default function HeroBanner() {
               </div>
 
               {/* Headline + CTA */}
-              <div className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-4 p-6 sm:p-10">
-                <h2 className="max-w-md text-xl hidden sm:block font-extrabold leading-tight tracking-tight text-white sm:max-w-lg sm:text-3xl">
+              <div className="absolute hidden sm:block  inset-x-0 bottom-0 flex flex-col items-start gap-4 p-6 sm:p-10">
+                <h2 className="max-w-md text-xl  font-extrabold leading-tight tracking-tight text-white sm:max-w-lg sm:text-3xl">
                   {slide.title}
                 </h2>
                 <Link
