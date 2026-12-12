@@ -51,7 +51,7 @@ export default function CartPage() {
     const source = event.currentTarget.closest("article")?.querySelector("[data-cart-item-image]") ?? null;
     animateCartItemOut(source, image, () => {
       removeFromCart(itemId);
-      setRemovingItemId((current) => current === itemId ? null : current);
+      setRemovingItemId((current) => (current === itemId ? null : current));
     });
   };
 
@@ -91,7 +91,7 @@ export default function CartPage() {
           <h1 className="mt-2 text-3xl font-bold tracking-normal sm:text-4xl">Shopping cart</h1>
           <p className="mt-2 text-sm text-muted">Good finds, all gathered in one place.</p>
         </div>
-        <div className="rounded-full border border-border bg-white px-4 py-2 text-sm font-bold">
+        <div className="rounded-full border border-border bg-white px-4 py-2 text-sm font-bold tabular-nums">
           {itemCount} {itemCount === 1 ? "item" : "items"}
         </div>
       </div>
@@ -114,7 +114,7 @@ export default function CartPage() {
               </p>
               <Link
                 href="/shop"
-                className="mt-7 inline-flex items-center gap-3 rounded-full bg-primary px-5 py-3 text-sm font-bold text-[#171b18] transition hover:bg-primary-hover"
+                className="mt-7 inline-flex items-center gap-3 rounded-full bg-primary px-5 py-3 text-sm font-bold text-[#171b18] transition-colors duration-300 hover:bg-primary-hover"
               >
                 Explore the shop <span aria-hidden="true">↗</span>
               </Link>
@@ -133,7 +133,7 @@ export default function CartPage() {
               <Link
                 key={item.category}
                 href={item.href}
-                className={`group absolute ${item.className} z-10 rounded-2xl border border-white/80 bg-white p-2 shadow-[0_16px_40px_rgba(23,27,24,0.12)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(23,27,24,0.18)] sm:rounded-3xl sm:p-3`}
+                className={`group absolute ${item.className} z-10 rounded-2xl border border-white/80 bg-white p-2 shadow-[0_16px_40px_rgba(23,27,24,0.12)] transition-all duration-300 ease-out hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(23,27,24,0.18)] sm:rounded-3xl sm:p-3`}
               >
                 <div className="relative aspect-[1.3] overflow-hidden rounded-xl bg-[#e6e9df] sm:rounded-2xl">
                   <Image
@@ -142,7 +142,7 @@ export default function CartPage() {
                     fill
                     loading="eager"
                     sizes="(max-width: 640px) 45vw, 260px"
-                    className="object-cover transition duration-500 group-hover:scale-105"
+                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                   />
                 </div>
                 <div className="flex items-center justify-between gap-2 px-1 pb-1 pt-2 sm:px-2 sm:pt-3">
@@ -163,7 +163,9 @@ export default function CartPage() {
               <article
                 key={item.id}
                 aria-busy={removingItemId === item.id}
-                className={`grid grid-cols-[88px_1fr] gap-4 rounded-3xl border border-border bg-white p-3 sm:grid-cols-[128px_1fr_auto] sm:gap-5 sm:p-5 ${removingItemId === item.id ? "cart-item-removing" : ""}`}
+                className={`grid grid-cols-[88px_1fr] gap-4 rounded-3xl border border-border bg-white p-3 transition-all duration-300 ease-out sm:grid-cols-[128px_1fr_auto] sm:gap-5 sm:p-5 ${
+                  removingItemId === item.id ? "cart-item-removing" : ""
+                }`}
               >
                 <div className="group relative aspect-square overflow-hidden rounded-2xl bg-[#edf0e9]">
                   <Image
@@ -172,28 +174,33 @@ export default function CartPage() {
                     data-cart-item-image="true"
                     fill
                     sizes="(max-width: 640px) 88px, 128px"
-                    className="object-cover transition duration-500 group-hover:scale-105"
+                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
                   />
                 </div>
                 <div className="min-w-0 py-1">
                   <p className="text-[10px] font-bold uppercase tracking-normal text-[#7e9d38]">Your pick</p>
                   <h2 className="mt-1 font-bold sm:text-lg">{item.name}</h2>
                   {formatStoreItemOptions(item).map((option) => (
-                    <p key={option} className="mt-1 text-xs font-bold text-muted">{option}</p>
+                    <p key={option} className="mt-1 text-xs font-bold text-muted">
+                      {option}
+                    </p>
                   ))}
-                  <p className="mt-1 text-sm font-bold">৳{item.price.toLocaleString("en-US")}</p>
+                  <p className="mt-1 text-sm font-bold tabular-nums">৳{item.price.toLocaleString("en-US")}</p>
+
                   <label className="mt-3 block text-xs font-bold text-[#454c3f]">
                     <span className="mb-1.5 block">Custom design/reference (optional)</span>
                     <input
                       type="file"
                       accept="image/*"
                       onChange={(event) => handleDesignChange(item.id, event)}
-                      className="block w-full rounded-lg border border-dashed border-[#cbd1c1] bg-[#fafbf8] p-2 text-[10px] file:mr-2 file:rounded-full file:border-0 file:bg-[#eaf1dc] file:px-3 file:py-1.5 file:text-[10px] file:font-bold"
+                      className="block w-full rounded-lg border border-dashed border-[#cbd1c1] bg-[#fafbf8] p-2 text-[10px] transition-colors duration-200 file:mr-2 file:rounded-full file:border-0 file:bg-[#eaf1dc] file:px-3 file:py-1.5 file:text-[10px] file:font-bold hover:border-[#9fab8c]"
                     />
                     <span className="mt-1 block font-normal text-muted">Image only · up to 8 MB</span>
                   </label>
                   {designErrors[item.id] && (
-                    <p role="alert" className="mt-1 text-xs font-semibold text-[#b94a3b]">{designErrors[item.id]}</p>
+                    <p role="alert" className="mt-1 text-xs font-semibold text-[#b94a3b]">
+                      {designErrors[item.id]}
+                    </p>
                   )}
                   {item.customDesignDataUrl && (
                     <div className="mt-2 flex items-center gap-2 rounded-lg bg-[#f7f8f4] p-2">
@@ -211,12 +218,13 @@ export default function CartPage() {
                       <button
                         type="button"
                         onClick={() => updateCartDesign(item.id)}
-                        className="shrink-0 text-[10px] font-bold text-[#a94336] underline"
+                        className="shrink-0 text-[10px] font-bold text-[#a94336] underline transition-colors duration-200 hover:text-[#7f332a]"
                       >
                         Remove
                       </button>
                     </div>
                   )}
+
                   <div className="mt-4 flex flex-wrap items-center gap-3">
                     <div className="flex items-center rounded-[1.25rem] border border-border bg-[#f7f8f4] p-1">
                       <button
@@ -224,17 +232,17 @@ export default function CartPage() {
                         aria-label={`Decrease quantity of ${item.name}`}
                         onClick={() => updateQuantity(item.id, item.quantity - 1)}
                         disabled={removingItemId === item.id}
-                        className="grid h-8 w-8 place-items-center rounded-[0.65rem] text-lg transition hover:bg-white disabled:cursor-wait disabled:opacity-50"
+                        className="grid h-8 w-8 place-items-center rounded-[0.65rem] text-lg transition-colors duration-200 hover:bg-white disabled:cursor-wait disabled:opacity-50"
                       >
                         −
                       </button>
-                      <span className="w-8 text-center text-sm font-bold">{item.quantity}</span>
+                      <span className="w-8 text-center text-sm font-bold tabular-nums">{item.quantity}</span>
                       <button
                         type="button"
                         aria-label={`Increase quantity of ${item.name}`}
                         onClick={() => updateQuantity(item.id, item.quantity + 1)}
                         disabled={removingItemId === item.id}
-                        className="grid h-8 w-8 place-items-center rounded-[0.65rem] text-lg transition hover:bg-white disabled:cursor-wait disabled:opacity-50"
+                        className="grid h-8 w-8 place-items-center rounded-[0.65rem] text-lg transition-colors duration-200 hover:bg-white disabled:cursor-wait disabled:opacity-50"
                       >
                         +
                       </button>
@@ -243,33 +251,69 @@ export default function CartPage() {
                       type="button"
                       onClick={(event) => removeItem(item.id, item.image, event)}
                       disabled={removingItemId === item.id}
-                      className="text-xs font-bold text-muted transition hover:text-[#181a18] disabled:cursor-wait disabled:opacity-50"
+                      className="text-xs font-bold text-muted transition-colors duration-200 hover:text-[#181a18] disabled:cursor-wait disabled:opacity-50"
                     >
                       Remove
                     </button>
                   </div>
                 </div>
-                <p className="col-span-2 self-end text-sm font-bold sm:col-span-1 sm:self-start sm:pt-1">
+                <p className="col-span-2 self-end text-sm font-bold tabular-nums sm:col-span-1 sm:self-start sm:pt-1">
                   ৳{(item.price * item.quantity).toLocaleString("en-US")}
                 </p>
               </article>
             ))}
           </section>
 
-          <aside className="h-fit rounded-3xl bg-[#171b18] p-6 text-white lg:sticky lg:top-24">
-            <p className="text-[10px] font-bold uppercase tracking-normal text-primary">Almost yours</p>
-            <h2 className="mt-2 text-xl font-bold">Order summary</h2>
-            <div className="mt-6 flex justify-between border-b border-white/10 pb-4 text-sm">
-              <span className="text-white/60">Subtotal · {itemCount} {itemCount === 1 ? "item" : "items"}</span>
-              <span className="font-bold">৳{subtotal.toLocaleString("en-US")}</span>
+          {/* Order summary styled as a receipt, with a perforated tear-edge at the bottom */}
+          <aside className="h-fit lg:sticky lg:top-24">
+            <div className="rounded-t-3xl bg-[#171b18] p-6 text-white">
+              <p className="text-[10px] font-bold uppercase tracking-normal text-primary">Almost yours</p>
+              <h2 className="mt-2 text-xl font-bold">Order summary</h2>
+
+              <div className="mt-6 space-y-2 border-t border-dashed border-white/15 pt-4 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-white/60">
+                    Subtotal · {itemCount} {itemCount === 1 ? "item" : "items"}
+                  </span>
+                  <span className="font-bold tabular-nums">৳{subtotal.toLocaleString("en-US")}</span>
+                </div>
+              </div>
+
+              <p className="mt-4 text-xs leading-5 text-white/50">
+                Delivery is ৳80 in Dhaka district and ৳150 elsewhere, paid in advance at checkout.
+              </p>
+
+              <Link
+                href="/checkout"
+                className="mt-6 flex h-12 w-full items-center justify-center rounded-full bg-primary text-sm font-bold text-[#171b18] transition-colors duration-300 hover:bg-primary-hover"
+              >
+                Proceed to checkout <span aria-hidden="true" className="ml-2">↗</span>
+              </Link>
+              <Link
+                href="/shop"
+                className="mt-4 block text-center text-xs font-bold text-white/70 transition-colors duration-200 hover:text-white"
+              >
+                Continue browsing
+              </Link>
             </div>
-            <p className="mt-4 text-xs leading-5 text-white/50">Delivery is ৳80 in Dhaka district and ৳150 elsewhere, paid in advance at checkout.</p>
-            <Link href="/checkout" className="mt-6 flex h-12 w-full items-center justify-center rounded-full bg-primary text-sm font-bold text-[#171b18] transition hover:bg-primary-hover">
-              Proceed to checkout <span aria-hidden="true">↗</span>
-            </Link>
-            <Link href="/shop" className="mt-4 block text-center text-xs font-bold text-white/70 transition hover:text-white">
-              Continue browsing
-            </Link>
+
+            {/* Torn-edge effect, pure CSS, no extra assets */}
+            <div
+              aria-hidden="true"
+              className="h-4 w-full bg-[#171b18]"
+              style={{
+                maskImage:
+                  "radial-gradient(circle at 10px 0, transparent 7px, black 7.5px)",
+                maskSize: "20px 16px",
+                maskRepeat: "repeat-x",
+                maskPosition: "0 -8px",
+                WebkitMaskImage:
+                  "radial-gradient(circle at 10px 0, transparent 7px, black 7.5px)",
+                WebkitMaskSize: "20px 16px",
+                WebkitMaskRepeat: "repeat-x",
+                WebkitMaskPosition: "0 -8px",
+              }}
+            />
           </aside>
         </div>
       )}
