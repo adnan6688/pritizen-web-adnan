@@ -100,7 +100,7 @@ export default function HeroBanner() {
               <div className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-[#1c2016]/70 via-[#1c2016]/20 to-transparent" />
 
               {/* Swing tag, hanging from the top edge of the banner */}
-              <div className="absolute left-6 top-0 sm:left-10">
+              <div className="absolute hidden sm:block left-6 top-0 sm:left-10">
                 <span
                   aria-hidden="true"
                   className="block h-5 w-px bg-[#1c2016]/35"
@@ -118,7 +118,7 @@ export default function HeroBanner() {
 
               {/* Headline + CTA */}
               <div className="absolute inset-x-0 bottom-0 flex flex-col items-start gap-4 p-6 sm:p-10">
-                <h2 className="max-w-md text-xl font-extrabold leading-tight tracking-tight text-white sm:max-w-lg sm:text-3xl">
+                <h2 className="max-w-md text-xl hidden sm:block font-extrabold leading-tight tracking-tight text-white sm:max-w-lg sm:text-3xl">
                   {slide.title}
                 </h2>
                 <Link
