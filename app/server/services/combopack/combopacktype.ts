@@ -37,3 +37,9 @@ export enum ComboBadge {
     TRENDING = "Trending",
     GIFT_SET = "Gift Set",
 }
+
+export enum ComboPackStatus {
+    ACTIVE = "active",
+    INACTIVE = "inactive"
+
+}

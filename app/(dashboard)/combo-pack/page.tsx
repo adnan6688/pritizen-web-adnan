@@ -44,12 +44,14 @@ import {
 import {
     ComboBadge,
     ComboItem,
+    ComboPackStatus,
     PricingMode,
     Product,
     ProductDetails,
     ScatterStyle,
 } from "@/app/server/services/combopack/combopacktype";
 import { formatPrice, getProductPrice, getProductStock } from "@/app/server/services/combopack/combopack.utils";
+import { getAllCategories } from "@/app/server/services/category/categoriesaction";
 
 const PAGE_SIZE = 30;
 const MAX_PEEK = 7;
@@ -106,6 +108,15 @@ export default function AdminComboPacksPanel() {
     const [comboBadge, setComboBadge] = useState<ComboBadge>(
         ComboBadge.BEST_DEAL
     );
+
+    //combo pack active or inactive 
+    const [comboStatus, setComboStatus] = useState<ComboPackStatus>(ComboPackStatus.ACTIVE
+    )
+
+
+    const [categories, setCategories] = useState<{ id: string, name: string }[]>([]);
+    const [selectedCategoryId, setSelectedCategoryId] = useState("");
+    const [categoriesLoading, setCategoriesLoading] = useState(false);
 
     const [featured, setFeatured] = useState(false);
 
@@ -491,8 +502,10 @@ export default function AdminComboPacksPanel() {
             name: comboName.trim(),
             subtitle: comboSubtitle.trim(),
             description: comboDescription.trim(),
-
+            categroy: selectedCategoryId,
+            comboStatus: comboStatus,
             badge: comboBadge,
+            // createdBy : user
             featured,
 
             // Product references
@@ -521,8 +534,6 @@ export default function AdminComboPacksPanel() {
                 startDate: startDate || null,
                 endDate: endDate || null,
             },
-
-            status: "draft",
             createdAt: new Date().toISOString(),
         };
 
@@ -662,6 +673,25 @@ export default function AdminComboPacksPanel() {
     const hiddenCount = comboItems.length - peekItems.length;
 
 
+
+    useEffect(() => {
+        const loadCategories = async () => {
+            try {
+                setCategoriesLoading(true);
+
+                const data = await getAllCategories();
+                setCategories(data);
+            } catch (error) {
+                console.error("Failed to load categories:", error);
+            } finally {
+                setCategoriesLoading(false);
+            }
+        };
+
+        loadCategories();
+    }, []);
+
+
     return (
         <div className="relative min-h-screen overflow-hidden bg-[#f7f2e7] px-3 py-6 sm:px-6 lg:px-8 lg:py-8">
 
@@ -751,109 +781,185 @@ export default function AdminComboPacksPanel() {
 
                 {/* BASIC INFORMATION */}
 
-                <section className="mb-6 rounded-[28px] border border-[#e8e2d3] bg-[#fffaf0] p-5 sm:p-7">
 
-                    <div className="mb-5 flex items-center gap-3">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#e9eddf] text-[#84916a]">
+                <section className="mb-6 w-full rounded-3xl border border-[#e8e2d3] bg-[#fffaf0] p-4 shadow-sm sm:p-6 lg:p-7">
+
+                    {/* Header */}
+                    <div className="mb-7 flex items-center gap-3">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#e9eddf] text-[#84916a]">
                             <PackagePlus size={22} />
                         </div>
 
-                        <div>
-                            <h2 className="font-bold text-[#414a37]">
+                        <div className="min-w-0">
+                            <h2 className="text-base font-bold text-[#414a37] sm:text-lg">
                                 Combo Information
                             </h2>
-                            <p className="text-xs text-[#929584]">
-                                Add details customers will see.
+                            <p className="mt-0.5 text-xs text-[#929584] sm:text-sm">
+                                Add details and organize your combo pack.
                             </p>
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                    <div className="space-y-6">
 
-                        <div>
-                            <label className={labelClass}>
-                                Combo Name *
-                            </label>
-                            <input
-                                value={comboName}
-                                onChange={(e) => setComboName(e.target.value)}
-                                placeholder="e.g. Premium Beauty Combo"
-                                className={inputClass}
-                                maxLength={100}
-                            />
+                        {/* Name & Subtitle */}
+                        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+
+                            <div className="min-w-0">
+                                <label className={labelClass}>
+                                    Combo Name <span className="text-red-500">*</span>
+                                </label>
+
+                                <input
+                                    value={comboName}
+                                    onChange={(e) => setComboName(e.target.value)}
+                                    placeholder="e.g. Premium Beauty Combo"
+                                    className={`${inputClass} w-full`}
+                                    maxLength={100}
+                                />
+                            </div>
+
+                            <div className="min-w-0">
+                                <label className={labelClass}>
+                                    Subtitle
+                                </label>
+
+                                <input
+                                    value={comboSubtitle}
+                                    onChange={(e) => setComboSubtitle(e.target.value)}
+                                    placeholder="A perfect collection for special moments"
+                                    className={`${inputClass} w-full`}
+                                    maxLength={150}
+                                />
+                            </div>
+
                         </div>
 
+                        {/* Category, Badge & Status */}
+                        <div className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
 
+                            {/* Category */}
+                            <div className="min-w-0">
+                                <label className={labelClass}>
+                                    Combo Category <span className="text-red-500">*</span>
+                                </label>
 
-                        <div>
-                            <label className={labelClass}>
-                                Subtitle
-                            </label>
-                            <input
-                                value={comboSubtitle}
-                                onChange={(e) => setComboSubtitle(e.target.value)}
-                                placeholder="A perfect collection for your special moments"
-                                className={inputClass}
-                                maxLength={150}
-                            />
-                        </div>
-
-                        <div>
-                            <label className={labelClass}>
-                                Combo Badge
-                            </label>
-                            <select
-                                value={comboBadge}
-                                onChange={(e) => setComboBadge(e.target.value as ComboBadge)}
-                                className={inputClass}
-                            >
-                                {Object.values(ComboBadge).map((badge) => (
-                                    <option key={badge} value={badge}>
-                                        {badge}
+                                <select
+                                    value={selectedCategoryId}
+                                    onChange={(e) => setSelectedCategoryId(e.target.value)}
+                                    className={`${inputClass} w-full`}
+                                    disabled={categoriesLoading}
+                                    required
+                                >
+                                    <option value="">
+                                        {categoriesLoading
+                                            ? "Loading categories..."
+                                            : "Select Category"}
                                     </option>
-                                ))}
-                            </select>
+
+                                    {categories.map((category) => (
+                                        <option key={category.id} value={category.id}>
+                                            {category.name}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            {/* Badge */}
+                            <div className="min-w-0">
+                                <label className={labelClass}>
+                                    Combo Badge
+                                </label>
+
+                                <select
+                                    value={comboBadge}
+                                    onChange={(e) =>
+                                        setComboBadge(e.target.value as ComboBadge)
+                                    }
+                                    className={`${inputClass} w-full`}
+                                >
+                                    {Object.values(ComboBadge).map((badge) => (
+                                        <option key={badge} value={badge}>
+                                            {badge}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
+                            {/* Status */}
+                            <div className="min-w-0 sm:col-span-2 lg:col-span-1">
+                                <label className={labelClass}>
+                                    Combo Status
+                                </label>
+
+                                <select
+                                    value={comboStatus}
+                                    onChange={(e) =>
+                                        setComboStatus(e.target.value as ComboPackStatus)
+                                    }
+                                    className={`${inputClass} w-full`}
+                                >
+                                    {Object.values(ComboPackStatus).map((status) => (
+                                        <option key={status} value={status}>
+                                            {status === ComboPackStatus.ACTIVE
+                                                ? "Active"
+                                                : "Inactive"}
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+
                         </div>
 
-                        <div className="md:col-span-2">
-                            <label className={labelClass}>
-                                Description
-                            </label>
+                        {/* Description */}
+                        <div>
+                            <div className="mb-2 flex items-center justify-between gap-2">
+                                <label className={labelClass}>
+                                    Description
+                                </label>
+
+                                <span className="text-[11px] tabular-nums text-[#929584]">
+                                    {comboDescription.length}/1000
+                                </span>
+                            </div>
+
                             <textarea
                                 value={comboDescription}
                                 onChange={(e) => setComboDescription(e.target.value)}
                                 placeholder="Describe what makes this combo special..."
-                                rows={3}
+                                rows={4}
                                 maxLength={1000}
-                                className={`${inputClass} resize-y`}
+                                className={`${inputClass} w-full resize-y`}
+                            />
+                        </div>
+
+                        {/* Featured Combo */}
+                        <label className="group flex cursor-pointer items-center gap-3 rounded-2xl border border-[#e8e2d3] bg-[#f8f8f0] p-4 transition-all duration-200 hover:border-[#c5cdb3] hover:bg-[#f4f5eb] sm:p-5">
+
+                            <input
+                                type="checkbox"
+                                checked={featured}
+                                onChange={(e) => setFeatured(e.target.checked)}
+                                className="h-5 w-5 shrink-0 cursor-pointer accent-[#84916a]"
                             />
 
-                            <p className="mt-1 text-right text-[10px] text-[#929584]">
-                                {comboDescription.length}/1000
-                            </p>
-                        </div>
+                            <div className="min-w-0 flex-1">
+                                <p className="text-sm font-bold text-[#414a37]">
+                                    Featured Combo
+                                </p>
+
+                                <p className="mt-0.5 text-xs leading-relaxed text-[#929584]">
+                                    Highlight this combo on the homepage.
+                                </p>
+                            </div>
+
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e9eddf] text-[#84916a] transition-transform duration-200 group-hover:scale-105">
+                                <Sparkles size={19} />
+                            </div>
+
+                        </label>
 
                     </div>
-
-                    <label className="mt-5 flex cursor-pointer items-center gap-3 rounded-xl bg-[#f4f5eb] p-4">
-                        <input
-                            type="checkbox"
-                            checked={featured}
-                            onChange={(e) => setFeatured(e.target.checked)}
-                            className="h-4 w-4 accent-[#84916a]"
-                        />
-
-                        <div>
-                            <p className="text-sm font-bold text-[#414a37]">
-                                Featured Combo
-                            </p>
-                            <p className="text-xs text-[#929584]">
-                                Highlight this combo on the homepage.
-                            </p>
-                        </div>
-
-                        <Sparkles className="ml-auto text-[#b7a16e]" size={20} />
-                    </label>
                 </section>
 
                 {/* MAIN LAYOUT */}
