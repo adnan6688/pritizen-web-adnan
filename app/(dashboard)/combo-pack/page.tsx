@@ -41,45 +41,18 @@ import {
     getPaginatedProducts,
 } from "@/app/server/services/product/productfirebaseactions";
 
-import type {
+import {
+    ComboBadge,
     ComboItem,
+    PricingMode,
     Product,
+    ProductDetails,
     ScatterStyle,
 } from "@/app/server/services/combopack/combopacktype";
+import { formatPrice, getProductPrice, getProductStock } from "@/app/server/services/combopack/combopack.utils";
 
 const PAGE_SIZE = 30;
 const MAX_PEEK = 7;
-
-type PricingMode = "fixed" | "percentage";
-
-type ProductDetails = Product & {
-    price?: number;
-    stock?: number;
-    sku?: string;
-    subtitle?: string;
-    category?: string;
-};
-
-const getProductPrice = (product: Product) => {
-    const value = Number(
-        (product as ProductDetails).price ?? 0
-    );
-
-    return Number.isFinite(value) ? Math.max(0, value) : 0;
-};
-
-const getProductStock = (product: Product) => {
-    const value = Number(
-        (product as ProductDetails).stock ?? 0
-    );
-
-    return Number.isFinite(value) ? Math.max(0, value) : 0;
-};
-
-const formatPrice = (price: number) =>
-    `৳${price.toLocaleString("en-BD", {
-        maximumFractionDigits: 2,
-    })}`;
 
 const ANGLES = [
     -5, 4, 6, -4, 5,
@@ -104,10 +77,7 @@ const labelClass = `
 `;
 
 export default function AdminComboPacksPanel() {
-    // ==========================================
     // PRODUCT STATES
-    // ==========================================
-
     const [products, setProducts] = useState<Product[]>([]);
     const [comboItems, setComboItems] = useState<ComboItem[]>([]);
 
@@ -128,22 +98,18 @@ export default function AdminComboPacksPanel() {
     const [draggingId, setDraggingId] = useState<string | null>(null);
     const [isOverBasket, setIsOverBasket] = useState(false);
 
-    // ==========================================
     // COMBO INFORMATION
-    // ==========================================
-
     const [comboName, setComboName] = useState("");
     const [comboSubtitle, setComboSubtitle] = useState("");
     const [comboDescription, setComboDescription] = useState("");
 
-    const [comboBadge, setComboBadge] = useState("Best Deal");
+    const [comboBadge, setComboBadge] = useState<ComboBadge>(
+        ComboBadge.BEST_DEAL
+    );
 
     const [featured, setFeatured] = useState(false);
 
-    // ==========================================
     // PRICING
-    // ==========================================
-
     const [pricingMode, setPricingMode] =
         useState<PricingMode>("fixed");
 
@@ -151,24 +117,17 @@ export default function AdminComboPacksPanel() {
     const [discountPercentage, setDiscountPercentage] =
         useState("10");
 
-    // ==========================================
-    // AVAILABILITY
-    // ==========================================
 
+    // AVAILABILITY
     const [startDate, setStartDate] = useState("");
     const [endDate, setEndDate] = useState("");
 
-    // ==========================================
     // UI
-    // ==========================================
-
     const [showCustomerPreview, setShowCustomerPreview] =
         useState(false);
 
-    // ==========================================
-    // SCATTER STYLES
-    // ==========================================
 
+    // SCATTER STYLES
     const generateScatter = useCallback((items: Product[]) => {
         const styles: Record<string, ScatterStyle> = {};
 
@@ -183,10 +142,7 @@ export default function AdminComboPacksPanel() {
         setScatterStyles(styles);
     }, []);
 
-    // ==========================================
     // FETCH PRODUCTS
-    // ==========================================
-
     const fetchProducts = useCallback(
         async (page: number) => {
             try {
@@ -229,10 +185,7 @@ export default function AdminComboPacksPanel() {
         return () => clearTimeout(timeoutId);
     }, [fetchProducts]);
 
-    // ==========================================
     // CALCULATIONS
-    // ==========================================
-
     const totalQuantity = useMemo(
         () =>
             comboItems.reduce(
@@ -319,10 +272,7 @@ export default function AdminComboPacksPanel() {
         });
     }, [products, search]);
 
-    // ==========================================
     // NOTIFICATION
-    // ==========================================
-
     const showNotice = (message: string) => {
         setNotice(message);
 
@@ -331,10 +281,7 @@ export default function AdminComboPacksPanel() {
         }, 3000);
     };
 
-    // ==========================================
     // PRODUCT SELECTION
-    // ==========================================
-
     const addProduct = useCallback((product: Product) => {
         const stock = getProductStock(product);
 
@@ -418,10 +365,7 @@ export default function AdminComboPacksPanel() {
         showNotice("All products removed.");
     };
 
-    // ==========================================
     // DRAG AND DROP
-    // ==========================================
-
     const handleDragStart = (
         event: React.DragEvent<HTMLDivElement>,
         product: Product
@@ -477,10 +421,7 @@ export default function AdminComboPacksPanel() {
         setIsOverBasket(false);
     };
 
-    // ==========================================
     // VALIDATION
-    // ==========================================
-
     const validateCombo = () => {
         if (!comboName.trim()) {
             showNotice("Please enter a combo name.");
@@ -541,10 +482,7 @@ export default function AdminComboPacksPanel() {
         return true;
     };
 
-    // ==========================================
     // CREATE COMBO - CONSOLE ONLY
-    // ==========================================
-
     const handleCreateCombo = () => {
         if (!validateCombo()) return;
 
@@ -557,53 +495,25 @@ export default function AdminComboPacksPanel() {
             badge: comboBadge,
             featured,
 
-            // Product information
+            // Product references
             products: comboItems.map((item, index) => ({
                 productId: item.product.id,
-                name: item.product.name,
-                image: item.product.image,
-
-                sku:
-                    (item.product as ProductDetails).sku ?? "",
-
-                unitPrice: getProductPrice(item.product),
                 quantity: item.quantity,
-
-                subtotal:
-                    getProductPrice(item.product) *
-                    item.quantity,
-
-                availableStock: getProductStock(item.product),
-
                 position: index + 1,
             })),
 
             // Pricing
             pricing: {
                 mode: pricingMode,
-
                 currency: "BDT",
-
                 regularPrice: totalRegularPrice,
-
                 discountPercentage:
                     pricingMode === "percentage"
                         ? Number(discountPercentage)
                         : savingsPercentage,
-
                 comboPrice: finalComboPrice,
-
                 totalSavings,
-
                 savingsPercentage,
-            },
-
-            // Inventory
-            inventory: {
-                stockType: "shared",
-                availableComboQuantity: availableComboStock,
-                totalQuantity,
-                uniqueProducts,
             },
 
             // Availability
@@ -612,50 +522,16 @@ export default function AdminComboPacksPanel() {
                 endDate: endDate || null,
             },
 
-            // Metadata
             status: "draft",
             createdAt: new Date().toISOString(),
-
-            // Preview only
-            isPreviewOnly: true,
         };
 
-        console.group(
-            "%c COMBO PACK DATA ",
-            "background:#84916a;color:white;font-size:14px;font-weight:bold;padding:8px;"
-        );
-
         console.log("Complete Combo Data:", comboData);
-
-        console.log(
-            "Selected Products:",
-            comboData.products
-        );
-
-        console.log(
-            "Pricing Summary:",
-            comboData.pricing
-        );
-
-        console.log(
-            "Inventory Summary:",
-            comboData.inventory
-        );
-
-        console.log(
-            "JSON:",
-            JSON.stringify(comboData, null, 2)
-        );
-
-        console.groupEnd();
 
         showNotice("Combo data generated! Check browser console.");
     };
 
-    // ==========================================
     // PRODUCT CARD
-    // ==========================================
-
     const renderProduct = (product: Product) => {
         const scatter = scatterStyles[product.id] ?? {
             rotation: 0,
@@ -781,16 +657,10 @@ export default function AdminComboPacksPanel() {
         );
     };
 
-    // ==========================================
     // PEEK ITEMS
-    // ==========================================
-
     const peekItems = comboItems.slice(-MAX_PEEK);
     const hiddenCount = comboItems.length - peekItems.length;
 
-    // ==========================================
-    // RENDER
-    // ==========================================
 
     return (
         <div className="relative min-h-screen overflow-hidden bg-[#f7f2e7] px-3 py-6 sm:px-6 lg:px-8 lg:py-8">
@@ -913,7 +783,7 @@ export default function AdminComboPacksPanel() {
                             />
                         </div>
 
-    
+
 
                         <div>
                             <label className={labelClass}>
@@ -934,15 +804,14 @@ export default function AdminComboPacksPanel() {
                             </label>
                             <select
                                 value={comboBadge}
-                                onChange={(e) => setComboBadge(e.target.value)}
+                                onChange={(e) => setComboBadge(e.target.value as ComboBadge)}
                                 className={inputClass}
                             >
-                                <option>Best Deal</option>
-                                <option>New Arrival</option>
-                                <option>Special Offer</option>
-                                <option>Limited Edition</option>
-                                <option>Trending</option>
-                                <option>Gift Set</option>
+                                {Object.values(ComboBadge).map((badge) => (
+                                    <option key={badge} value={badge}>
+                                        {badge}
+                                    </option>
+                                ))}
                             </select>
                         </div>
 
