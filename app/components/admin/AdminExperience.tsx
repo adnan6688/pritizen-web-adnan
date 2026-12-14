@@ -32,21 +32,23 @@ import { normalizeUserRole } from "@/app/utils/authRole";
 import { isAdminSection, type AdminSection } from "./types";
 
 import ComboPackPage from "@/app/(dashboard)/combo-pack/page";
+import AdminComboPacksTable from "@/app/(dashboard)/AdminComboPacksTable/page";
 
 const navigation: {
   id: AdminSection;
   label: string;
   icon: LucideIcon;
 }[] = [
-  { id: "overview", label: "Overview", icon: LayoutDashboard },
-  { id: "products", label: "Products & stock", icon: PackageSearch },
-  { id: "categories", label: "Categories", icon: FolderTree },
-  { id: "orders", label: "Customer orders", icon: ClipboardList },
-  { id: "customers", label: "Customers", icon: UsersRound },
-  { id: "comboPacks", label: "Combo Pack", icon: UserRound },
-  { id: "users", label: "Users & access", icon: ShieldCheck },
-  { id: "reviews", label: "Review approval", icon: Star },
-];
+    { id: "overview", label: "Overview", icon: LayoutDashboard },
+    { id: "products", label: "Products & stock", icon: PackageSearch },
+    { id: "categories", label: "Categories", icon: FolderTree },
+    { id: "orders", label: "Customer orders", icon: ClipboardList },
+    { id: "customers", label: "Customers", icon: UsersRound },
+    { id: "comboPacks", label: "Combo Pack", icon: UserRound },
+    { id: "users", label: "Users & access", icon: ShieldCheck },
+    { id: "reviews", label: "Review approval", icon: Star },
+    { id: "combopackslist", label: "Combo pack List", icon: Star },
+  ];
 
 export default function AdminExperience({
   initialSection = "overview",
@@ -143,10 +145,9 @@ export default function AdminExperience({
         className={`
           fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px]
           transition-opacity duration-300 lg:hidden
-          ${
-            mobileSidebarExpanded
-              ? "visible opacity-100"
-              : "invisible pointer-events-none opacity-0"
+          ${mobileSidebarExpanded
+            ? "visible opacity-100"
+            : "invisible pointer-events-none opacity-0"
           }
         `}
         onClick={() => setMobileSidebarExpanded(false)}
@@ -170,10 +171,9 @@ export default function AdminExperience({
           bg-[#25301f] p-3 text-white
           shadow-[0_20px_70px_rgba(0,0,0,0.25)]
           transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]
-          ${
-            mobileSidebarExpanded
-              ? "translate-x-0"
-              : "-translate-x-full"
+          ${mobileSidebarExpanded
+            ? "translate-x-0"
+            : "-translate-x-full"
           }
           lg:sticky lg:top-0 lg:h-screen lg:w-[250px]
           lg:max-w-none lg:translate-x-0 lg:shadow-none
@@ -232,10 +232,9 @@ export default function AdminExperience({
                     text-left text-sm font-bold
                     transition-all duration-200
                     active:scale-[0.98]
-                    ${
-                      isActive
-                        ? "bg-[#84916a] text-white shadow-md shadow-black/10"
-                        : "text-white/70 hover:bg-white/10 hover:text-white"
+                    ${isActive
+                      ? "bg-[#84916a] text-white shadow-md shadow-black/10"
+                      : "text-white/70 hover:bg-white/10 hover:text-white"
                     }
                   `}
                 >
@@ -244,10 +243,9 @@ export default function AdminExperience({
                     className={`
                       grid size-8 shrink-0 place-items-center
                       rounded-lg transition-colors duration-200
-                      ${
-                        isActive
-                          ? "bg-white/15"
-                          : "bg-white/5 group-hover:bg-white/10"
+                      ${isActive
+                        ? "bg-white/15"
+                        : "bg-white/5 group-hover:bg-white/10"
                       }
                     `}
                   >
@@ -312,6 +310,10 @@ export default function AdminExperience({
 
             {section === "comboPacks" && (
               <ComboPackPage />
+            )}
+
+            {section === "combopackslist" && (
+              <AdminComboPacksTable></AdminComboPacksTable>
             )}
 
             {section === "users" &&

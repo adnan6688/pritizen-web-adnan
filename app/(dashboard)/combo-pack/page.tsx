@@ -52,6 +52,7 @@ import {
 } from "@/app/server/services/combopack/combopacktype";
 import { formatPrice, getProductPrice, getProductStock } from "@/app/server/services/combopack/combopack.utils";
 import { getAllCategories } from "@/app/server/services/category/categoriesaction";
+import { createComboPack } from "@/app/server/services/combopack/combopackfirebaseactions";
 
 const PAGE_SIZE = 30;
 const MAX_PEEK = 7;
@@ -277,8 +278,7 @@ export default function AdminComboPacksPanel() {
             const data = product as ProductDetails;
 
             return (
-                product.name.toLowerCase().includes(term) ||
-                String(data.sku ?? "").toLowerCase().includes(term)
+                product.name.toLowerCase().includes(term)
             );
         });
     }, [products, search]);
@@ -433,14 +433,36 @@ export default function AdminComboPacksPanel() {
     };
 
     // VALIDATION
+
     const validateCombo = () => {
         if (!comboName.trim()) {
             showNotice("Please enter a combo name.");
             return false;
         }
 
+        if (!comboSubtitle.trim()) {
+            showNotice("Please enter a combo subtitle.");
+            return false;
+        }
+
+
+        if (!comboStatus) {
+            showNotice("Please select combo status.");
+            return false;
+        }
+
         if (comboItems.length === 0) {
             showNotice("Please select at least one product.");
+            return false;
+        }
+
+        if (!startDate) {
+            showNotice("Please select offer start date.");
+            return false;
+        }
+
+        if (!endDate) {
+            showNotice("Please select offer end date.");
             return false;
         }
 
@@ -485,7 +507,7 @@ export default function AdminComboPacksPanel() {
             return false;
         }
 
-        if (startDate && endDate && endDate < startDate) {
+        if (endDate < startDate) {
             showNotice("End date cannot be before start date.");
             return false;
         }
@@ -494,53 +516,89 @@ export default function AdminComboPacksPanel() {
     };
 
     // CREATE COMBO - CONSOLE ONLY
-    const handleCreateCombo = () => {
+
+    const handleCreateCombo = async () => {
         if (!validateCombo()) return;
 
-        const comboData = {
-            // Basic information
-            name: comboName.trim(),
-            subtitle: comboSubtitle.trim(),
-            description: comboDescription.trim(),
-            categroy: selectedCategoryId,
-            comboStatus: comboStatus,
-            badge: comboBadge,
-            // createdBy : user
-            featured,
+        try {
+            setLoading(true);
 
-            // Product references
-            products: comboItems.map((item, index) => ({
-                productId: item.product.id,
-                quantity: item.quantity,
-                position: index + 1,
-            })),
+            const comboData = {
+                name: comboName.trim(),
+                subtitle: comboSubtitle.trim(),
+                description: comboDescription.trim(),
 
-            // Pricing
-            pricing: {
-                mode: pricingMode,
-                currency: "BDT",
-                regularPrice: totalRegularPrice,
-                discountPercentage:
-                    pricingMode === "percentage"
-                        ? Number(discountPercentage)
-                        : savingsPercentage,
-                comboPrice: finalComboPrice,
-                totalSavings,
-                savingsPercentage,
-            },
+                // Category
+                categoryId: selectedCategoryId,
 
-            // Availability
-            availability: {
-                startDate: startDate || null,
-                endDate: endDate || null,
-            },
-            createdAt: new Date().toISOString(),
-        };
+                // Status and badge
+                comboStatus,
+                badge: comboBadge,
+                featured,
 
-        console.log("Complete Combo Data:", comboData);
+                // Product references
+                products: comboItems.map((item, index) => ({
+                    productId: item.product.id,
+                    quantity: item.quantity,
+                    position: index + 1,
+                })),
 
-        showNotice("Combo data generated! Check browser console.");
+                // Pricing
+                pricing: {
+                    mode: pricingMode,
+                    currency: "BDT" as const,
+                    regularPrice: totalRegularPrice,
+                    discountPercentage:
+                        pricingMode === "percentage"
+                            ? Math.ceil(Number(discountPercentage))
+                            : Math.ceil(savingsPercentage),
+                    comboPrice: finalComboPrice,
+                    totalSavings: Math.ceil(totalSavings),
+                    savingsPercentage: Math.ceil(savingsPercentage),
+                },
+
+                // Availability
+                availability: {
+                    startDate,
+                    endDate,
+                },
+            };
+
+            // Save to Firestore
+            const comboId = await createComboPack(comboData);
+
+            console.log("Created Combo Pack ID:", comboId);
+
+            showNotice("Combo Pack created successfully!");
+
+            // Reset form after successful creation
+            setComboName("");
+            setComboSubtitle("");
+            setComboDescription("");
+            setSelectedCategoryId("");
+            setComboBadge(ComboBadge.BEST_DEAL);
+            setComboStatus(ComboPackStatus.ACTIVE);
+            setFeatured(false);
+            setComboItems([]);
+            setComboPrice("");
+            setDiscountPercentage("10");
+            setPricingMode("fixed");
+            setStartDate("");
+            setEndDate("");
+
+        } catch (error) {
+            console.error("COMBO CREATE ERROR:", error);
+
+            showNotice(
+                error instanceof Error
+                    ? error.message
+                    : "Failed to create Combo Pack."
+            );
+        } finally {
+            setLoading(false);
+        }
     };
+
 
     // PRODUCT CARD
     const renderProduct = (product: Product) => {
@@ -841,7 +899,7 @@ export default function AdminComboPacksPanel() {
                             {/* Category */}
                             <div className="min-w-0">
                                 <label className={labelClass}>
-                                    Combo Category <span className="text-red-500">*</span>
+                                    Combo Category
                                 </label>
 
                                 <select
@@ -849,7 +907,7 @@ export default function AdminComboPacksPanel() {
                                     onChange={(e) => setSelectedCategoryId(e.target.value)}
                                     className={`${inputClass} w-full`}
                                     disabled={categoriesLoading}
-                                    required
+
                                 >
                                     <option value="">
                                         {categoriesLoading
@@ -999,7 +1057,7 @@ export default function AdminComboPacksPanel() {
                                 <input
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
-                                    placeholder="Search product by name or SKU..."
+                                    placeholder="Search product by name or ..."
                                     className={`${inputClass} pl-11`}
                                 />
                             </div>
@@ -1539,6 +1597,7 @@ export default function AdminComboPacksPanel() {
                             <input
                                 type="date"
                                 value={startDate}
+                                required
                                 onChange={(e) => setStartDate(e.target.value)}
                                 className={inputClass}
                             />
@@ -1552,6 +1611,7 @@ export default function AdminComboPacksPanel() {
                                 type="date"
                                 min={startDate || undefined}
                                 value={endDate}
+                                required
                                 onChange={(e) => setEndDate(e.target.value)}
                                 className={inputClass}
                             />
@@ -1759,7 +1819,13 @@ export default function AdminComboPacksPanel() {
                             <button
                                 type="button"
                                 onClick={handleCreateCombo}
-                                disabled={comboItems.length === 0}
+                                disabled={
+                                    comboItems.length === 0 ||
+                                    !comboName.trim() ||
+                                    !comboSubtitle.trim() ||
+                                    !startDate ||
+                                    !endDate
+                                }
                                 className="
                                     group relative flex w-full items-center
                                     justify-center gap-2 overflow-hidden rounded-2xl
