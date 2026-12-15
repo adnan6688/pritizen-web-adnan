@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
 "use client";
@@ -24,8 +25,6 @@ import {
     ShoppingBag,
     BadgePercent,
     Clock3,
-    CheckCircle2,
-    XCircle,
     PackageOpen,
     AlertCircle,
     ChevronRight,
@@ -36,8 +35,9 @@ import {
 import { doc, getDoc } from "firebase/firestore";
 
 import { getAllComboPacks } from "@/app/server/services/combopack/combopackfirebaseactions";
-import type { ComboPack } from "@/app/server/services/combopack/combopacktype";
+import { ComboPack, ComboPackStatus, ComboProductInfo } from "@/app/server/services/combopack/combopacktype";
 import { db } from "@/app/server/firebase/config";
+import Image from "next/image";
 
 /* -------------------------------------------------------------------------- */
 /* Types                                                                      */
@@ -48,25 +48,12 @@ type Props = {
     onEdit?: (combo: ComboPack) => void;
 };
 
-type ProductInfo = {
-    id: string;
-    title: string;
-    image: string;
-    description: string;
-    price: number;
-    sku: string;
-    categoryId: string;
-    categoryName: string;
-    stock: number | null;
-    error?: boolean;
-};
 
 type CategoryInfo = {
     id: string;
     name: string;
 };
 
-type StatusFilter = "all" | "active" | "inactive";
 
 const PAGE_SIZE = 10;
 const NOT_AVAILABLE = "Not available";
@@ -157,7 +144,7 @@ const getComboCategoryId = (combo: ComboPack): string =>
 /* -------------------------------------------------------------------------- */
 
 const categoryCache = new Map<string, CategoryInfo | null>();
-const productCache = new Map<string, ProductInfo>();
+const productCache = new Map<string, ComboProductInfo>();
 
 async function fetchCategory(categoryId: string): Promise<CategoryInfo | null> {
     if (!categoryId) return null;
@@ -184,7 +171,7 @@ async function fetchCategory(categoryId: string): Promise<CategoryInfo | null> {
     }
 }
 
-const failedProduct = (id: string, title: string): ProductInfo => ({
+const failedProduct = (id: string, title: string): ComboProductInfo => ({
     id,
     title,
     image: "",
@@ -197,7 +184,7 @@ const failedProduct = (id: string, title: string): ProductInfo => ({
     error: true,
 });
 
-async function fetchProduct(productId: string): Promise<ProductInfo> {
+async function fetchProduct(productId: string): Promise<ComboProductInfo> {
     if (productCache.has(productId)) return productCache.get(productId)!;
 
     try {
@@ -211,7 +198,7 @@ async function fetchProduct(productId: string): Promise<ProductInfo> {
         const categoryId = data.categoryId || data.category || "";
         const category = categoryId ? await fetchCategory(categoryId) : null;
 
-        const product: ProductInfo = {
+        const product: ComboProductInfo = {
             id: snapshot.id,
             title: getProductTitle(data),
             image: getProductImage(data),
@@ -237,6 +224,18 @@ async function fetchProduct(productId: string): Promise<ProductInfo> {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Design tokens                                                              */
+/* -------------------------------------------------------------------------- */
+
+// Brand pink: #E62E77  ·  Ink (text): #2b2430  ·  Page: #faf7f8
+const focusRing =
+    "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#E62E77]/25";
+
+const primaryButton = `inline-flex items-center justify-center gap-2 rounded-xl bg-[#E62E77] px-5 text-sm font-semibold text-white transition hover:bg-[#cc1f64] active:scale-[0.98] ${focusRing}`;
+
+const secondaryButton = `inline-flex items-center justify-center gap-2 rounded-xl border border-gray-200 bg-white px-4 text-sm font-semibold text-[#2b2430] transition hover:border-[#E62E77] hover:text-[#E62E77] disabled:opacity-50 ${focusRing}`;
+
+/* -------------------------------------------------------------------------- */
 /* Small UI pieces                                                            */
 /* -------------------------------------------------------------------------- */
 
@@ -245,14 +244,14 @@ function StatusBadge({ status }: { status: string }) {
 
     return (
         <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
-                active ? "bg-emerald-50 text-emerald-700" : "bg-gray-100 text-gray-500"
-            }`}
+            className={`inline-flex items-center gap-1.5 text-xs font-semibold ${active ? "text-emerald-700" : "text-gray-500"
+                }`}
         >
             <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                    active ? "bg-emerald-500" : "bg-gray-400"
-                }`}
+                className={`h-2 w-2 rounded-full ${active
+                    ? "bg-emerald-500 ring-4 ring-emerald-500/15"
+                    : "bg-gray-300 ring-4 ring-gray-300/30"
+                    }`}
             />
             {active ? "Active" : "Inactive"}
         </span>
@@ -261,10 +260,30 @@ function StatusBadge({ status }: { status: string }) {
 
 function BadgeChip({ children }: { children: React.ReactNode }) {
     return (
-        <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-[#FFF1F6] px-2.5 py-1 text-xs font-semibold text-[#E62E77]">
-            <Tag size={12} className="shrink-0" />
+        <span className="inline-flex max-w-full items-center gap-1 rounded-md bg-[#E62E77]/10 px-2 py-0.5 text-xs font-semibold text-[#c71f62]">
+            <Tag size={11} className="shrink-0" />
             <span className="truncate">{children}</span>
         </span>
+    );
+}
+
+function ComboAvatar({
+    name,
+    size = "md",
+}: {
+    name?: string;
+    size?: "md" | "lg";
+}) {
+    return (
+        <div
+            className={`flex shrink-0 items-center justify-center bg-gradient-to-br from-[#E62E77] to-[#ff7aa8] font-bold text-white shadow-[0_4px_12px_rgba(230,46,119,0.25)] ${size === "lg"
+                ? "h-14 w-14 rounded-2xl text-lg"
+                : "h-11 w-11 rounded-xl text-sm"
+                }`}
+            aria-hidden="true"
+        >
+            {getInitials(name)}
+        </div>
     );
 }
 
@@ -278,7 +297,7 @@ function DetailItem({
     return (
         <div className="min-w-0">
             <p className="mb-0.5 text-xs text-gray-400">{label}</p>
-            <div className="break-words text-sm font-semibold text-[#414a37]">
+            <div className="break-words text-sm font-semibold text-[#2b2430]">
                 {value}
             </div>
         </div>
@@ -296,7 +315,7 @@ function SectionTitle({
 }) {
     return (
         <div className="mb-3 flex items-center justify-between gap-3">
-            <h3 className="flex items-center gap-2 text-sm font-bold text-[#414a37]">
+            <h3 className="flex items-center gap-2 text-sm font-bold text-[#2b2430]">
                 <span className="text-[#E62E77]">{icon}</span>
                 {children}
             </h3>
@@ -304,9 +323,6 @@ function SectionTitle({
         </div>
     );
 }
-
-const focusRing =
-    "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#E62E77]/20";
 
 function IconButton({
     label,
@@ -325,11 +341,10 @@ function IconButton({
             title={label}
             aria-label={label}
             onClick={onClick}
-            className={`flex h-9 w-9 items-center justify-center rounded-xl border transition ${focusRing} ${
-                tone === "brand"
-                    ? "border-[#f5dce6] bg-[#FFF1F6] text-[#E62E77] hover:bg-[#E62E77] hover:text-white"
-                    : "border-gray-200 bg-white text-gray-500 hover:border-[#E62E77] hover:bg-[#FFF1F6] hover:text-[#E62E77]"
-            }`}
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition ${focusRing} ${tone === "brand"
+                ? "bg-[#E62E77]/10 text-[#E62E77] hover:bg-[#E62E77] hover:text-white"
+                : "text-gray-500 hover:bg-gray-100 hover:text-[#2b2430]"
+                }`}
         >
             {children}
         </button>
@@ -339,40 +354,21 @@ function IconButton({
 function Skeleton() {
     return (
         <div className="motion-safe:animate-pulse" aria-hidden="true">
-            <div className="hidden space-y-1 lg:block">
-                {Array.from({ length: 6 }).map((_, i) => (
-                    <div
-                        key={i}
-                        className="flex items-center gap-4 border-b border-gray-100 px-4 py-4 last:border-0"
-                    >
-                        <div className="h-11 w-11 rounded-xl bg-gray-200" />
-                        <div className="flex-1 space-y-2">
-                            <div className="h-3 w-40 rounded bg-gray-200" />
-                            <div className="h-2.5 w-28 rounded bg-gray-100" />
-                        </div>
-                        <div className="h-4 w-24 rounded bg-gray-200" />
-                        <div className="h-4 w-12 rounded bg-gray-200" />
-                        <div className="h-4 w-20 rounded bg-gray-200" />
-                        <div className="h-6 w-16 rounded-full bg-gray-200" />
-                        <div className="h-9 w-20 rounded-xl bg-gray-200" />
+            {Array.from({ length: 6 }).map((_, i) => (
+                <div
+                    key={i}
+                    className="flex items-center gap-4 border-b border-gray-100 px-4 py-4 last:border-0"
+                >
+                    <div className="h-11 w-11 rounded-xl bg-gray-200" />
+                    <div className="flex-1 space-y-2">
+                        <div className="h-3 w-40 max-w-full rounded bg-gray-200" />
+                        <div className="h-2.5 w-28 max-w-full rounded bg-gray-100" />
                     </div>
-                ))}
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:hidden">
-                {Array.from({ length: 4 }).map((_, i) => (
-                    <div key={i} className="rounded-2xl border border-gray-100 p-4">
-                        <div className="flex items-center gap-3">
-                            <div className="h-12 w-12 rounded-xl bg-gray-200" />
-                            <div className="flex-1 space-y-2">
-                                <div className="h-3 w-32 rounded bg-gray-200" />
-                                <div className="h-2.5 w-24 rounded bg-gray-100" />
-                            </div>
-                        </div>
-                        <div className="mt-4 h-14 rounded-xl bg-gray-100" />
-                    </div>
-                ))}
-            </div>
+                    <div className="hidden h-4 w-24 rounded bg-gray-200 sm:block" />
+                    <div className="hidden h-4 w-16 rounded bg-gray-200 lg:block" />
+                    <div className="h-4 w-16 rounded bg-gray-200" />
+                </div>
+            ))}
         </div>
     );
 }
@@ -391,24 +387,21 @@ function EmptyState({
     tone?: "brand" | "danger";
 }) {
     return (
-        <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
+        <div className="flex flex-col items-center justify-center px-4 py-20 text-center">
             <div
-                className={`mb-4 flex h-14 w-14 items-center justify-center rounded-2xl ${
-                    tone === "danger"
-                        ? "bg-red-50 text-red-500"
-                        : "bg-[#FFF1F6] text-[#E62E77]"
-                }`}
+                className={`mb-4 flex h-14 w-14 items-center justify-center rounded-2xl ${tone === "danger"
+                    ? "bg-red-50 text-red-500"
+                    : "bg-[#E62E77]/10 text-[#E62E77]"
+                    }`}
             >
                 {icon}
             </div>
-            <h3 className="text-base font-bold text-[#414a37]">{title}</h3>
-            <p className="mt-1 max-w-sm text-sm text-gray-400">{text}</p>
+            <h3 className="text-base font-bold text-[#2b2430]">{title}</h3>
+            <p className="mt-1 max-w-sm text-sm text-gray-500">{text}</p>
             {action && <div className="mt-5">{action}</div>}
         </div>
     );
 }
-
-const primaryButton = `inline-flex items-center justify-center gap-2 rounded-xl bg-[#E62E77] px-5 text-sm font-semibold text-white transition hover:bg-[#CC0166] active:scale-[0.98] ${focusRing}`;
 
 /* -------------------------------------------------------------------------- */
 /* Modal shell (bottom sheet on mobile, centered dialog on larger screens)    */
@@ -429,7 +422,7 @@ function ModalShell({
 }) {
     return (
         <div
-            className={`fixed inset-0 ${zIndex} flex items-end justify-center bg-[#1d1720]/50 backdrop-blur-sm sm:items-center sm:p-5`}
+            className={`fixed inset-0 ${zIndex} flex items-end justify-center bg-[#1d1720]/55 backdrop-blur-sm sm:items-center sm:p-5`}
             onMouseDown={(event) => {
                 if (event.target === event.currentTarget) onClose();
             }}
@@ -438,7 +431,7 @@ function ModalShell({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby={labelledBy}
-                className={`flex max-h-[92vh] w-full ${maxWidth} flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl`}
+                className={`flex max-h-[94vh] w-full ${maxWidth} flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl`}
             >
                 {children}
             </div>
@@ -454,9 +447,11 @@ function ProductDetailsModal({
     product,
     onClose,
 }: {
-    product: ProductInfo;
+    product: ComboProductInfo;
     onClose: () => void;
 }) {
+    const outOfStock = product.stock !== null && product.stock <= 0;
+
     return (
         <ModalShell
             labelledBy="product-modal-title"
@@ -467,7 +462,7 @@ function ProductDetailsModal({
             <div className="flex items-center justify-between gap-3 border-b border-gray-100 px-5 py-4">
                 <h3
                     id="product-modal-title"
-                    className="text-base font-bold text-[#414a37]"
+                    className="text-base font-bold text-[#2b2430]"
                 >
                     Product details
                 </h3>
@@ -476,41 +471,51 @@ function ProductDetailsModal({
                     type="button"
                     onClick={onClose}
                     aria-label="Close product details"
-                    className={`flex h-9 w-9 items-center justify-center rounded-xl bg-gray-100 text-gray-500 transition hover:bg-[#FFF1F6] hover:text-[#E62E77] ${focusRing}`}
+                    className={`flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 transition hover:bg-gray-100 hover:text-[#2b2430] ${focusRing}`}
                 >
                     <X size={18} />
                 </button>
             </div>
 
             <div className="overflow-y-auto p-5">
-                <div className="mb-5 flex justify-center rounded-2xl bg-[#fff8fa] p-3">
+                <div className="mb-5 flex justify-center rounded-2xl bg-[#faf7f8] p-3">
                     {product.image ? (
-                        <img
+                        <Image
                             src={product.image}
                             alt={product.title}
-                            className="h-48 w-full rounded-xl object-contain"
+                            width={500}
+                            height={500}
+                            className="h-52 w-full rounded-xl object-contain"
                         />
                     ) : (
-                        <div className="flex h-48 w-full flex-col items-center justify-center gap-2 text-gray-300">
+                        <div className="flex h-52 w-full flex-col items-center justify-center gap-2 text-gray-300">
                             <ImageIcon size={36} />
                             <span className="text-xs">No product image</span>
                         </div>
                     )}
                 </div>
 
-                <h4 className="text-lg font-bold text-[#414a37]">{product.title}</h4>
+                <h4 className="text-lg font-bold text-[#2b2430]">{product.title}</h4>
 
                 <p className="mt-2 text-sm leading-6 text-gray-500">
                     {product.description || "No description available."}
                 </p>
 
-                <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 rounded-2xl bg-[#fff8fa] p-4">
+                <dl className="mt-5 grid grid-cols-2 gap-x-4 gap-y-4 rounded-2xl bg-[#faf7f8] p-4">
                     <DetailItem label="Price" value={formatPrice(product.price)} />
                     <DetailItem label="Category" value={product.categoryName} />
                     <DetailItem label="SKU" value={product.sku || "—"} />
                     <DetailItem
                         label="Stock"
-                        value={product.stock === null ? "—" : product.stock}
+                        value={
+                            product.stock === null ? (
+                                "—"
+                            ) : outOfStock ? (
+                                <span className="text-red-600">Out of stock</span>
+                            ) : (
+                                `${product.stock} in stock`
+                            )
+                        }
                     />
                 </dl>
 
@@ -539,20 +544,22 @@ function ProductDetailsModal({
 function ComboPackDetailsModal({
     combo,
     onClose,
+    onEdit,
 }: {
     combo: ComboPack;
     onClose: () => void;
+    onEdit?: (combo: ComboPack) => void;
 }) {
-    const [products, setProducts] = useState<ProductInfo[]>([]);
+    const [products, setProducts] = useState<ComboProductInfo[]>([]);
     const [categoryName, setCategoryName] = useState("Loading…");
     const [productsLoading, setProductsLoading] = useState(true);
-    const [selectedProduct, setSelectedProduct] = useState<ProductInfo | null>(
+    const [selectedProduct, setSelectedProduct] = useState<ComboProductInfo | null>(
         null
     );
 
     const closeRef = useRef<HTMLButtonElement>(null);
 
-    // Escape key + lock page scroll + focus the close button
+    // Escape key closes the top-most modal
     useEffect(() => {
         const handleKeyDown = (event: KeyboardEvent) => {
             if (event.key !== "Escape") return;
@@ -564,6 +571,7 @@ function ComboPackDetailsModal({
         return () => document.removeEventListener("keydown", handleKeyDown);
     }, [onClose, selectedProduct]);
 
+    // Lock page scroll + focus the close button
     useEffect(() => {
         const previous = document.body.style.overflow;
         document.body.style.overflow = "hidden";
@@ -625,6 +633,8 @@ function ComboPackDetailsModal({
     );
 
     const pricing = combo.pricing;
+    const hasSavings =
+        (pricing?.regularPrice ?? 0) > (pricing?.comboPrice ?? 0);
 
     return (
         <>
@@ -632,252 +642,268 @@ function ComboPackDetailsModal({
                 labelledBy="combo-modal-title"
                 onClose={onClose}
                 zIndex="z-[100]"
-                maxWidth="max-w-3xl"
+                maxWidth="max-w-4xl"
             >
                 {/* Header */}
-                <div className="flex items-start justify-between gap-4 border-b border-gray-100 bg-[#FFF1F6] px-5 py-4 sm:px-7 sm:py-5">
-                    <div className="flex min-w-0 items-center gap-3">
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-[#E62E77] shadow-sm">
-                            <Package size={24} />
+                <div className="border-b border-gray-100 px-5 pb-4 pt-5 sm:px-7 sm:pt-6">
+                    <div className="flex items-start justify-between gap-4">
+                        <div className="flex min-w-0 items-center gap-4">
+                            <ComboAvatar name={combo.name} size="lg" />
+
+                            <div className="min-w-0">
+                                <h2
+                                    id="combo-modal-title"
+                                    className="truncate text-lg font-bold text-[#2b2430] sm:text-2xl"
+                                >
+                                    {combo.name}
+                                </h2>
+                                <p className="mt-0.5 truncate text-sm text-gray-500">
+                                    {combo.subtitle || "No subtitle"}
+                                </p>
+                            </div>
                         </div>
 
-                        <div className="min-w-0">
-                            <h2
-                                id="combo-modal-title"
-                                className="truncate text-lg font-bold text-[#414a37] sm:text-xl"
-                            >
-                                {combo.name}
-                            </h2>
-                            <p className="mt-0.5 truncate text-sm text-gray-500">
-                                {combo.subtitle || "No subtitle"}
-                            </p>
-                        </div>
+                        <button
+                            ref={closeRef}
+                            type="button"
+                            onClick={onClose}
+                            aria-label="Close combo details"
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-500 transition hover:bg-gray-100 hover:text-[#2b2430] ${focusRing}`}
+                        >
+                            <X size={20} />
+                        </button>
                     </div>
 
-                    <button
-                        ref={closeRef}
-                        type="button"
-                        onClick={onClose}
-                        aria-label="Close combo details"
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-gray-500 transition hover:bg-[#E62E77] hover:text-white ${focusRing}`}
-                    >
-                        <X size={19} />
-                    </button>
-                </div>
-
-                {/* Body */}
-                <div className="space-y-7 overflow-y-auto p-5 sm:p-7">
-                    {/* Status + category */}
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
                         <StatusBadge status={combo.comboStatus} />
 
-                        {combo.badge && <BadgeChip>{combo.badge}</BadgeChip>}
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-600">
+                            <Layers3 size={13} className="text-[#E62E77]" />
+                            {categoryName}
+                        </span>
 
                         {combo.featured && (
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">
+                            <span className="inline-flex items-center gap-1 text-xs font-semibold text-amber-600">
                                 <Star size={13} fill="currentColor" />
                                 Featured
                             </span>
                         )}
 
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-600">
-                            <Layers3 size={13} className="text-[#E62E77]" />
-                            {categoryName}
-                        </span>
+                        {combo.badge && <BadgeChip>{combo.badge}</BadgeChip>}
                     </div>
+                </div>
 
-                    {/* Description */}
-                    <section>
-                        <SectionTitle icon={<PackageOpen size={17} />}>
-                            Description
-                        </SectionTitle>
-                        <p className="whitespace-pre-line text-sm leading-6 text-gray-500">
-                            {combo.description || "No description available."}
-                        </p>
-                    </section>
+                {/* Body */}
+                <div className="overflow-y-auto">
+                    <div className="grid gap-6 p-5 sm:p-7 md:grid-cols-[minmax(0,1fr)_300px] md:gap-8">
+                        {/* Pricing + record info (first on mobile, right column on desktop) */}
+                        <aside className="space-y-4 md:order-last">
+                            <div className="rounded-2xl bg-[#2b2430] p-5 text-white md:sticky md:top-0">
+                                <p className="flex items-center gap-1.5 text-xs font-medium text-white/70">
+                                    <BadgePercent size={14} />
+                                    Combo price
+                                </p>
+                                <p className="mt-1.5 text-3xl font-bold tracking-tight">
+                                    {formatPrice(pricing?.comboPrice, pricing?.currency)}
+                                </p>
 
-                    {/* Pricing */}
-                    <section>
-                        <SectionTitle icon={<BadgePercent size={17} />}>
-                            Pricing
-                        </SectionTitle>
-
-                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                            {[
-                                {
-                                    label: "Regular price",
-                                    value: formatPrice(pricing?.regularPrice, pricing?.currency),
-                                    strong: false,
-                                },
-                                {
-                                    label: "Combo price",
-                                    value: formatPrice(pricing?.comboPrice, pricing?.currency),
-                                    strong: true,
-                                },
-                                {
-                                    label: "Total savings",
-                                    value: formatPrice(pricing?.totalSavings, pricing?.currency),
-                                    strong: false,
-                                },
-                                {
-                                    label: "Discount",
-                                    value: `${pricing?.discountPercentage ?? 0}%`,
-                                    strong: false,
-                                },
-                            ].map((item) => (
-                                <div
-                                    key={item.label}
-                                    className={`rounded-2xl p-3.5 ${
-                                        item.strong
-                                            ? "bg-[#FFF1F6] ring-1 ring-[#f5dce6]"
-                                            : "bg-[#f9f8f6]"
-                                    }`}
-                                >
-                                    <p className="text-xs text-gray-400">{item.label}</p>
-                                    <p
-                                        className={`mt-1.5 break-words text-sm font-bold sm:text-base ${
-                                            item.strong ? "text-[#E62E77]" : "text-[#414a37]"
-                                        }`}
-                                    >
-                                        {item.value}
-                                    </p>
+                                <div className="mt-2 flex flex-wrap items-center gap-2">
+                                    {hasSavings && (
+                                        <span className="text-sm text-white/60 line-through">
+                                            {formatPrice(pricing?.regularPrice, pricing?.currency)}
+                                        </span>
+                                    )}
+                                    <span className="rounded-md bg-[#E62E77] px-2 py-0.5 text-xs font-bold text-white">
+                                        Save {pricing?.discountPercentage ?? 0}%
+                                    </span>
                                 </div>
-                            ))}
-                        </div>
-                    </section>
 
-                    {/* Included products */}
-                    <section>
-                        <SectionTitle
-                            icon={<ShoppingBag size={17} />}
-                            aside={
-                                <span className="rounded-full bg-[#FFF1F6] px-2.5 py-1 text-xs font-bold text-[#E62E77]">
-                                    {combo.products?.length ?? 0} products
-                                </span>
-                            }
-                        >
-                            Included products
-                        </SectionTitle>
+                                <dl className="mt-5 space-y-3 border-t border-dashed border-white/25 pt-4 text-sm">
+                                    <div className="flex items-center justify-between gap-3">
+                                        <dt className="text-white/70">Regular price</dt>
+                                        <dd className="font-semibold">
+                                            {formatPrice(pricing?.regularPrice, pricing?.currency)}
+                                        </dd>
+                                    </div>
+                                    <div className="flex items-center justify-between gap-3">
+                                        <dt className="text-white/70">Customer saves</dt>
+                                        <dd className="font-semibold text-[#ff9dbf]">
+                                            {formatPrice(pricing?.totalSavings, pricing?.currency)}
+                                        </dd>
+                                    </div>
+                                </dl>
+                            </div>
 
-                        {productsLoading ? (
-                            <div className="space-y-3 motion-safe:animate-pulse">
-                                {Array.from({ length: combo.products?.length || 2 }).map(
-                                    (_, i) => (
-                                        <div
-                                            key={i}
-                                            className="flex items-center gap-3 rounded-2xl border border-gray-100 p-3"
-                                        >
-                                            <div className="h-16 w-16 rounded-xl bg-gray-200" />
-                                            <div className="flex-1 space-y-2">
-                                                <div className="h-3 w-36 rounded bg-gray-200" />
-                                                <div className="h-3 w-24 rounded bg-gray-100" />
+                            <div className="rounded-2xl bg-[#faf7f8] p-4">
+                                <SectionTitle icon={<Clock3 size={16} />}>
+                                    Record information
+                                </SectionTitle>
+
+                                <div className="grid grid-cols-2 gap-4">
+                                    <DetailItem
+                                        label="Created by"
+                                        value={combo.createdByName || "Admin"}
+                                    />
+                                    <DetailItem
+                                        label="Created on"
+                                        value={formatDate(combo.createdAt)}
+                                    />
+                                    <DetailItem
+                                        label="Updated by"
+                                        value={combo.updatedByName || "—"}
+                                    />
+                                    <DetailItem
+                                        label="Updated on"
+                                        value={formatDate(combo.updatedAt)}
+                                    />
+                                </div>
+                            </div>
+                        </aside>
+
+                        {/* Main column */}
+                        <div className="min-w-0 space-y-8">
+                            <section>
+                                <SectionTitle icon={<PackageOpen size={17} />}>
+                                    Description
+                                </SectionTitle>
+                                <p className="whitespace-pre-line text-sm leading-6 text-gray-600">
+                                    {combo.description || "No description available."}
+                                </p>
+                            </section>
+
+                            <section>
+                                <SectionTitle
+                                    icon={<ShoppingBag size={17} />}
+                                    aside={
+                                        <span className="text-xs font-semibold text-gray-500">
+                                            {combo.products?.length ?? 0}{" "}
+                                            {(combo.products?.length ?? 0) === 1
+                                                ? "product"
+                                                : "products"}
+                                        </span>
+                                    }
+                                >
+                                    Included products
+                                </SectionTitle>
+
+                                {productsLoading ? (
+                                    <div className="divide-y divide-gray-100 motion-safe:animate-pulse">
+                                        {Array.from({
+                                            length: combo.products?.length || 2,
+                                        }).map((_, i) => (
+                                            <div key={i} className="flex items-center gap-3 py-3">
+                                                <div className="h-14 w-14 rounded-xl bg-gray-200" />
+                                                <div className="flex-1 space-y-2">
+                                                    <div className="h-3 w-36 max-w-full rounded bg-gray-200" />
+                                                    <div className="h-3 w-24 rounded bg-gray-100" />
+                                                </div>
                                             </div>
-                                        </div>
-                                    )
+                                        ))}
+                                    </div>
+                                ) : orderedProducts.length ? (
+                                    <ul className="divide-y divide-gray-100 rounded-2xl border border-gray-100">
+                                        {orderedProducts.map(({ product, quantity }, index) => (
+                                            <li
+                                                key={`${product.id}-${index}`}
+                                                className="flex items-center gap-3 p-3"
+                                            >
+                                                <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#faf7f8]">
+                                                    {product.image ? (
+                                                        <Image
+                                                            src={product.image}
+                                                            alt={product.title}
+                                                            width={500}
+                                                            height={500}
+                                                            className="h-full w-full object-cover"
+                                                        />
+                                                    ) : (
+                                                        <ImageIcon size={22} className="text-gray-300" />
+                                                    )}
+                                                </div>
+
+                                                <div className="min-w-0 flex-1">
+                                                    <p className="truncate text-sm font-semibold text-[#2b2430]">
+                                                        {product.title}
+                                                    </p>
+                                                    <p className="mt-0.5 truncate text-xs text-gray-400">
+                                                        {product.categoryName}
+                                                    </p>
+                                                    <p className="mt-1 text-xs text-gray-500">
+                                                        {formatPrice(product.price)} × {quantity}
+                                                    </p>
+                                                </div>
+
+                                                <div className="hidden text-right sm:block">
+                                                    <p className="text-sm font-bold text-[#2b2430]">
+                                                        {formatPrice(product.price * quantity)}
+                                                    </p>
+                                                </div>
+
+                                                <IconButton
+                                                    label={`View details for ${product.title}`}
+                                                    tone="brand"
+                                                    onClick={() => setSelectedProduct(product)}
+                                                >
+                                                    <Eye size={16} />
+                                                </IconButton>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                ) : (
+                                    <p className="rounded-xl bg-gray-50 p-4 text-center text-sm text-gray-400">
+                                        No products added to this combo.
+                                    </p>
                                 )}
-                            </div>
-                        ) : orderedProducts.length ? (
-                            <ul className="space-y-3">
-                                {orderedProducts.map(({ product, quantity }, index) => (
-                                    <li
-                                        key={`${product.id}-${index}`}
-                                        className="flex items-center gap-3 rounded-2xl border border-gray-100 p-3 transition hover:border-[#f3c9d9]"
-                                    >
-                                        <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#fff8fa]">
-                                            {product.image ? (
-                                                <img
-                                                    src={product.image}
-                                                    alt={product.title}
-                                                    className="h-full w-full object-cover"
-                                                />
-                                            ) : (
-                                                <ImageIcon size={24} className="text-gray-300" />
-                                            )}
-                                        </div>
+                            </section>
 
-                                        <div className="min-w-0 flex-1">
-                                            <p className="truncate text-sm font-bold text-[#414a37]">
-                                                {product.title}
-                                            </p>
-                                            <p className="mt-0.5 truncate text-xs text-gray-400">
-                                                {product.categoryName}
-                                            </p>
-                                            <p className="mt-1 text-xs">
-                                                <span className="font-semibold text-[#E62E77]">
-                                                    {formatPrice(product.price)}
-                                                </span>
-                                                <span className="text-gray-400">
-                                                    {" "}
-                                                    × {quantity}
-                                                </span>
-                                            </p>
-                                        </div>
+                            <section>
+                                <SectionTitle icon={<CalendarDays size={17} />}>
+                                    Availability
+                                </SectionTitle>
 
-                                        <button
-                                            type="button"
-                                            onClick={() => setSelectedProduct(product)}
-                                            aria-label={`View details for ${product.title}`}
-                                            className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#FFF1F6] px-3 text-xs font-semibold text-[#E62E77] transition hover:bg-[#E62E77] hover:text-white ${focusRing}`}
-                                        >
-                                            <Eye size={14} />
-                                            <span className="hidden sm:inline">Details</span>
-                                        </button>
-                                    </li>
-                                ))}
-                            </ul>
-                        ) : (
-                            <p className="rounded-xl bg-gray-50 p-4 text-center text-sm text-gray-400">
-                                No products added to this combo.
-                            </p>
-                        )}
-                    </section>
-
-                    {/* Availability */}
-                    <section>
-                        <SectionTitle icon={<CalendarDays size={17} />}>
-                            Availability
-                        </SectionTitle>
-
-                        <div className="grid grid-cols-2 gap-3">
-                            <div className="rounded-2xl border border-gray-100 p-4">
-                                <DetailItem
-                                    label="Start date"
-                                    value={formatDate(combo.availability?.startDate)}
-                                />
-                            </div>
-                            <div className="rounded-2xl border border-gray-100 p-4">
-                                <DetailItem
-                                    label="End date"
-                                    value={formatDate(combo.availability?.endDate)}
-                                />
-                            </div>
+                                <div className="flex items-center gap-4 rounded-2xl border border-gray-100 p-4">
+                                    <div className="flex-1">
+                                        <DetailItem
+                                            label="Starts"
+                                            value={formatDate(combo.availability?.startDate)}
+                                        />
+                                    </div>
+                                    <ChevronRight size={18} className="shrink-0 text-gray-300" />
+                                    <div className="flex-1">
+                                        <DetailItem
+                                            label="Ends"
+                                            value={formatDate(combo.availability?.endDate)}
+                                        />
+                                    </div>
+                                </div>
+                            </section>
                         </div>
-                    </section>
-
-                    {/* Record info */}
-                    <section className="rounded-2xl bg-[#f8f8f5] p-4">
-                        <SectionTitle icon={<Clock3 size={16} />}>
-                            Record information
-                        </SectionTitle>
-
-                        <div className="grid grid-cols-2 gap-4">
-                            <DetailItem label="Created by" value={combo.createdByName || "Admin"} />
-                            <DetailItem label="Created on" value={formatDate(combo.createdAt)} />
-                            <DetailItem label="Updated by" value={combo.updatedByName || "—"} />
-                            <DetailItem label="Updated on" value={formatDate(combo.updatedAt)} />
-                        </div>
-                    </section>
+                    </div>
                 </div>
 
                 {/* Footer */}
-                <div className="flex justify-end border-t border-gray-100 bg-white px-5 py-4 sm:px-7">
+                <div className="flex flex-col-reverse gap-2 border-t border-gray-100 bg-white px-5 py-4 sm:flex-row sm:justify-end sm:px-7">
                     <button
                         type="button"
                         onClick={onClose}
-                        className={`${primaryButton} h-11 w-full sm:w-auto`}
+                        className={`${secondaryButton} h-11`}
                     >
                         Close
                     </button>
+
+                    {onEdit && (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                onClose();
+                                onEdit(combo);
+                            }}
+                            className={`${primaryButton} h-11`}
+                        >
+                            <Pencil size={15} />
+                            Edit combo
+                        </button>
+                    )}
                 </div>
             </ModalShell>
 
@@ -888,6 +914,43 @@ function ComboPackDetailsModal({
                 />
             )}
         </>
+    );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Price cell (shared by table + mobile list)                                 */
+/* -------------------------------------------------------------------------- */
+
+function PriceCell({
+    combo,
+    align = "left",
+}: {
+    combo: ComboPack;
+    align?: "left" | "right";
+}) {
+    const pricing = combo.pricing;
+    const hasSavings =
+        (pricing?.regularPrice ?? 0) > (pricing?.comboPrice ?? 0);
+
+    return (
+        <div className={align === "right" ? "text-right" : ""}>
+            <p className="whitespace-nowrap text-sm font-bold text-[#2b2430]">
+                {formatPrice(pricing?.comboPrice, pricing?.currency)}
+            </p>
+            <p
+                className={`mt-0.5 flex items-center gap-1.5 text-xs ${align === "right" ? "justify-end" : ""
+                    }`}
+            >
+                {hasSavings && (
+                    <span className="whitespace-nowrap text-gray-400 line-through">
+                        {formatPrice(pricing?.regularPrice, pricing?.currency)}
+                    </span>
+                )}
+                <span className="whitespace-nowrap font-semibold text-emerald-600">
+                    -{pricing?.discountPercentage ?? 0}%
+                </span>
+            </p>
+        </div>
     );
 }
 
@@ -904,7 +967,9 @@ export default function AdminComboPacksTable({ onCreate, onEdit }: Props) {
 
     // Filters
     const [query, setQuery] = useState("");
-    const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+    const [statusFilter, setStatusFilter] = useState<ComboPackStatus>(
+        ComboPackStatus.ALL
+    );
     const [categoryFilter, setCategoryFilter] = useState("all");
     const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
@@ -930,7 +995,9 @@ export default function AdminComboPacksTable({ onCreate, onEdit }: Props) {
             setCategoryMap(Object.fromEntries(categoryResults));
         } catch (err) {
             console.error("Failed to load combo packs:", err);
-            setError("We couldn't load your combo packs. Check your connection and try again.");
+            setError(
+                "We couldn't load your combo packs. Check your connection and try again."
+            );
         } finally {
             setLoading(false);
         }
@@ -970,7 +1037,10 @@ export default function AdminComboPacksTable({ onCreate, onEdit }: Props) {
                 return false;
             }
 
-            if (categoryFilter !== "all" && getComboCategoryId(combo) !== categoryFilter) {
+            if (
+                categoryFilter !== "all" &&
+                getComboCategoryId(combo) !== categoryFilter
+            ) {
                 return false;
             }
 
@@ -988,25 +1058,32 @@ export default function AdminComboPacksTable({ onCreate, onEdit }: Props) {
 
     const clearFilters = () => {
         setQuery("");
-        setStatusFilter("all");
+        setStatusFilter(ComboPackStatus.ALL);
         setCategoryFilter("all");
     };
 
     const closeDetails = useCallback(() => setSelectedCombo(null), []);
 
-    const inputBase = `h-11 w-full rounded-xl border border-gray-200 bg-white text-sm text-[#414a37] outline-none transition placeholder:text-gray-400 focus:border-[#E62E77] focus:ring-4 focus:ring-[#E62E77]/10`;
+    const tabs: { key: ComboPackStatus; label: string; count: number }[] = [
+        { key: ComboPackStatus.ALL, label: "All", count: stats.total },
+        { key: ComboPackStatus.ACTIVE, label: "Active", count: stats.active },
+        { key: ComboPackStatus.INACTIVE, label: "Inactive", count: stats.inactive },
+    ];
+
+    const inputBase =
+        "h-11 w-full rounded-xl border border-gray-200 bg-white text-sm text-[#2b2430] outline-none transition placeholder:text-gray-400 focus:border-[#E62E77] focus:ring-4 focus:ring-[#E62E77]/10";
 
     return (
-        <div className="min-h-screen bg-[#fcfaf9] p-3 sm:p-5 lg:p-7">
-            <div className="mx-auto max-w-[1400px]">
+        <div className="min-h-screen ">
+            <div className="">
                 {/* Heading */}
-                <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
-                        <h1 className="text-2xl font-bold tracking-tight text-[#414a37] sm:text-3xl">
+                        <h1 className="text-2xl font-bold tracking-tight text-[#2b2430] sm:text-3xl">
                             Combo packs
                         </h1>
-                        <p className="mt-1.5 text-sm text-gray-400">
-                            Manage your combo offers, pricing and included products.
+                        <p className="mt-1 text-sm text-gray-500">
+                            Bundle products at a special price and manage what customers see.
                         </p>
                     </div>
 
@@ -1015,7 +1092,7 @@ export default function AdminComboPacksTable({ onCreate, onEdit }: Props) {
                             type="button"
                             onClick={fetchComboPacks}
                             disabled={loading}
-                            className={`inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-xl border border-[#f0dce4] bg-white px-4 text-sm font-semibold text-gray-600 transition hover:border-[#E62E77] hover:text-[#E62E77] disabled:opacity-50 sm:flex-none ${focusRing}`}
+                            className={`${secondaryButton} h-11 flex-1 sm:flex-none`}
                         >
                             <RefreshCw
                                 size={16}
@@ -1028,7 +1105,7 @@ export default function AdminComboPacksTable({ onCreate, onEdit }: Props) {
                             <button
                                 type="button"
                                 onClick={onCreate}
-                                className={`${primaryButton} h-11 flex-1 shadow-[0_5px_15px_rgba(230,46,119,0.18)] sm:flex-none`}
+                                className={`${primaryButton} h-11 flex-1 shadow-[0_6px_16px_rgba(230,46,119,0.25)] sm:flex-none`}
                             >
                                 <Plus size={18} />
                                 Create combo
@@ -1037,76 +1114,48 @@ export default function AdminComboPacksTable({ onCreate, onEdit }: Props) {
                     </div>
                 </div>
 
-                {/* Summary */}
-                <div className="mb-6 grid grid-cols-3 gap-2 sm:gap-3">
-                    {[
-                        {
-                            label: "Total",
-                            hint: "All combo packs",
-                            value: stats.total,
-                            icon: <Layers3 size={18} />,
-                            tone: "bg-[#FFF1F6] text-[#E62E77]",
-                        },
-                        {
-                            label: "Active",
-                            hint: "Visible to customers",
-                            value: stats.active,
-                            icon: <CheckCircle2 size={18} />,
-                            tone: "bg-emerald-50 text-emerald-600",
-                        },
-                        {
-                            label: "Inactive",
-                            hint: "Hidden from customers",
-                            value: stats.inactive,
-                            icon: <XCircle size={18} />,
-                            tone: "bg-gray-100 text-gray-500",
-                        },
-                    ].map((card) => (
-                        <div
-                            key={card.label}
-                            className="rounded-2xl border border-[#f3e7eb] bg-white p-3 sm:p-5"
-                        >
-                            <div className="flex items-center justify-between gap-2">
-                                <p className="text-xs font-medium text-gray-500 sm:text-sm">
-                                    {card.label}
-                                </p>
-                                <div
-                                    className={`hidden h-9 w-9 items-center justify-center rounded-xl sm:flex ${card.tone}`}
-                                >
-                                    {card.icon}
-                                </div>
-                            </div>
-                            <p className="mt-2 text-2xl font-bold text-[#414a37] sm:mt-3">
-                                {loading ? "—" : card.value}
-                            </p>
-                            <p className="mt-0.5 hidden text-xs text-gray-400 sm:block">
-                                {card.hint}
-                            </p>
-                        </div>
-                    ))}
-                </div>
-
                 {/* Table card */}
-                <div className="overflow-hidden rounded-2xl border border-[#f1e5e9] bg-white shadow-[0_4px_20px_rgba(50,30,40,0.025)]">
+                <div className="overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-[0_1px_2px_rgba(43,36,48,0.04)]">
                     {/* Toolbar */}
-                    <div className="space-y-3 border-b border-gray-100 p-4 sm:p-5">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                            <h2 className="text-base font-bold text-[#414a37]">
-                                All combo packs
-                            </h2>
+                    <div className="space-y-3 border-b border-gray-100 p-3 sm:p-4">
+                        {/* Status tabs (double as summary counts) */}
+                        <div className="-mx-1 overflow-x-auto px-1">
+                            <div
+                                role="group"
+                                aria-label="Filter by status"
+                                className="inline-flex gap-1 rounded-xl bg-[#faf7f8] p-1"
+                            >
+                                {tabs.map((tab) => {
+                                    const selected = statusFilter === tab.key;
 
-                            {!loading && !error && (
-                                <span className="rounded-full bg-[#FFF1F6] px-3 py-1 text-xs font-bold text-[#E62E77]">
-                                    {hasFilters
-                                        ? `${filteredCombos.length} of ${combos.length}`
-                                        : combos.length}{" "}
-                                    {combos.length === 1 ? "record" : "records"}
-                                </span>
-                            )}
+                                    return (
+                                        <button
+                                            key={tab.key}
+                                            type="button"
+                                            aria-pressed={selected}
+                                            onClick={() => setStatusFilter(tab.key)}
+                                            className={`inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-sm font-semibold transition ${focusRing} ${selected
+                                                ? "bg-white text-[#2b2430] shadow-sm ring-1 ring-gray-200"
+                                                : "text-gray-500 hover:text-[#2b2430]"
+                                                }`}
+                                        >
+                                            {tab.label}
+                                            <span
+                                                className={`rounded-md px-1.5 py-0.5 text-xs font-bold ${selected
+                                                    ? "bg-[#E62E77] text-white"
+                                                    : "bg-gray-200/70 text-gray-500"
+                                                    }`}
+                                            >
+                                                {loading ? "–" : tab.count}
+                                            </span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
                         </div>
 
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_180px_220px_auto]">
-                            <div className="relative sm:col-span-2 lg:col-span-1">
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_220px_auto]">
+                            <div className="relative">
                                 <Search
                                     size={17}
                                     className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"
@@ -1120,17 +1169,6 @@ export default function AdminComboPacksTable({ onCreate, onEdit }: Props) {
                                     className={`${inputBase} pl-10 pr-4`}
                                 />
                             </div>
-
-                            <select
-                                value={statusFilter}
-                                onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-                                aria-label="Filter by status"
-                                className={`${inputBase} px-3`}
-                            >
-                                <option value="all">All statuses</option>
-                                <option value="active">Active</option>
-                                <option value="inactive">Inactive</option>
-                            </select>
 
                             <select
                                 value={categoryFilter}
@@ -1150,7 +1188,7 @@ export default function AdminComboPacksTable({ onCreate, onEdit }: Props) {
                                 <button
                                     type="button"
                                     onClick={clearFilters}
-                                    className={`inline-flex h-11 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-gray-500 transition hover:bg-[#FFF1F6] hover:text-[#E62E77] ${focusRing}`}
+                                    className={`inline-flex h-11 items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-gray-500 transition hover:bg-[#E62E77]/10 hover:text-[#E62E77] ${focusRing}`}
                                 >
                                     <X size={15} />
                                     Clear
@@ -1160,14 +1198,14 @@ export default function AdminComboPacksTable({ onCreate, onEdit }: Props) {
                     </div>
 
                     {/* Content */}
-                    <div className="p-3 sm:p-4">
+                    <div>
                         {loading ? (
                             <Skeleton />
                         ) : error ? (
                             <EmptyState
                                 tone="danger"
-                                icon={<AlertCircle size={25} />}
-                                title="Something went wrong"
+                                icon={<AlertCircle size={26} />}
+                                title="Couldn't load combo packs"
                                 text={error}
                                 action={
                                     <button
@@ -1218,16 +1256,14 @@ export default function AdminComboPacksTable({ onCreate, onEdit }: Props) {
                                 <div className="hidden lg:block">
                                     <table className="w-full border-collapse text-left">
                                         <thead>
-                                            <tr className="bg-[#fff8fa] text-xs text-gray-500">
-                                                <th className="rounded-l-xl px-4 py-3.5 font-semibold">
-                                                    Combo pack
-                                                </th>
-                                                <th className="px-4 py-3.5 font-semibold">Category</th>
-                                                <th className="px-4 py-3.5 font-semibold">Products</th>
-                                                <th className="px-4 py-3.5 font-semibold">Combo price</th>
-                                                <th className="px-4 py-3.5 font-semibold">Status</th>
-                                                <th className="px-4 py-3.5 font-semibold">Created</th>
-                                                <th className="rounded-r-xl px-4 py-3.5 text-right font-semibold">
+                                            <tr className="border-b border-gray-100 bg-[#faf7f8]/70 text-xs text-gray-500">
+                                                <th className="px-5 py-3 font-semibold">Combo pack</th>
+                                                <th className="px-4 py-3 font-semibold">Category</th>
+                                                <th className="px-4 py-3 font-semibold">Products</th>
+                                                <th className="px-4 py-3 font-semibold">Price</th>
+                                                <th className="px-4 py-3 font-semibold">Status</th>
+                                                <th className="px-4 py-3 font-semibold">Created</th>
+                                                <th className="px-5 py-3 text-right font-semibold">
                                                     <span className="sr-only">Actions</span>
                                                 </th>
                                             </tr>
@@ -1238,19 +1274,24 @@ export default function AdminComboPacksTable({ onCreate, onEdit }: Props) {
                                                 <tr
                                                     key={combo.id}
                                                     onClick={() => setSelectedCombo(combo)}
-                                                    className="cursor-pointer border-b border-gray-100 transition-colors last:border-0 hover:bg-[#fffafb]"
+                                                    className="group cursor-pointer border-b border-gray-100 transition-colors last:border-0 hover:bg-[#fdf6f9]"
                                                 >
-                                                    <td className="px-4 py-4">
-                                                        <div className="flex min-w-[220px] items-center gap-3">
-                                                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FFF1F6] text-sm font-bold text-[#E62E77]">
-                                                                {getInitials(combo.name)}
-                                                            </div>
+                                                    <td className="px-5 py-4">
+                                                        <div className="flex min-w-[240px] items-center gap-3.5">
+                                                            <ComboAvatar name={combo.name} />
 
                                                             <div className="min-w-0">
                                                                 <div className="flex items-center gap-1.5">
-                                                                    <p className="max-w-[220px] truncate text-sm font-bold text-[#414a37]">
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={(e) => {
+                                                                            e.stopPropagation();
+                                                                            setSelectedCombo(combo);
+                                                                        }}
+                                                                        className={`max-w-[240px] truncate rounded text-left text-sm font-bold text-[#2b2430] hover:text-[#E62E77] ${focusRing}`}
+                                                                    >
                                                                         {combo.name}
-                                                                    </p>
+                                                                    </button>
                                                                     {combo.featured && (
                                                                         <Star
                                                                             size={14}
@@ -1260,21 +1301,26 @@ export default function AdminComboPacksTable({ onCreate, onEdit }: Props) {
                                                                         />
                                                                     )}
                                                                 </div>
-                                                                <p className="mt-0.5 max-w-[240px] truncate text-xs text-gray-400">
-                                                                    {combo.subtitle || "No subtitle"}
-                                                                </p>
-                                                                {combo.badge && (
-                                                                    <div className="mt-1.5 max-w-[200px]">
-                                                                        <BadgeChip>{combo.badge}</BadgeChip>
-                                                                    </div>
-                                                                )}
+                                                                <div className="mt-0.5 flex items-center gap-2">
+                                                                    <p className="max-w-[220px] truncate text-xs text-gray-400">
+                                                                        {combo.subtitle || "No subtitle"}
+                                                                    </p>
+                                                                    {combo.badge && (
+                                                                        <span className="max-w-[140px]">
+                                                                            <BadgeChip>{combo.badge}</BadgeChip>
+                                                                        </span>
+                                                                    )}
+                                                                </div>
                                                             </div>
                                                         </div>
                                                     </td>
 
                                                     <td className="px-4 py-4">
                                                         <span className="inline-flex max-w-[170px] items-center gap-1.5 text-sm text-gray-600">
-                                                            <Layers3 size={14} className="shrink-0 text-[#E62E77]" />
+                                                            <Layers3
+                                                                size={14}
+                                                                className="shrink-0 text-[#E62E77]"
+                                                            />
                                                             <span className="truncate">
                                                                 {categoryMap[getComboCategoryId(combo)] ||
                                                                     NOT_AVAILABLE}
@@ -1290,15 +1336,7 @@ export default function AdminComboPacksTable({ onCreate, onEdit }: Props) {
                                                     </td>
 
                                                     <td className="px-4 py-4">
-                                                        <p className="whitespace-nowrap text-sm font-bold text-[#414a37]">
-                                                            {formatPrice(
-                                                                combo.pricing?.comboPrice,
-                                                                combo.pricing?.currency
-                                                            )}
-                                                        </p>
-                                                        <p className="mt-0.5 text-xs text-emerald-600">
-                                                            Save {combo.pricing?.discountPercentage ?? 0}%
-                                                        </p>
+                                                        <PriceCell combo={combo} />
                                                     </td>
 
                                                     <td className="px-4 py-4">
@@ -1311,8 +1349,8 @@ export default function AdminComboPacksTable({ onCreate, onEdit }: Props) {
                                                         </span>
                                                     </td>
 
-                                                    <td className="px-4 py-4">
-                                                        <div className="flex justify-end gap-2">
+                                                    <td className="px-5 py-4">
+                                                        <div className="flex justify-end gap-1 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 lg:opacity-40">
                                                             <IconButton
                                                                 label="View details"
                                                                 tone="brand"
@@ -1341,116 +1379,91 @@ export default function AdminComboPacksTable({ onCreate, onEdit }: Props) {
                                     </table>
                                 </div>
 
-                                {/* Mobile / tablet cards */}
-                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:hidden">
+                                {/* Mobile / tablet list */}
+                                <ul className="divide-y divide-gray-100 lg:hidden">
                                     {visibleCombos.map((combo) => (
-                                        <div
-                                            key={combo.id}
-                                            className="flex flex-col rounded-2xl border border-gray-100 bg-white p-4 transition hover:border-[#f2cbd9] hover:shadow-sm"
-                                        >
-                                            <div className="flex items-start gap-3">
-                                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#FFF1F6] font-bold text-[#E62E77]">
-                                                    {getInitials(combo.name)}
-                                                </div>
+                                        <li key={combo.id} className="flex items-stretch">
+                                            <button
+                                                type="button"
+                                                onClick={() => setSelectedCombo(combo)}
+                                                className={`flex min-w-0 flex-1 items-center gap-3 p-4 text-left transition hover:bg-[#fdf6f9] ${focusRing}`}
+                                            >
+                                                <ComboAvatar name={combo.name} />
 
                                                 <div className="min-w-0 flex-1">
                                                     <div className="flex items-center gap-1.5">
-                                                        <h3 className="truncate text-sm font-bold text-[#414a37]">
+                                                        <p className="truncate text-sm font-bold text-[#2b2430]">
                                                             {combo.name}
-                                                        </h3>
+                                                        </p>
                                                         {combo.featured && (
                                                             <Star
-                                                                size={14}
+                                                                size={13}
                                                                 fill="#EAB308"
                                                                 className="shrink-0 text-amber-400"
                                                                 aria-label="Featured"
                                                             />
                                                         )}
                                                     </div>
+
                                                     <p className="mt-0.5 truncate text-xs text-gray-400">
                                                         {combo.subtitle || "No subtitle"}
                                                     </p>
+
+                                                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                                                        <StatusBadge status={combo.comboStatus} />
+                                                        <span className="inline-flex items-center gap-1 text-xs text-gray-500">
+                                                            <Package size={12} className="text-gray-400" />
+                                                            {combo.products?.length ?? 0} items
+                                                        </span>
+                                                        <span className="inline-flex max-w-[140px] items-center gap-1 text-xs text-gray-500">
+                                                            <Layers3
+                                                                size={12}
+                                                                className="shrink-0 text-[#E62E77]"
+                                                            />
+                                                            <span className="truncate">
+                                                                {categoryMap[getComboCategoryId(combo)] ||
+                                                                    NOT_AVAILABLE}
+                                                            </span>
+                                                        </span>
+                                                    </div>
                                                 </div>
 
-                                                <StatusBadge status={combo.comboStatus} />
-                                            </div>
+                                                <PriceCell combo={combo} align="right" />
+                                            </button>
 
-                                            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-gray-500">
-                                                <span className="inline-flex max-w-full items-center gap-1.5">
-                                                    <Layers3 size={13} className="shrink-0 text-[#E62E77]" />
-                                                    <span className="truncate">
-                                                        {categoryMap[getComboCategoryId(combo)] ||
-                                                            NOT_AVAILABLE}
-                                                    </span>
-                                                </span>
-                                                {combo.badge && <BadgeChip>{combo.badge}</BadgeChip>}
-                                            </div>
-
-                                            <div className="mt-3 grid grid-cols-2 gap-2">
-                                                <div className="rounded-xl bg-[#fff8fa] p-3">
-                                                    <p className="text-xs text-gray-400">Combo price</p>
-                                                    <p className="mt-1 text-sm font-bold text-[#414a37]">
-                                                        {formatPrice(
-                                                            combo.pricing?.comboPrice,
-                                                            combo.pricing?.currency
-                                                        )}
-                                                    </p>
-                                                    <p className="mt-0.5 text-xs text-emerald-600">
-                                                        Save {combo.pricing?.discountPercentage ?? 0}%
-                                                    </p>
-                                                </div>
-
-                                                <div className="rounded-xl bg-[#f9f8f6] p-3">
-                                                    <p className="text-xs text-gray-400">Products</p>
-                                                    <p className="mt-1 text-sm font-bold text-[#414a37]">
-                                                        {combo.products?.length ?? 0} items
-                                                    </p>
-                                                    <p className="mt-0.5 text-xs text-gray-400">
-                                                        {formatDate(combo.createdAt)}
-                                                    </p>
-                                                </div>
-                                            </div>
-
-                                            <div className="mt-4 flex gap-2">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => setSelectedCombo(combo)}
-                                                    className={`inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#FFF1F6] px-3 text-sm font-semibold text-[#E62E77] transition hover:bg-[#E62E77] hover:text-white ${focusRing}`}
-                                                >
-                                                    <Eye size={15} />
-                                                    View details
-                                                    <ChevronRight size={14} />
-                                                </button>
-
-                                                <button
-                                                    type="button"
-                                                    aria-label="Edit combo"
-                                                    title="Edit combo"
+                                            <div className="flex items-center pr-3">
+                                                <IconButton
+                                                    label="Edit combo"
                                                     onClick={() => onEdit?.(combo)}
-                                                    className={`flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 text-gray-500 transition hover:border-[#E62E77] hover:text-[#E62E77] ${focusRing}`}
                                                 >
                                                     <Pencil size={15} />
-                                                </button>
+                                                </IconButton>
                                             </div>
-                                        </div>
+                                        </li>
                                     ))}
-                                </div>
+                                </ul>
 
-                                {/* Show more */}
-                                {filteredCombos.length > visibleCount && (
-                                    <div className="mt-4 flex flex-col items-center gap-2 border-t border-gray-100 pt-4">
-                                        <p className="text-xs text-gray-400">
-                                            Showing {visibleCombos.length} of {filteredCombos.length}
-                                        </p>
+                                {/* Footer: count + show more */}
+                                <div className="flex flex-col items-center gap-3 border-t border-gray-100 px-4 py-4 sm:flex-row sm:justify-between">
+                                    <p
+                                        className="text-xs text-gray-500"
+                                        aria-live="polite"
+                                    >
+                                        Showing {visibleCombos.length} of{" "}
+                                        {filteredCombos.length}
+                                        {hasFilters && ` (${combos.length} total)`}
+                                    </p>
+
+                                    {filteredCombos.length > visibleCount && (
                                         <button
                                             type="button"
                                             onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
-                                            className={`inline-flex h-10 items-center rounded-xl border border-[#f0dce4] bg-white px-5 text-sm font-semibold text-gray-600 transition hover:border-[#E62E77] hover:text-[#E62E77] ${focusRing}`}
+                                            className={`${secondaryButton} h-10`}
                                         >
                                             Show more
                                         </button>
-                                    </div>
-                                )}
+                                    )}
+                                </div>
                             </>
                         )}
                     </div>
@@ -1458,7 +1471,11 @@ export default function AdminComboPacksTable({ onCreate, onEdit }: Props) {
             </div>
 
             {selectedCombo && (
-                <ComboPackDetailsModal combo={selectedCombo} onClose={closeDetails} />
+                <ComboPackDetailsModal
+                    combo={selectedCombo}
+                    onClose={closeDetails}
+                    onEdit={onEdit}
+                />
             )}
         </div>
     );

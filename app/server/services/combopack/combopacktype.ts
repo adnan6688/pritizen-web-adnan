@@ -40,10 +40,10 @@ export enum ComboBadge {
 
 export enum ComboPackStatus {
     ACTIVE = "active",
-    INACTIVE = "inactive"
+    INACTIVE = "inactive",
+    ALL = "all"
 
 }
-
 
 
 export interface ComboPackProduct {
@@ -51,6 +51,20 @@ export interface ComboPackProduct {
     quantity: number;
     position: number;
 }
+
+
+export type ComboProductInfo = {
+    id: string;
+    title: string;
+    image: string;
+    description: string;
+    price: number;
+    sku: string;
+    categoryId: string;
+    categoryName: string;
+    stock: number | null;
+    error?: boolean;
+};
 
 export interface ComboPackPricing {
     mode: PricingMode;

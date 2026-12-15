@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
 import {
@@ -27,7 +28,6 @@ function Reveal({
   delay?: number;
   className?: string;
 }) {
-
   const ref = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(false);
 
@@ -35,24 +35,24 @@ function Reveal({
     const element = ref.current;
     if (!element) return;
 
+    // Fallback for browsers without IntersectionObserver
     if (typeof IntersectionObserver === "undefined") {
-      const frameId = requestAnimationFrame(() => {
-        setShown(true);
-      });
-
-      return () => cancelAnimationFrame(frameId);
+      setShown(true);
+      return;
     }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           setShown(true);
-          observer.disconnect();
+        } else {
+          // স্ক্রিন থেকে পুরোপুরি বাইরে গেলে রিসেট হবে, যাতে আবার স্ক্রল করলে স্মুথলি প্লে হয়
+          setShown(false);
         }
       },
       {
         threshold: 0.1,
-        rootMargin: "0px 0px -5% 0px",
+        rootMargin: "0px 0px -30px 0px",
       }
     );
 
@@ -64,8 +64,10 @@ function Reveal({
   return (
     <div
       ref={ref}
-      style={{ transitionDelay: `${delay}ms` }}
-      className={`transition-all duration-[800ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none ${shown ? "translate-y-0 opacity-100" : "translate-y-7 opacity-0"
+      style={{ transitionDelay: shown ? `${delay}ms` : "0ms" }}
+      className={`will-change-[transform,opacity] transition-[opacity,transform] duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:translate-y-0 motion-reduce:scale-100 motion-reduce:opacity-100 motion-reduce:transition-none ${shown
+          ? "translate-y-0 scale-100 opacity-100"
+          : "translate-y-8 scale-[0.97] opacity-0"
         } ${className}`}
     >
       {children}
@@ -97,7 +99,7 @@ function SectionHeading({
       className={`mb-8 flex flex-wrap items-end gap-4 ${center ? "justify-center text-center" : "justify-between"
         }`}
     >
-      <div className={center ? "max-w-xl" : "max-w-xl"}>
+      <div className="max-w-xl">
         <p
           className={`inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#84916a] ${center ? "justify-center" : ""
             }`}
@@ -221,7 +223,7 @@ export default function Home() {
 
   const categoryCollections = categories.map((category) => {
     const categoryProducts = products.filter(
-      (product) => product.category === category.name,
+      (product) => product.category === category.name
     );
     return {
       category,
@@ -236,7 +238,7 @@ export default function Home() {
       (product) =>
         product.tags.includes("Popular") ||
         product.tags.includes("Trending") ||
-        product.tags.includes("Best Selling"),
+        product.tags.includes("Best Selling")
     )
     .slice(0, 6);
 
@@ -254,7 +256,7 @@ export default function Home() {
     .filter(
       (product, index, candidates) =>
         candidates.findIndex((candidate) => candidate.id === product.id) ===
-        index,
+        index
     )
     .slice(0, 5);
 
@@ -337,7 +339,7 @@ export default function Home() {
                   alt=""
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                  className="object-cover transition duration-900m ease-out group-hover:scale-110"
+                  className="object-cover transition duration-700 ease-out group-hover:scale-110"
                 />
                 <div className="absolute inset-0 bg-linear-to-t from-[#1f261c]/90 via-[#1f261c]/15 to-transparent transition duration-500 group-hover:from-[#1f261c]/95" />
 
@@ -384,7 +386,7 @@ export default function Home() {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-6">
             {categoryCollections.map(
               ({ category, products: categoryProducts, image }, index) => (
-                <Reveal key={category.id} delay={Math.min(index, 8) * 60}>
+                <Reveal key={category.id} delay={Math.min(index, 8) * 65}>
                   <Link
                     href={`/shop?category=${encodeURIComponent(category.name)}`}
                     className="group flex h-full flex-col rounded-[1.75rem] border border-[#e8e2d3] bg-[#fffaf0] p-3 pb-4 text-center transition duration-500 ease-out hover:-translate-y-2 hover:border-[#84916a]/60 hover:shadow-[0_18px_36px_rgba(65,74,55,0.13)]"
@@ -408,7 +410,7 @@ export default function Home() {
                     </p>
                   </Link>
                 </Reveal>
-              ),
+              )
             )}
           </div>
         ) : (
@@ -430,14 +432,15 @@ export default function Home() {
         {storeReady ? (
           <div className="grid grid-cols-1 gap-3 sm:gap-5 md:grid-cols-3">
             {popularProducts.map((product, index) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                href={`/product/${encodeURIComponent(product.id)}`}
-                cartId={`product-${product.id}`}
-                sizes="(max-width: 640px) 50vw, 30vw"
-                animationDelay={index * 65}
-              />
+              <Reveal key={product.id} delay={(index % 3) * 90}>
+                <ProductCard
+                  product={product}
+                  href={`/product/${encodeURIComponent(product.id)}`}
+                  cartId={`product-${product.id}`}
+                  sizes="(max-width: 640px) 50vw, 30vw"
+                  animationDelay={0}
+                />
+              </Reveal>
             ))}
           </div>
         ) : (
@@ -470,8 +473,7 @@ export default function Home() {
               aria-hidden="true"
               className="absolute inset-0 opacity-[0.07]"
               style={{
-                backgroundImage:
-                  "radial-gradient(#fff 1px, transparent 1px)",
+                backgroundImage: "radial-gradient(#fff 1px, transparent 1px)",
                 backgroundSize: "22px 22px",
               }}
             />
@@ -597,14 +599,15 @@ export default function Home() {
               {storeReady ? (
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4">
                   {freshProducts.map((product, index) => (
-                    <ProductCard
-                      key={product.id}
-                      product={product}
-                      href={`/product/${encodeURIComponent(product.id)}`}
-                      cartId={`product-${product.id}`}
-                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-                      animationDelay={index * 55}
-                    />
+                    <Reveal key={product.id} delay={(index % 4) * 75}>
+                      <ProductCard
+                        product={product}
+                        href={`/product/${encodeURIComponent(product.id)}`}
+                        cartId={`product-${product.id}`}
+                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                        animationDelay={0}
+                      />
+                    </Reveal>
                   ))}
                 </div>
               ) : (
@@ -663,7 +666,9 @@ export default function Home() {
                       </div>
 
                       <Link
-                        href={`/shop?category=${encodeURIComponent(category.name)}`}
+                        href={`/shop?category=${encodeURIComponent(
+                          category.name
+                        )}`}
                         className="group inline-flex items-center gap-2 text-sm font-bold text-[#414a37] transition hover:text-[#84916a]"
                       >
                         Browse category
@@ -679,14 +684,15 @@ export default function Home() {
 
                   <div className="grid grid-cols-1 gap-3 sm:gap-5 md:grid-cols-4">
                     {categoryProducts.slice(0, 4).map((product, index) => (
-                      <ProductCard
-                        key={product.id}
-                        product={product}
-                        href={`/product/${encodeURIComponent(product.id)}`}
-                        cartId={`product-${product.id}`}
-                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                        animationDelay={index * 60}
-                      />
+                      <Reveal key={product.id} delay={(index % 4) * 75}>
+                        <ProductCard
+                          product={product}
+                          href={`/product/${encodeURIComponent(product.id)}`}
+                          cartId={`product-${product.id}`}
+                          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                          animationDelay={0}
+                        />
+                      </Reveal>
                     ))}
                   </div>
                 </section>
@@ -715,53 +721,57 @@ export default function Home() {
           circleProducts.length ? (
             <div className="grid grid-cols-2 justify-items-center gap-5 sm:grid-cols-3 sm:gap-6 lg:grid-cols-5">
               {circleProducts.map((product, index) => (
-                <Link
+                <Reveal
                   key={product.id}
-                  href={`/product/${encodeURIComponent(product.id)}`}
-                  style={{ animationDelay: `${index * 70}ms` }}
-                  className={`home-product-card-enter group relative mx-auto aspect-square w-full max-w-[220px] overflow-hidden rounded-full border-[5px] border-[#fffaf0] bg-[#2f372a] shadow-[0_14px_38px_rgba(65,74,55,0.16)] transition duration-500 hover:-translate-y-2 hover:shadow-[0_26px_56px_rgba(65,74,55,0.26)] ${circleProducts.length === 5 && index === 4
+                  delay={index * 90}
+                  className={`w-full max-w-[220px] ${circleProducts.length === 5 && index === 4
                       ? "col-span-2 sm:col-span-1"
                       : ""
                     }`}
                 >
-                  <Image
-                    src={product.image}
-                    alt={product.name}
-                    fill
-                    sizes="(max-width: 640px) 45vw, (max-width: 1024px) 28vw, 18vw"
-                    unoptimized={product.image.startsWith("data:")}
-                    className="object-cover transition duration-700 ease-out group-hover:scale-110"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-linear-to-t from-[#1f261c]/95 via-[#1f261c]/20 to-[#1f261c]/5"
-                  />
-                  <span className="absolute left-1/2 top-4 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/25 bg-[#2f372a]/35 px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-wider text-white backdrop-blur-md">
-                    {product.category}
-                  </span>
-                  <div
-                    aria-hidden="true"
-                    className="circle-card-orbit pointer-events-none absolute inset-2 rounded-full border border-white/40 transition duration-500 group-hover:inset-4 group-hover:border-primary/80"
+                  <Link
+                    href={`/product/${encodeURIComponent(product.id)}`}
+                    className="group relative mx-auto block aspect-square w-full overflow-hidden rounded-full border-[5px] border-[#fffaf0] bg-[#2f372a] shadow-[0_14px_38px_rgba(65,74,55,0.16)] transition duration-500 hover:-translate-y-2 hover:shadow-[0_26px_56px_rgba(65,74,55,0.26)]"
                   >
-                    <span className="circle-card-orbit-dash absolute -inset-[2px] rounded-full border-2 border-transparent border-r-white/90 border-t-primary" />
-                  </div>
-                  <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 px-5 pb-7 text-left text-white">
-                    <div className="min-w-0">
-                      <p className="text-[9px] font-bold uppercase tracking-wider text-white/70">
-                        Featured pick · 0{index + 1}
-                      </p>
-                      <h3 className="mt-1 line-clamp-2 text-sm font-extrabold leading-5 sm:text-base">
-                        {product.name}
-                      </h3>
-                    </div>
-                    <span
+                    <Image
+                      src={product.image}
+                      alt={product.name}
+                      fill
+                      sizes="(max-width: 640px) 45vw, (max-width: 1024px) 28vw, 18vw"
+                      unoptimized={product.image.startsWith("data:")}
+                      className="object-cover transition duration-700 ease-out group-hover:scale-110"
+                    />
+                    <div
                       aria-hidden="true"
-                      className="circle-card-button grid size-9 shrink-0 place-items-center rounded-full bg-primary text-lg text-[#171b18]"
-                    >
-                      ↗
+                      className="absolute inset-0 bg-linear-to-t from-[#1f261c]/95 via-[#1f261c]/20 to-[#1f261c]/5"
+                    />
+                    <span className="absolute left-1/2 top-4 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/25 bg-[#2f372a]/35 px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-wider text-white backdrop-blur-md">
+                      {product.category}
                     </span>
-                  </div>
-                </Link>
+                    <div
+                      aria-hidden="true"
+                      className="circle-card-orbit pointer-events-none absolute inset-2 rounded-full border border-white/40 transition duration-500 group-hover:inset-4 group-hover:border-primary/80"
+                    >
+                      <span className="circle-card-orbit-dash absolute -inset-[2px] rounded-full border-2 border-transparent border-r-white/90 border-t-primary" />
+                    </div>
+                    <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 px-5 pb-7 text-left text-white">
+                      <div className="min-w-0">
+                        <p className="text-[9px] font-bold uppercase tracking-wider text-white/70">
+                          Featured pick · 0{index + 1}
+                        </p>
+                        <h3 className="mt-1 line-clamp-2 text-sm font-extrabold leading-5 sm:text-base">
+                          {product.name}
+                        </h3>
+                      </div>
+                      <span
+                        aria-hidden="true"
+                        className="circle-card-button grid size-9 shrink-0 place-items-center rounded-full bg-primary text-lg text-[#171b18]"
+                      >
+                        ↗
+                      </span>
+                    </div>
+                  </Link>
+                </Reveal>
               ))}
             </div>
           ) : (
