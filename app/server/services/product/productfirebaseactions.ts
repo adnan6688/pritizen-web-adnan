@@ -26,20 +26,14 @@ const PRODUCT_COLLECTION = "products";
 export async function createProduct(
     productData: CreateProductInput
 ): Promise<string> {
-    // -----------------------------------------
     // 1. Check authenticated user
-    // -----------------------------------------
-
     const currentUser = auth.currentUser;
 
     if (!currentUser) {
         throw new Error("You must be logged in to create a product.");
     }
 
-    // -----------------------------------------
     // 2. Validate required fields
-    // -----------------------------------------
-
     if (!productData.name.trim()) {
         throw new Error("Product name is required.");
     }
@@ -51,29 +45,17 @@ export async function createProduct(
     if (productData.images.length !== 3) {
         throw new Error("Exactly 3 product images are required.");
     }
-
-    // -----------------------------------------
     // 3. Convert Base64 images into Files
-    // -----------------------------------------
-
     const imageFiles = await base64ImagesToFiles(
         productData.images
     );
-
-    // -----------------------------------------
     // 4. Upload images to Cloudinary
-    // -----------------------------------------
-
     const uploadedImages = await uploadImages(imageFiles);
 
     if (uploadedImages.length !== 3) {
         throw new Error("All 3 product images must be uploaded.");
     }
-
-    // -----------------------------------------
     // 5. Prepare Firestore product data
-    // -----------------------------------------
-
     const product = {
         sku: generateProductSku(),
         name: productData.name.trim(),
