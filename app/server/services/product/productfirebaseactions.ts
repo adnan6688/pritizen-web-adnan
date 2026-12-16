@@ -7,22 +7,12 @@ import { generateProductSku } from "./generateProductSkuCode";
 import { getCreatorName } from "./creatorCache";
 import { getCategoryMap } from "./categoryCache";
 import { ProductTag } from "@/app/components/ui/ProductTags";
+import { getSubcategoryName } from "../subcategory/subcategoryaction";
 
 
 // Firestore collection name
 const PRODUCT_COLLECTION = "products";
 
-/**
- * Create a new product.
- *
- * Steps:
- * 1. Validate authenticated user.
- * 2. Validate product images.
- * 3. Convert Base64 images into Files.
- * 4. Upload compressed images to Cloudinary.
- * 5. Save product data into Firestore.
- * 6. Attach creator UID and timestamps.
- */
 export async function createProduct(
     productData: CreateProductInput
 ): Promise<string> {
@@ -90,6 +80,8 @@ export async function createProduct(
 
         // Firebase authenticated user UID
         createdBy: currentUser.uid,
+
+        categoryType: productData.categoryType,
 
         // Firestore timestamps
         createdAt: serverTimestamp(),
@@ -219,6 +211,8 @@ export async function updateProduct(
         subtitle: productData.subtitle.trim(),
 
         category: productData.category,
+        categoryType: productData.categoryType,
+
         subcategory: productData.subcategory || null,
 
         price: Number(productData.price),
@@ -447,7 +441,7 @@ export async function getPaginatedProducts(
         pageCursors.set(
             page + 1,
             productsSnapshot.docs[
-                productsSnapshot.docs.length - 1
+            productsSnapshot.docs.length - 1
             ]
         );
     }
@@ -599,6 +593,7 @@ export type ProductDetails = {
     images: ProductImage[];
     imageUrls: string[];
 
+    categoryType: string;
     tags: ProductTag[];
     publishStatus: ProductPublishStatus;
 
@@ -772,6 +767,10 @@ export async function getProductById(
     // 3. Normalize images
     const images = getProductImages(data.images);
 
+
+    const subcategoryName = await getSubcategoryName(data.subcategory);
+
+
     // 4. Return complete product details
     const product: ProductDetails = {
         ...data,
@@ -788,12 +787,10 @@ export async function getProductById(
             categoryId ??
             "Uncategorized",
 
-        subcategory:
-            typeof data.subcategory === "string"
-                ? data.subcategory
-                : null,
+        subcategory: subcategoryName,
 
         price: getNumber(data.price),
+        
         oldPrice: getNullableNumber(data.oldPrice),
         stock: getNumber(data.stock),
 
@@ -813,9 +810,156 @@ export async function getProductById(
         createdBy,
         createdByName: createdByName || "Unknown",
 
+        categoryType: String(data.categoryType ?? ""),
         createdAt: getFirestoreDate(data.createdAt),
         updatedAt: getFirestoreDate(data.updatedAt),
     };
 
     return product;
+}
+
+
+
+
+
+
+// get product by tags 
+export async function getPublishedProductsByFilter({
+    tag = "all",
+    categoryType = "all",
+    productLimit = 4,
+}: {
+    tag?: ProductTag | "all";
+    categoryType?: string;
+    productLimit?: number;
+}): Promise<ProductListItem[]> {
+    try {
+        const safeLimit = Number.isFinite(productLimit)
+            ? Math.max(1, Math.min(100, Math.floor(productLimit)))
+            : 4;
+
+        const constraints: QueryConstraint[] = [
+            where(
+                "publishStatus",
+                "==",
+                ProductPublishStatus.PUBLISH
+            ),
+        ];
+
+        // Tag filter
+        if (tag !== "all") {
+            constraints.push(
+                where("tags", "array-contains", tag)
+            );
+        }
+
+        // Category type filter
+        if (categoryType !== "all") {
+            constraints.push(
+                where("categoryType", "==", categoryType)
+            );
+        }
+
+        // Latest products first + limit
+        constraints.push(
+            orderBy("createdAt", "desc"),
+            firestoreLimit(safeLimit)
+        );
+
+        const productsQuery = query(
+            collection(db, PRODUCT_COLLECTION),
+            ...constraints
+        );
+
+        const snapshot = await getDocs(productsQuery);
+
+        if (snapshot.empty) {
+            return [];
+        }
+
+        // Get category names
+        const categoryMap = await getCategoryMap();
+
+        // Get unique creator IDs
+        const creatorIds = [
+            ...new Set(
+                snapshot.docs
+                    .map((productDoc) => productDoc.data().createdBy)
+                    .filter(
+                        (uid): uid is string =>
+                            typeof uid === "string" &&
+                            uid.length > 0
+                    )
+            ),
+        ];
+
+        // Fetch creator names
+        const creatorEntries = await Promise.all(
+            creatorIds.map(async (uid) => {
+                const name = await getCreatorName(uid);
+                return [uid, name] as const;
+            })
+        );
+
+        const creatorMap = new Map(creatorEntries);
+
+        // Format products
+        const products: ProductListItem[] = snapshot.docs.map(
+            (productDoc) => {
+                const data = productDoc.data();
+
+                const categoryId = getString(data.category);
+
+                const createdBy = getString(data.createdBy);
+
+                return {
+                    id: productDoc.id,
+
+                    sku: getString(data.sku),
+
+                    name: getString(data.name),
+
+                    subtitle: getString(data.subtitle),
+
+                    image: getFirstImage(data.images || []),
+
+                    category:
+                        categoryMap.get(categoryId) ||
+                        categoryId ||
+                        "Uncategorized",
+
+                    price: getNumber(data.price),
+
+                    oldPrice: getNullableNumber(data.oldPrice),
+
+                    stock: getNumber(data.stock),
+
+                    tags: getProductTags(data.tags),
+
+                    publishStatus: getProductPublishStatus(
+                        data.publishStatus
+                    ),
+
+                    imageArray : data.images || [],
+
+                    createdAt: getFirestoreDate(data.createdAt),
+
+                    createdBy,
+
+                    createdByName:
+                        creatorMap.get(createdBy) || "Unknown",
+                };
+            }
+        );
+
+        return products;
+
+    } catch (error) {
+        console.error(
+            "Failed to fetch published products:",
+            error
+        );
+
+        throw error;
+    }
 }

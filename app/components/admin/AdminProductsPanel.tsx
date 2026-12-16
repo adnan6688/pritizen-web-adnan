@@ -96,6 +96,7 @@ function ProductEditor({
   // LOAD SUBCATEGORIES
   // --------------------------------------------------
 
+
   useEffect(() => {
     let cancelled = false;
 
@@ -366,7 +367,7 @@ function ProductEditor({
         subtitle,
         category: categoryId,
         subcategory: subcategoryId || undefined,
-        categoryType,
+        categoryType: categoryType,
         price,
         oldPrice: oldPriceInput
           ? Number(oldPriceInput)
@@ -1695,7 +1696,7 @@ export default function AdminProductsPanel() {
                 {/* GENERAL INFORMATION */}
 
                 <div className="mt-3 rounded-2xl border border-[#edf0e6] bg-[#fafbf8] p-3">
-                  <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <dl className="grid grid-cols-2 gap-2 sm:grid-cols-5">
                     <div className="rounded-xl border border-gray-100 bg-white px-2.5 py-1.5">
                       <dt className="text-sm font-medium text-gray-600">
                         Category
@@ -1703,6 +1704,16 @@ export default function AdminProductsPanel() {
 
                       <dd className="truncate text-xs font-bold text-gray-800">
                         {detailsProduct.categoryName || "N/A"}
+                      </dd>
+                    </div>
+
+                    <div className="rounded-xl border border-gray-100 bg-white px-2.5 py-1.5">
+                      <dt className="text-sm font-medium text-gray-600">
+                        CategoryType
+                      </dt>
+
+                      <dd className="truncate text-xs font-bold text-gray-800">
+                        {detailsProduct.categoryType || "N/A"}
                       </dd>
                     </div>
 
@@ -1759,7 +1770,7 @@ export default function AdminProductsPanel() {
                       </dd>
                     </div>
 
-                    <div className="col-span-2 rounded-xl border border-gray-100 bg-white px-2.5 py-1.5">
+                    <div className="col-span-3 rounded-xl border border-gray-100 bg-white px-2.5 py-1.5">
                       <dt className="text-sm font-medium text-gray-600">
                         Description
                       </dt>

@@ -119,6 +119,7 @@ export interface ProductListItem {
   createdAt: Date | null;
   createdBy: string;
   createdByName: string;
+  imageArray?: { publicId: string, url: string }[];
 }
 
 export interface PaginatedProducts {

@@ -5,7 +5,7 @@ import { isAdminRole, normalizeUserRole } from "@/app/utils/authRole";
 export { isAdminRole };
 
 export const authSessionCookieName = "pritizen_session";
-export const authSessionDurationMs = 5 * 24 * 60 * 60 * 1000;
+export const authSessionDurationMs = 1 * 60 * 60 * 1000; // 1 hour
 
 export async function createAuthSessionCookie(idToken: string) {
   const adminAuth = getFirebaseAdminAuth();
