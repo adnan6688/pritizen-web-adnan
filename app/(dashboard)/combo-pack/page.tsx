@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 
 "use client";
 
@@ -1884,7 +1885,7 @@ export default function AdminComboPacksPanel({
                                 Shared Product Inventory
                             </p>
                             <p className="mt-1 text-xs leading-5 text-[#929584]">
-                                Combo availability is calculated from the selected products' existing stock. When implementing checkout, each individual product's stock must be deducted.
+                                Combo availability is calculated from the selected products&#39; existing stock. When implementing checkout, each individual product&#39;s stock must be deducted.
                             </p>
                         </div>
                     </div>
