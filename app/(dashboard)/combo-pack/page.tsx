@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 
 "use client";
 
@@ -33,6 +34,8 @@ import {
     Truck,
     ImagePlus,
     Info,
+    Pencil,
+    ChevronDown,
 } from "lucide-react";
 
 import Image from "next/image";
@@ -44,6 +47,7 @@ import {
 import {
     ComboBadge,
     ComboItem,
+    ComboPack,
     ComboPackStatus,
     PricingMode,
     Product,
@@ -52,7 +56,7 @@ import {
 } from "@/app/server/services/combopack/combopacktype";
 import { formatPrice, getProductPrice, getProductStock } from "@/app/server/services/combopack/combopack.utils";
 import { getAllCategories } from "@/app/server/services/category/categoriesaction";
-import { createComboPack } from "@/app/server/services/combopack/combopackfirebaseactions";
+import { createComboPack, getAllComboPacks, updateComboPack } from "@/app/server/services/combopack/combopackfirebaseactions";
 
 const PAGE_SIZE = 30;
 const MAX_PEEK = 7;
@@ -79,7 +83,47 @@ const labelClass = `
     text-[#6e7c56]
 `;
 
-export default function AdminComboPacksPanel() {
+type AdminComboPacksPanelProps = {
+    /** Selected combo from the list. Pass null/undefined for create mode. */
+    editCombo?: ComboPack | null;
+    onCancelEdit?: () => void;
+};
+
+export default function AdminComboPacksPanel({
+    editCombo = null,
+    onCancelEdit,
+}: AdminComboPacksPanelProps) {
+    // When the List page redirects here, it stores the selected combo in sessionStorage.
+    const [sessionEditCombo, setSessionEditCombo] = useState<ComboPack | null>(null);
+    const activeEditCombo = sessionEditCombo ?? editCombo;
+
+    // Existing combo list used by the Edit Combo button.
+    const [comboList, setComboList] = useState<ComboPack[]>([]);
+    const [showComboList, setShowComboList] = useState(false);
+    const [comboListLoading, setComboListLoading] = useState(false);
+    const [comboListError, setComboListError] = useState("");
+
+    useEffect(() => {
+        try {
+            const storedCombo = sessionStorage.getItem("editComboPack");
+            if (!storedCombo) return;
+
+            const parsedCombo = JSON.parse(storedCombo) as ComboPack;
+            if (!parsedCombo?.id) {
+                console.error("Invalid combo data in sessionStorage:", parsedCombo);
+                sessionStorage.removeItem("editComboPack");
+                return;
+            }
+
+            setSessionEditCombo(parsedCombo);
+            sessionStorage.removeItem("editComboPack");
+        } catch (error) {
+            console.error("Failed to read edit combo data:", error);
+            sessionStorage.removeItem("editComboPack");
+        }
+    }, []);
+
+    // Use either the optional prop or the combo passed by the List page.
     // PRODUCT STATES
     const [products, setProducts] = useState<Product[]>([]);
     const [comboItems, setComboItems] = useState<ComboItem[]>([]);
@@ -97,6 +141,38 @@ export default function AdminComboPacksPanel() {
     const [notice, setNotice] = useState("");
 
     const [search, setSearch] = useState("");
+
+    const fetchComboList = async () => {
+        try {
+            setComboListLoading(true);
+            setComboListError("");
+            const result = await getAllComboPacks();
+            setComboList(result);
+        } catch (err) {
+            console.error("COMBO LIST FETCH ERROR:", err);
+            setComboListError(
+                err instanceof Error ? err.message : "Unable to load combo packs."
+            );
+        } finally {
+            setComboListLoading(false);
+        }
+    };
+
+    const handleToggleComboList = async () => {
+        const shouldOpen = !showComboList;
+        setShowComboList(shouldOpen);
+
+        if (shouldOpen && comboList.length === 0) {
+            await fetchComboList();
+        }
+    };
+
+    const handleSelectComboForEdit = (combo: ComboPack) => {
+        setSessionEditCombo(combo);
+        setShowComboList(false);
+        setShowCustomerPreview(false);
+        showNotice(`\"${combo.name}\" loaded into the form.`);
+    };
 
     const [draggingId, setDraggingId] = useState<string | null>(null);
     const [isOverBasket, setIsOverBasket] = useState(false);
@@ -196,6 +272,136 @@ export default function AdminComboPacksPanel() {
 
         return () => clearTimeout(timeoutId);
     }, [fetchProducts]);
+
+    // EDIT MODE: populate every field and restore the selected products.
+    useEffect(() => {
+        if (!activeEditCombo) return;
+
+        setComboName(activeEditCombo.name ?? "");
+        setComboSubtitle(activeEditCombo.subtitle ?? "");
+        setComboDescription(activeEditCombo.description ?? "");
+        setSelectedCategoryId(activeEditCombo.categoryId ?? (activeEditCombo as ComboPack & { categroy?: string }).categroy ?? "");
+        setComboBadge((activeEditCombo.badge as ComboBadge) || ComboBadge.BEST_DEAL);
+        setComboStatus((activeEditCombo.comboStatus as ComboPackStatus) || ComboPackStatus.ACTIVE);
+        setFeatured(Boolean(activeEditCombo.featured));
+
+        const savedPricing = activeEditCombo.pricing;
+        const savedMode: PricingMode =
+            savedPricing?.mode === "percentage" ? "percentage" : "fixed";
+
+        setPricingMode(savedMode);
+        setComboPrice(
+            savedPricing?.comboPrice !== undefined && savedPricing?.comboPrice !== null
+                ? String(savedPricing.comboPrice)
+                : ""
+        );
+        setDiscountPercentage(
+            savedPricing?.discountPercentage !== undefined &&
+                savedPricing?.discountPercentage !== null
+                ? String(savedPricing.discountPercentage)
+                : "10"
+        );
+
+        const toDateInputValue = (value: unknown): string => {
+            if (typeof value === "string") return value.slice(0, 10);
+            if (value instanceof Date && !Number.isNaN(value.getTime())) {
+                return value.toISOString().slice(0, 10);
+            }
+            if (value && typeof value === "object") {
+                const timestampValue = value as {
+                    toDate?: () => Date;
+                    seconds?: number;
+                    _seconds?: number;
+                };
+                if (typeof timestampValue.toDate === "function") {
+                    return timestampValue.toDate().toISOString().slice(0, 10);
+                }
+                const seconds = timestampValue.seconds ?? timestampValue._seconds;
+                if (typeof seconds === "number") {
+                    return new Date(seconds * 1000).toISOString().slice(0, 10);
+                }
+            }
+            return "";
+        };
+
+        setStartDate(toDateInputValue(activeEditCombo.availability?.startDate));
+        setEndDate(toDateInputValue(activeEditCombo.availability?.endDate));
+
+        const savedItems = [...(activeEditCombo.products ?? [])].sort(
+            (a, b) => (a.position ?? 0) - (b.position ?? 0)
+        );
+
+        let cancelled = false;
+
+        const restoreSelectedProducts = async () => {
+            if (!savedItems.length) {
+                setComboItems([]);
+                return;
+            }
+
+            try {
+                setLoading(true);
+                setError("");
+
+                const requiredIds = new Set(savedItems.map((item) => item.productId));
+                const foundProducts = new Map<string, Product>();
+
+                // Search product pages until every product saved in this combo is found.
+                const firstPage = await getPaginatedProducts(1, PAGE_SIZE, undefined, "all");
+                for (const product of firstPage.products) {
+                    if (requiredIds.has(product.id)) foundProducts.set(product.id, product);
+                }
+
+                for (
+                    let page = 2;
+                    page <= firstPage.totalPages && foundProducts.size < requiredIds.size;
+                    page += 1
+                ) {
+                    const response = await getPaginatedProducts(page, PAGE_SIZE, undefined, "all");
+                    for (const product of response.products) {
+                        if (requiredIds.has(product.id)) foundProducts.set(product.id, product);
+                    }
+                }
+
+                if (cancelled) return;
+
+                const restoredItems: ComboItem[] = savedItems
+                    .map((savedItem) => {
+                        const product = foundProducts.get(savedItem.productId);
+                        if (!product) {
+                            console.warn("Combo edit: product not found:", savedItem.productId);
+                            return null;
+                        }
+
+                        return {
+                            product,
+                            quantity: Math.max(1, Number(savedItem.quantity) || 1),
+                        };
+                    })
+                    .filter((item): item is ComboItem => item !== null);
+
+                setComboItems(restoredItems);
+
+                if (restoredItems.length !== savedItems.length) {
+                    setNotice("Some saved products could not be loaded. Please check the selected products.");
+                }
+            } catch (err) {
+                console.error("Failed to restore combo products:", err);
+                if (!cancelled) {
+                    setComboItems([]);
+                    setNotice("Could not load the products saved in this combo.");
+                }
+            } finally {
+                if (!cancelled) setLoading(false);
+            }
+        };
+
+        restoreSelectedProducts();
+
+        return () => {
+            cancelled = true;
+        };
+    }, [activeEditCombo]);
 
     // CALCULATIONS
     const totalQuantity = useMemo(
@@ -515,87 +721,70 @@ export default function AdminComboPacksPanel() {
         return true;
     };
 
-    // CREATE COMBO - CONSOLE ONLY
-
+    // CREATE / EDIT COMBO - FIRESTORE
     const handleCreateCombo = async () => {
         if (!validateCombo()) return;
 
+        const comboData = {
+            name: comboName.trim(),
+            subtitle: comboSubtitle.trim(),
+            description: comboDescription.trim(),
+
+            categoryId: selectedCategoryId,
+            comboStatus,
+            badge: comboBadge,
+            featured,
+
+            products: comboItems.map((item, index) => ({
+                productId: item.product.id,
+                quantity: item.quantity,
+                position: index + 1,
+            })),
+
+            pricing: {
+                mode: pricingMode,
+                currency: "BDT" as const,
+                regularPrice: totalRegularPrice,
+                discountPercentage:
+                    pricingMode === "percentage"
+                        ? Math.ceil(Number(discountPercentage))
+                        : Math.ceil(savingsPercentage),
+                comboPrice: finalComboPrice,
+                totalSavings: Math.ceil(totalSavings),
+                savingsPercentage: Math.ceil(savingsPercentage),
+            },
+
+            availability: {
+                startDate,
+                endDate,
+            },
+        };
+
         try {
-            setLoading(true);
+            if (activeEditCombo?.id) {
+                await updateComboPack(activeEditCombo.id, comboData);
 
-            const comboData = {
-                name: comboName.trim(),
-                subtitle: comboSubtitle.trim(),
-                description: comboDescription.trim(),
+                console.log("EDIT COMBO PACK DATA:", comboData);
 
-                // Category
-                categoryId: selectedCategoryId,
+                showNotice("Combo Pack updated successfully!");
+            } else {
+                const createdComboId = await createComboPack(comboData);
 
-                // Status and badge
-                comboStatus,
-                badge: comboBadge,
-                featured,
+                console.log("CREATE COMBO PACK DATA:", {
+                    id: createdComboId,
+                    ...comboData,
+                });
 
-                // Product references
-                products: comboItems.map((item, index) => ({
-                    productId: item.product.id,
-                    quantity: item.quantity,
-                    position: index + 1,
-                })),
-
-                // Pricing
-                pricing: {
-                    mode: pricingMode,
-                    currency: "BDT" as const,
-                    regularPrice: totalRegularPrice,
-                    discountPercentage:
-                        pricingMode === "percentage"
-                            ? Math.ceil(Number(discountPercentage))
-                            : Math.ceil(savingsPercentage),
-                    comboPrice: finalComboPrice,
-                    totalSavings: Math.ceil(totalSavings),
-                    savingsPercentage: Math.ceil(savingsPercentage),
-                },
-
-                // Availability
-                availability: {
-                    startDate,
-                    endDate,
-                },
-            };
-
-            // Save to Firestore
-            const comboId = await createComboPack(comboData);
-
-            console.log("Created Combo Pack ID:", comboId);
-
-            showNotice("Combo Pack created successfully!");
-
-            // Reset form after successful creation
-            setComboName("");
-            setComboSubtitle("");
-            setComboDescription("");
-            setSelectedCategoryId("");
-            setComboBadge(ComboBadge.BEST_DEAL);
-            setComboStatus(ComboPackStatus.ACTIVE);
-            setFeatured(false);
-            setComboItems([]);
-            setComboPrice("");
-            setDiscountPercentage("10");
-            setPricingMode("fixed");
-            setStartDate("");
-            setEndDate("");
-
+                showNotice("Combo Pack created successfully!");
+            }
         } catch (error) {
-            console.error("COMBO CREATE ERROR:", error);
+            console.error("COMBO PACK SAVE ERROR:", error);
 
             showNotice(
                 error instanceof Error
                     ? error.message
-                    : "Failed to create Combo Pack."
+                    : "Something went wrong!"
             );
-        } finally {
-            setLoading(false);
         }
     };
 
@@ -784,7 +973,7 @@ export default function AdminComboPacksPanel() {
                         </p>
 
                         <h1 className="text-3xl font-black tracking-tight text-[#414a37] sm:text-4xl">
-                            Combo Pack{" "}
+                            {activeEditCombo ? "Edit Combo" : "Combo Pack"}{" "}
                             <span className="text-[#84916a]">
                                 Builder
                             </span>
@@ -822,6 +1011,74 @@ export default function AdminComboPacksPanel() {
                     </div>
                 </div>
 
+                {/* EDIT EXISTING COMBO PACKS */}
+                <section className="mb-6 rounded-3xl border border-[#e8e2d3] bg-[#fffaf0] p-4 sm:p-5">
+                    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                        <div>
+                            <h2 className="text-sm font-bold text-[#414a37]">Edit an Existing Combo</h2>
+                            <p className="mt-1 text-xs text-[#929584]">
+                                Load a saved combo into this builder, make changes, and preview the updated data.
+                            </p>
+                        </div>
+
+                        <button
+                            type="button"
+                            onClick={handleToggleComboList}
+                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#84916a] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#6e7c56]"
+                        >
+                            <Pencil size={16} />
+                            {showComboList ? "Hide Combo List" : "Edit Combo"}
+                            <ChevronDown size={16} className={`transition-transform ${showComboList ? "rotate-180" : ""}`} />
+                        </button>
+                    </div>
+
+                    {showComboList && (
+                        <div className="mt-5 border-t border-[#e8e2d3] pt-5">
+                            {comboListLoading ? (
+                                <div className="flex items-center justify-center gap-3 py-8 text-sm text-[#929584]">
+                                    <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#dfe5cf] border-t-[#84916a]" />
+                                    Loading combo packs...
+                                </div>
+                            ) : comboListError ? (
+                                <div className="flex flex-col items-start gap-3 py-4">
+                                    <p className="text-sm text-red-600">{comboListError}</p>
+                                    <button type="button" onClick={fetchComboList} className="rounded-lg bg-[#84916a] px-4 py-2 text-xs font-bold text-white">
+                                        Try Again
+                                    </button>
+                                </div>
+                            ) : comboList.length === 0 ? (
+                                <p className="py-8 text-center text-sm text-[#929584]">No combo packs found.</p>
+                            ) : (
+                                <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
+                                    {comboList.map((combo) => (
+                                        <div key={combo.id} className="flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-[#e8e2d3] bg-[#fffdf6] p-4">
+                                            <div className="min-w-0 flex-1">
+                                                <p className="truncate text-sm font-bold text-[#414a37]">{combo.name || "Untitled Combo"}</p>
+                                                <p className="mt-1 line-clamp-1 text-xs text-[#929584]">{combo.subtitle || "No subtitle"}</p>
+                                                <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] font-semibold text-[#6e7c56]">
+                                                    <span>{combo.products?.length ?? 0} products</span>
+                                                    <span>•</span>
+                                                    <span>{combo.comboStatus || "Unknown status"}</span>
+                                                    <span>•</span>
+                                                    <span>{formatPrice(Number(combo.pricing?.comboPrice ?? 0))}</span>
+                                                </div>
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleSelectComboForEdit(combo)}
+                                                className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#e9eddf] px-3 py-2.5 text-xs font-bold text-[#6e7c56] transition hover:bg-[#dfe5cf]"
+                                            >
+                                                <Pencil size={14} />
+                                                Edit
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </section>
+
                 {/* NOTIFICATION */}
 
                 {notice && (
@@ -853,7 +1110,9 @@ export default function AdminComboPacksPanel() {
                                 Combo Information
                             </h2>
                             <p className="mt-0.5 text-xs text-[#929584] sm:text-sm">
-                                Add details and organize your combo pack.
+                                {activeEditCombo
+                                    ? "Update the existing combo details and selected products."
+                                    : "Add details and organize your combo pack."}
                             </p>
                         </div>
                     </div>
@@ -1626,7 +1885,7 @@ export default function AdminComboPacksPanel() {
                                 Shared Product Inventory
                             </p>
                             <p className="mt-1 text-xs leading-5 text-[#929584]">
-                                Combo availability is calculated from the selected products' existing stock. When implementing checkout, each individual product's stock must be deducted.
+                                Combo availability is calculated from the selected products&#39; existing stock. When implementing checkout, each individual product&#39;s stock must be deducted.
                             </p>
                         </div>
                     </div>
@@ -1792,11 +2051,11 @@ export default function AdminComboPacksPanel() {
 
                         <div>
                             <h2 className="text-lg font-bold text-[#414a37]">
-                                Ready to create your combo?
+                                {activeEditCombo ? "Ready to review your changes?" : "Ready to create your combo?"}
                             </h2>
 
                             <p className="mt-1 text-xs text-[#929584]">
-                                Review your information and generate the combo data.
+                                Review your information. Submitting only logs the data in the browser console.
                             </p>
 
                             <div className="mt-3 flex flex-wrap gap-3 text-xs text-[#6e7c56]">
@@ -1827,21 +2086,34 @@ export default function AdminComboPacksPanel() {
                                     !endDate
                                 }
                                 className="
-                                    group relative flex w-full items-center
-                                    justify-center gap-2 overflow-hidden rounded-2xl
-                                    bg-[#84916a] px-6 py-4 text-sm font-bold text-white
-                                    transition-all duration-300
-                                    hover:-translate-y-0.5 hover:bg-[#6e7c56]
-                                    active:scale-[0.98]
-                                    disabled:cursor-not-allowed disabled:bg-[#c7cbbb]
-                                "
+        group relative flex w-full items-center
+        justify-center gap-2 overflow-hidden rounded-2xl
+        bg-[#84916a] px-6 py-4 text-sm font-bold text-white
+        transition-all duration-300
+        hover:-translate-y-0.5 hover:bg-[#6e7c56]
+        active:scale-[0.98]
+        disabled:cursor-not-allowed disabled:bg-[#c7cbbb]
+    "
                             >
                                 <PackagePlus size={19} />
-                                Generate Combo Data
+
+                                {activeEditCombo ? "Update Combo Pack" : "Create Combo Pack"}
                             </button>
 
+                            {onCancelEdit && (
+                                <button
+                                    type="button"
+                                    onClick={onCancelEdit}
+                                    className="w-full rounded-xl border border-[#e8e2d3] px-5 py-3 text-sm font-semibold text-[#6e7c56] transition hover:bg-[#f4f5eb]"
+                                >
+                                    Back to Combo Packs
+                                </button>
+                            )}
+
                             <p className="text-center text-[10px] text-[#a09f90]">
-                                Preview only · No Firebase data will be saved.
+                                {activeEditCombo
+                                    ? "Your changes will be saved to Firebase."
+                                    : "Your new Combo Pack will be saved to Firebase."}
                             </p>
                         </div>
                     </div>
