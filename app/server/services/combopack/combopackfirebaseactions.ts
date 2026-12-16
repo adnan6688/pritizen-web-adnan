@@ -86,45 +86,91 @@ export const createComboPack = async (
 /**
  * UPDATE COMBO PACK
  */
+
+/**
+ * UPDATE COMBO PACK
+ *
+ * 1. Validate authenticated user.
+ * 2. Validate combo ID.
+ * 3. Check existing combo.
+ * 4. Update combo information.
+ * 5. Preserve original createdAt and createdBy.
+ * 6. Save updatedBy and updatedAt.
+ */
 export const updateComboPack = async (
     comboId: string,
     comboData: Partial<ComboPackInput>
 ): Promise<void> => {
     try {
-        if (!comboId) {
+        // 1. Validate authentication
+        const currentUser = auth.currentUser;
+
+        if (!currentUser) {
+            throw new Error(
+                "Please login before updating a combo pack."
+            );
+        }
+
+        // 2. Validate combo ID
+        if (!comboId || !comboId.trim()) {
             throw new Error("Combo Pack ID is required.");
         }
 
-        const currentUser = getCurrentUser();
-        const userName = getCurrentUserName();
+        // 3. Validate combo data
+        if (!comboData || Object.keys(comboData).length === 0) {
+            throw new Error("No update data provided.");
+        }
 
+        // 4. Get existing combo reference
         const comboRef = doc(
             db,
-            COMBO_PACK_COLLECTION,
+            "comboPacks",
             comboId
         );
 
+        // 5. Check existing combo
         const comboSnapshot = await getDoc(comboRef);
 
         if (!comboSnapshot.exists()) {
             throw new Error("Combo Pack not found.");
         }
 
+        // 6. Prepare update payload
+        const updatePayload = Object.fromEntries(
+            Object.entries(comboData).filter(
+                ([, value]) => value !== undefined
+            )
+        );
+
+        // 7. Update Firestore
         await updateDoc(comboRef, {
-            ...comboData,
+            ...updatePayload,
 
-            // Last updated user
             updatedBy: currentUser.uid,
-            updatedByName: userName,
 
-            // Update timestamp
+            updatedByName:
+                currentUser.displayName ||
+                currentUser.email ||
+                "Admin",
+
             updatedAt: serverTimestamp(),
         });
+
+        console.log(
+            "COMBO PACK UPDATED SUCCESSFULLY:",
+            comboId
+        );
+
     } catch (error) {
-        console.error("UPDATE COMBO PACK ERROR:", error);
+        console.error(
+            "UPDATE COMBO PACK ERROR:",
+            error
+        );
+
         throw error;
     }
 };
+
 
 /**
  * GET SINGLE COMBO PACK
