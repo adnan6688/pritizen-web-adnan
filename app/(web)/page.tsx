@@ -1,10 +1,11 @@
-
+/* eslint-disable react-hooks/immutability */
+/* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Sparkles } from "lucide-react";
 
 import { useStore } from "@/app/context/StoreContext";
 import HeroBanner from "@/app/components/ui/HeroBannar";
@@ -19,6 +20,163 @@ import {
 
 import type { ProductListItem } from "../server/services/product/productType";
 import { getPublishedProductsByFilter } from "../server/services/product/productfirebaseactions";
+import {
+  CircleProductSkeletons,
+  ProductCardSkeletons,
+} from "../components/skeleton/skeleton";
+import { TrendingCategories } from "../components/ui/TrendingCategories";
+
+/* --------------------------------------------------
+   Grand Launch Curtain Reveal Component (10 -> 0)
+-------------------------------------------------- */
+
+function LaunchCurtainReveal() {
+  const [count, setCount] = useState<number>(10);
+  const [isOpening, setIsOpening] = useState<boolean>(false);
+  const [isFinished, setIsFinished] = useState<boolean>(false);
+  const [shouldRender, setShouldRender] = useState<boolean>(true);
+
+  useEffect(() => {
+    // ভিজিটর একবার দেখে ফেললে একই সেশনে আর দেখাবে না।
+    // আপনি ডেভেলপমেন্টের সময় বারবার টেস্ট করতে চাইলে নিচের ৩ লাইন কমেন্ট (//) করে রাখতে পারেন:
+    const hasSeenLaunch = sessionStorage.getItem("launch_curtain_seen");
+    if (hasSeenLaunch) {
+      setShouldRender(false);
+      return;
+    }
+
+    // পর্দা থাকা অবস্থায় পেছনের পেজ স্ক্রল লক রাখা
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!shouldRender || isOpening) return;
+
+    if (count > 0) {
+      const timer = setTimeout(() => {
+        setCount((prev) => prev - 1);
+      }, 1000);
+      return () => clearTimeout(timer);
+    } else {
+      // কাউন্টডাউন ০ হলে সামান্য বিরতি দিয়ে পর্দা খোলা শুরু হবে
+      const openTimer = setTimeout(() => {
+        handleOpenCurtain();
+      }, 450);
+      return () => clearTimeout(openTimer);
+    }
+  }, [count, shouldRender, isOpening]);
+
+  const handleOpenCurtain = () => {
+    setIsOpening(true);
+    sessionStorage.setItem("launch_curtain_seen", "true");
+    document.body.style.overflow = "";
+
+    // পর্দার স্লাইস অ্যানিমেশন শেষ হওয়ার পর DOM থেকে রিমুভ করা
+    setTimeout(() => {
+      setIsFinished(true);
+      setShouldRender(false);
+    }, 1500);
+  };
+
+  if (!shouldRender || isFinished) return null;
+
+  const slices = [0, 1, 2, 3];
+
+  return (
+    <div
+      aria-live="polite"
+      className="fixed inset-0 z-[9999] overflow-hidden select-none"
+    >
+      {/* ৪টি পর্দার স্লাইস (4 Vertical Slices) */}
+      <div className="grid h-full w-full grid-cols-4">
+        {slices.map((sliceIndex) => {
+          // জোড় স্লাইসগুলো উপরে যাবে, বিজোড় স্লাইসগুলো নিচে নামবে (চমৎকার সিনেম্যাটিক ইফেক্টের জন্য)
+          // আপনি চাইলে সবগুলো শুধু '-translate-y-full' দিয়েও উপরে তুলতে পারেন
+          const openTransform =
+            sliceIndex % 2 === 0 ? "-translate-y-full" : "translate-y-full";
+
+          return (
+            <div
+              key={sliceIndex}
+              style={{
+                transitionDelay: `${sliceIndex * 110}ms`,
+              }}
+              className={`relative h-full w-full border-r border-[#b7a16e]/20 bg-gradient-to-b from-[#252c21] via-[#2f372a] to-[#1f261c] shadow-2xl transition-transform duration-[1100ms] ease-[cubic-bezier(0.77,0,0.175,1)] last:border-r-0 ${
+                isOpening ? openTransform : "translate-y-0"
+              }`}
+            >
+              {/* পর্দার কাপড়ের হালকা টেক্সচার ও ভাঁজ (Fabric Fold Effect) */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 opacity-20"
+                style={{
+                  backgroundImage:
+                    "repeating-linear-gradient(90deg, rgba(255,250,240,0.06) 0px, rgba(0,0,0,0.25) 28px, rgba(255,250,240,0.04) 56px)",
+                }}
+              />
+              {/* নিচের সোনালী বর্ডার লাইন */}
+              <div className="absolute inset-x-0 bottom-0 h-1.5 bg-gradient-to-r from-[#84916a] via-[#b7a16e] to-[#84916a]" />
+            </div>
+          );
+        })}
+      </div>
+
+      {/* মাঝখানের কাউন্টডাউন ও লঞ্চ কন্টেন্ট */}
+      <div
+        className={`pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4 text-center transition-all duration-500 ${
+          isOpening ? "scale-110 opacity-0" : "scale-100 opacity-100"
+        }`}
+      >
+        {/* Ambient Glow */}
+        <div
+          aria-hidden="true"
+          className="absolute h-72 w-72 rounded-full bg-[#b7a16e]/20 blur-3xl"
+        />
+
+        {/* Top Badge */}
+        <div className="relative mb-6 inline-flex items-center gap-2 rounded-full border border-[#b7a16e]/40 bg-[#fffaf0]/10 px-4 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.25em] text-[#f1e2b5] backdrop-blur-md">
+          <Sparkles size={14} className="text-[#b7a16e]" />
+          <span>Grand Launch • 31st December</span>
+        </div>
+
+        {/* Countdown Circle */}
+        <div className="relative flex size-40 items-center justify-center rounded-full border-2 border-[#b7a16e]/50 bg-[#1f261c]/70 shadow-[0_0_60px_rgba(183,161,110,0.25)] backdrop-blur-md sm:size-48">
+          <div className="absolute inset-2 animate-spin rounded-full border border-dashed border-[#84916a]/60 [animation-duration:12s]" />
+
+          <span
+            key={count}
+            className="animate-[pulse_0.6s_ease-out] font-black tracking-tighter text-[#fffaf0] text-7xl sm:text-8xl"
+          >
+            {count}
+          </span>
+        </div>
+
+        {/* Subtitle */}
+        <h2 className="relative mt-8 text-xl font-extrabold tracking-tight text-[#fffaf0] sm:text-3xl">
+          {count > 0
+            ? "Unveiling something crafted with care..."
+            : "Welcome to our store!"}
+        </h2>
+        <p className="relative mt-2 max-w-md text-xs text-[#d9d4c0]/80 sm:text-sm">
+          Get ready for matchday classics, handmade jewellery & thoughtful gifts.
+        </p>
+
+        {/* Skip Button */}
+        <button
+          type="button"
+          onClick={handleOpenCurtain}
+          className="pointer-events-auto relative mt-8 rounded-full border border-white/20 bg-white/10 px-5 py-2 text-xs font-bold uppercase tracking-wider text-[#fffaf0]/80 backdrop-blur-md transition hover:border-[#b7a16e] hover:bg-[#b7a16e] hover:text-[#1f261c]"
+        >
+          Open Now →
+        </button>
+      </div>
+    </div>
+  );
+}
 
 /* --------------------------------------------------
    Section Heading
@@ -60,9 +218,7 @@ function SectionHeading({
         </h2>
 
         {description && (
-          <p className="mt-2 text-sm leading-6 text-[#7b7f72]">
-            {description}
-          </p>
+          <p className="mt-2 text-sm leading-6 text-[#7b7f72]">{description}</p>
         )}
       </div>
 
@@ -85,211 +241,7 @@ function SectionHeading({
 }
 
 /* --------------------------------------------------
-   Skeletons
--------------------------------------------------- */
-
-function ProductCardSkeletons({
-  count,
-  className,
-}: {
-  count: number;
-  className: string;
-}) {
-  return (
-    <div role="status" aria-label="Loading products" className={className}>
-      <span className="sr-only">Loading products…</span>
-
-      {Array.from({ length: count }, (_, index) => (
-        <article
-          key={index}
-          aria-hidden="true"
-          className="rounded-[1.5rem] border border-[#eee8d8] bg-[#fffaf0]/80 p-2.5 shadow-sm"
-        >
-          <div className="aspect-square animate-pulse rounded-2xl bg-[#ece8da]" />
-
-          <div className="space-y-3 px-1 pb-1 pt-3">
-            <div className="h-3 w-1/3 animate-pulse rounded bg-[#ece8da]" />
-            <div className="h-5 w-4/5 animate-pulse rounded bg-[#ece8da]" />
-            <div className="h-4 w-2/5 animate-pulse rounded bg-[#ece8da]" />
-
-            <div className="flex items-center justify-between pt-2">
-              <div className="h-4 w-1/4 animate-pulse rounded bg-[#ece8da]" />
-              <div className="size-9 animate-pulse rounded-full bg-[#ece8da]" />
-            </div>
-          </div>
-        </article>
-      ))}
-    </div>
-  );
-}
-
-function CategoryCardSkeletons() {
-  return (
-    <div
-      role="status"
-      aria-label="Loading categories"
-      className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6"
-    >
-      <span className="sr-only">Loading categories…</span>
-
-      {Array.from({ length: 6 }, (_, index) => (
-        <article
-          key={index}
-          aria-hidden="true"
-          className="rounded-[1.75rem] border border-[#eee8d8] bg-[#fffaf0] p-3"
-        >
-          <div className="aspect-[4/5] animate-pulse rounded-t-[999px] rounded-b-2xl bg-[#ece8da]" />
-
-          <div className="mx-auto mt-3 h-4 w-3/4 animate-pulse rounded bg-[#ece8da]" />
-          <div className="mx-auto mt-2 h-3 w-1/2 animate-pulse rounded bg-[#ece8da]" />
-        </article>
-      ))}
-    </div>
-  );
-}
-
-function CircleProductSkeletons() {
-  return (
-    <div
-      role="status"
-      aria-label="Loading featured products"
-      className="grid grid-cols-2 justify-items-center gap-5 sm:grid-cols-3 lg:grid-cols-5"
-    >
-      <span className="sr-only">Loading featured products…</span>
-
-      {Array.from({ length: 5 }, (_, index) => (
-        <div
-          key={index}
-          aria-hidden="true"
-          className={`aspect-square w-full max-w-[220px] animate-pulse rounded-full bg-[#ece8da] ${
-            index === 4 ? "col-span-2 sm:col-span-1" : ""
-          }`}
-        />
-      ))}
-    </div>
-  );
-}
-
-/* --------------------------------------------------
-   Trending Categories
-   No sticky / No scroll animation
--------------------------------------------------- */
-
-function TrendingCategories({
-  categories,
-  storeReady,
-}: {
-  categories: CategoryOption[];
-  storeReady: boolean;
-}) {
-  return (
-    <section className="relative w-full bg-[#f7f2e7] py-14">
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-
-        <div className="mb-10 flex items-end justify-between gap-4">
-          <div>
-            <span className="mb-3 inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.25em] text-[#84916a]">
-              <span className="h-px w-7 bg-[#84916a]" />
-              Curated collections
-            </span>
-
-            <h2 className="text-3xl font-bold tracking-tight text-[#414a37] sm:text-5xl">
-              Explore Categories
-            </h2>
-
-            <p className="mt-3 max-w-md text-sm leading-6 text-[#929584]">
-              Find something special from our handpicked collections.
-            </p>
-          </div>
-
-          <Link
-            href="/shop"
-            className="group hidden items-center gap-2 border-b border-[#84916a] pb-1 text-sm font-semibold text-[#414a37] transition hover:text-[#84916a] sm:flex"
-          >
-            View all
-            <span className="transition-transform group-hover:translate-x-1">
-              →
-            </span>
-          </Link>
-        </div>
-
-        {storeReady ? (
-          categories.length > 0 ? (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5">
-              {categories.map((item, index) => (
-                <Link
-                  key={item.id}
-                  href={`/shop?category=${encodeURIComponent(item.name)}`}
-                  className="group relative"
-                >
-                  <div className="relative aspect-[4/5] overflow-hidden rounded-[7rem_7rem_1.5rem_1.5rem] bg-[#e9e4d6] shadow-sm transition-all duration-300 group-hover:-translate-y-2 group-hover:shadow-[0_22px_45px_rgba(65,74,55,0.15)]">
-
-                    <Image
-                      src={item.image || "/images/craft.svg"}
-                      alt={item.name}
-                      fill
-                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 250px"
-                      unoptimized={item.image?.startsWith("data:") ?? false}
-                      className="object-cover transition-transform duration-500 group-hover:scale-110"
-                    />
-
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#252e21]/70 via-transparent to-transparent opacity-70 transition-opacity duration-300 group-hover:opacity-100" />
-
-                    <span className="absolute left-4 top-4 flex h-9 w-9 items-center justify-center rounded-full border border-white/50 bg-white/20 text-xs font-semibold text-white backdrop-blur-md">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-
-                    <span className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-[#fffaf0] text-lg text-[#414a37] transition-all duration-300 group-hover:rotate-45 group-hover:bg-[#84916a] group-hover:text-white">
-                      ↗
-                    </span>
-
-                    <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/70">
-                        Collection {String(index + 1).padStart(2, "0")}
-                      </p>
-
-                      <h3 className="mt-2 line-clamp-2 text-lg font-bold leading-normal text-white sm:text-2xl">
-                        {item.name}
-                      </h3>
-
-                      <div className="mt-4 flex items-center justify-between border-t border-white/30 pt-3">
-                        <span className="text-xs text-white/80">
-                          Explore collection
-                        </span>
-
-                        <span className="text-white transition-transform duration-300 group-hover:translate-x-1">
-                          →
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-              ))}
-            </div>
-          ) : (
-            <p className="rounded-3xl border border-dashed border-[#d9d4c0] bg-[#fffaf0] p-8 text-center text-sm text-[#929584]">
-              Categories will appear here.
-            </p>
-          )
-        ) : (
-          <CategoryCardSkeletons />
-        )}
-
-        <div className="mt-6 text-center sm:hidden">
-          <Link
-            href="/shop"
-            className="text-sm font-bold text-[#414a37] underline underline-offset-4"
-          >
-            View all categories →
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/* --------------------------------------------------
-   Home Page
+   Main Home Component
 -------------------------------------------------- */
 
 export default function Home() {
@@ -299,7 +251,9 @@ export default function Home() {
   const storeReady = mounted && hydrated;
 
   const [categorieshome, setCategoriesHome] = useState<CategoryOption[]>([]);
-  const [filteredProducts, setFilteredProducts] = useState<ProductListItem[]>([]);
+  const [filteredProducts, setFilteredProducts] = useState<ProductListItem[]>(
+    []
+  );
   const [productsLoading, setProductsLoading] = useState(true);
 
   /* Load Categories */
@@ -364,17 +318,6 @@ export default function Home() {
     };
   });
 
-  /* Popular Products */
-
-  const popularProducts = products
-    .filter(
-      (product) =>
-        product.tags.includes("Popular") ||
-        product.tags.includes("Trending") ||
-        product.tags.includes("Best Selling")
-    )
-    .slice(0, 6);
-
   /* Fresh Products */
 
   const freshProducts = products
@@ -392,7 +335,8 @@ export default function Home() {
   const circleProducts = circleProductCandidates
     .filter(
       (product, index, candidates) =>
-        candidates.findIndex((candidate) => candidate.id === product.id) === index
+        candidates.findIndex((candidate) => candidate.id === product.id) ===
+        index
     )
     .slice(0, 5);
 
@@ -441,6 +385,8 @@ export default function Home() {
 
   return (
     <div className="relative overflow-hidden bg-[#f7f2e7]">
+      {/* ৪-স্লাইস লঞ্চ পর্দা (4-Slice Curtain Overlay) */}
+      <LaunchCurtainReveal />
 
       {/* Ambient Background */}
 
@@ -516,10 +462,7 @@ export default function Home() {
 
       {/* Trending Categories */}
 
-      <TrendingCategories
-        categories={categorieshome}
-        storeReady={storeReady}
-      />
+      <TrendingCategories categories={categorieshome} storeReady={storeReady} />
 
       {/* Popular Products */}
 
@@ -583,7 +526,10 @@ export default function Home() {
 
           <div className="relative max-w-xl">
             <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.2em] text-white backdrop-blur">
-              <span aria-hidden="true" className="size-1.5 rounded-full bg-[#f1e2b5]" />
+              <span
+                aria-hidden="true"
+                className="size-1.5 rounded-full bg-[#f1e2b5]"
+              />
               Special offer
             </p>
 
@@ -612,10 +558,7 @@ export default function Home() {
       {/* Upcoming */}
 
       <section className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <SectionHeading
-          eyebrow="Coming soon"
-          title="Upcoming kits & crafts"
-        />
+        <SectionHeading eyebrow="Coming soon" title="Upcoming kits & crafts" />
 
         <div className="grid gap-4 sm:gap-5 md:grid-cols-2">
           {upcoming.map((item) => (
@@ -634,9 +577,7 @@ export default function Home() {
                   {item.title}
                 </h3>
 
-                <p className="mt-2 text-sm text-[#7b7f72]">
-                  {item.note}
-                </p>
+                <p className="mt-2 text-sm text-[#7b7f72]">{item.note}</p>
 
                 <button
                   type="button"
@@ -679,7 +620,10 @@ export default function Home() {
           <div className="relative mb-8 flex flex-wrap items-end justify-between gap-5">
             <div className="max-w-2xl">
               <p className="inline-flex items-center gap-2 rounded-full bg-[#fffaf0] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#6e7c56] shadow-sm">
-                <span aria-hidden="true" className="size-2 rounded-full bg-[#d68c76]" />
+                <span
+                  aria-hidden="true"
+                  className="size-2 rounded-full bg-[#d68c76]"
+                />
                 Made with care
               </p>
 
@@ -736,10 +680,7 @@ export default function Home() {
       {/* Browse Collection */}
 
       <section className="relative mx-auto max-w-7xl px-4 pb-12 pt-14 sm:px-6 lg:px-8">
-        <SectionHeading
-          eyebrow="Discover more"
-          title="Browse the collection"
-        />
+        <SectionHeading eyebrow="Discover more" title="Browse the collection" />
 
         {storeReady ? (
           <div className="space-y-16">
@@ -772,11 +713,12 @@ export default function Home() {
                     </div>
 
                     <Link
-                      href={`/shop?category=${encodeURIComponent(category.name)}`}
+                      href={`/shop?category=${encodeURIComponent(
+                        category.name
+                      )}`}
                       className="group inline-flex items-center gap-2 text-sm font-bold text-[#414a37] transition hover:text-[#84916a]"
                     >
                       Browse category
-
                       <span className="grid size-7 place-items-center rounded-full bg-[#e9eddf] text-xs text-[#6e7c56] transition duration-300 group-hover:translate-x-1 group-hover:bg-[#84916a] group-hover:text-white">
                         →
                       </span>
@@ -877,7 +819,8 @@ export default function Home() {
             </div>
           ) : (
             <p className="rounded-3xl border border-dashed border-[#d9d4c0] bg-[#fffaf0] p-8 text-center text-sm text-[#929584]">
-              Jersey and jewellery picks will appear here when they are in the catalog.
+              Jersey and jewellery picks will appear here when they are in the
+              catalog.
             </p>
           )
         ) : (
