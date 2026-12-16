@@ -178,7 +178,7 @@ export default function ProductDetail({ product }: { product: Product }) {
             )}
           </div>
 
-          <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
+          <h1 className="mt-4 text-3xl font-extrabold leading-normal tracking-tight sm:text-4xl">
             {product.name}
           </h1>
           {product.subtitle && <p className="mt-2 text-sm text-muted">{product.subtitle}</p>}

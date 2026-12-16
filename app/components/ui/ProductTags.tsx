@@ -25,7 +25,7 @@ export default function ProductTags({
         <span
           key={tag}
           role="listitem"
-          className={`rounded-full border px-3 py-1.5 text-xs font-bold leading-tight shadow-sm ${tagStyles[tag]}`}
+          className={`rounded-full border px-3 py-1.5 text-xs font-bold leading-normal shadow-sm ${tagStyles[tag]}`}
         >
           {tag}
         </span>

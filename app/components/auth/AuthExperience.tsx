@@ -308,7 +308,7 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
             <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#6e7c56]">
               {copy.eyebrow}
             </p>
-            <h1 className="mt-3 text-2xl font-extrabold leading-tight tracking-tight text-[#1b211a] sm:text-[1.9rem]">
+            <h1 className="mt-3 text-2xl font-extrabold leading-normal tracking-tight text-[#1b211a] sm:text-[1.9rem]">
               {copy.title}
             </h1>
             <p className="mx-auto mt-2 max-w-xs text-sm leading-6 text-[#777d73]">

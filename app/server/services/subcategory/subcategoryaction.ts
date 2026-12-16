@@ -220,3 +220,20 @@ export async function getSubCategoryByCategoryId(categoryId: string) {
     throw error;
   }
 }
+
+
+export async function getSubcategoryName(subcategoryId: unknown): Promise<string | null> {
+    if (typeof subcategoryId !== "string" || !subcategoryId.trim()) {
+        return null;
+    }
+
+    const snapshot = await getDoc(
+        doc(db, "subcategories", subcategoryId)
+    );
+
+    if (!snapshot.exists()) return null;
+
+    const name = snapshot.data().name;
+
+    return typeof name === "string" ? name : null;
+}

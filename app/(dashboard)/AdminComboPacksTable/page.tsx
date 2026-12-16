@@ -364,18 +364,16 @@ function StatusBadge({
 
     return (
         <span
-            className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
-                active
+            className={`inline-flex items-center gap-1.5 text-xs font-semibold ${active
                     ? "text-emerald-700"
                     : "text-gray-500"
-            }`}
+                }`}
         >
             <span
-                className={`h-2 w-2 rounded-full ${
-                    active
+                className={`h-2 w-2 rounded-full ${active
                         ? "bg-emerald-500 ring-4 ring-emerald-500/15"
                         : "bg-gray-300 ring-4 ring-gray-300/30"
-                }`}
+                    }`}
             />
 
             {active ? "Active" : "Inactive"}
@@ -405,11 +403,10 @@ function ComboAvatar({
 }) {
     return (
         <div
-            className={`flex shrink-0 items-center justify-center bg-gradient-to-br from-[#E62E77] to-[#ff7aa8] font-bold text-white shadow-[0_4px_12px_rgba(230,46,119,0.25)] ${
-                size === "lg"
+            className={`flex shrink-0 items-center justify-center bg-gradient-to-br from-[#E62E77] to-[#ff7aa8] font-bold text-white shadow-[0_4px_12px_rgba(230,46,119,0.25)] ${size === "lg"
                     ? "h-14 w-14 rounded-2xl text-lg"
                     : "h-11 w-11 rounded-xl text-sm"
-            }`}
+                }`}
         >
             {getInitials(name)}
         </div>
@@ -477,11 +474,10 @@ function IconButton({
             title={label}
             aria-label={label}
             onClick={onClick}
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition ${focusRing} ${
-                tone === "brand"
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg transition ${focusRing} ${tone === "brand"
                     ? "bg-[#E62E77]/10 text-[#E62E77] hover:bg-[#E62E77] hover:text-white"
                     : "text-gray-500 hover:bg-gray-100 hover:text-[#2b2430]"
-            }`}
+                }`}
         >
             {children}
         </button>
@@ -526,11 +522,10 @@ function EmptyState({
     return (
         <div className="flex flex-col items-center justify-center px-4 py-20 text-center">
             <div
-                className={`mb-4 flex h-14 w-14 items-center justify-center rounded-2xl ${
-                    tone === "danger"
+                className={`mb-4 flex h-14 w-14 items-center justify-center rounded-2xl ${tone === "danger"
                         ? "bg-red-50 text-red-500"
                         : "bg-[#E62E77]/10 text-[#E62E77]"
-                }`}
+                    }`}
             >
                 {icon}
             </div>
@@ -1238,11 +1233,10 @@ function PriceCell({
             </p>
 
             <p
-                className={`mt-0.5 flex items-center gap-1.5 text-xs ${
-                    align === "right"
+                className={`mt-0.5 flex items-center gap-1.5 text-xs ${align === "right"
                         ? "justify-end"
                         : ""
-                }`}
+                    }`}
             >
                 {hasSavings && (
                     <span className="whitespace-nowrap text-gray-400 line-through">
@@ -1535,22 +1529,22 @@ export default function AdminComboPacksTable({
         label: string;
         count: number;
     }[] = [
-        {
-            key: "all" as ComboPackStatus,
-            label: "All",
-            count: stats.total,
-        },
-        {
-            key: "active" as ComboPackStatus,
-            label: "Active",
-            count: stats.active,
-        },
-        {
-            key: "inactive" as ComboPackStatus,
-            label: "Inactive",
-            count: stats.inactive,
-        },
-    ];
+            {
+                key: "all" as ComboPackStatus,
+                label: "All",
+                count: stats.total,
+            },
+            {
+                key: "active" as ComboPackStatus,
+                label: "Active",
+                count: stats.active,
+            },
+            {
+                key: "inactive" as ComboPackStatus,
+                label: "Inactive",
+                count: stats.inactive,
+            },
+        ];
 
     /* ---------------------------------------------------------------------- */
     /* Render                                                                 */
@@ -1632,20 +1626,18 @@ export default function AdminComboPacksTable({
 
                                                 resetPagination();
                                             }}
-                                            className={`inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-sm font-semibold transition ${focusRing} ${
-                                                selected
+                                            className={`inline-flex h-9 items-center gap-2 whitespace-nowrap rounded-lg px-3.5 text-sm font-semibold transition ${focusRing} ${selected
                                                     ? "bg-white text-[#2b2430] shadow-sm ring-1 ring-gray-200"
                                                     : "text-gray-500 hover:text-[#2b2430]"
-                                            }`}
+                                                }`}
                                         >
                                             {tab.label}
 
                                             <span
-                                                className={`rounded-md px-1.5 py-0.5 text-xs font-bold ${
-                                                    selected
+                                                className={`rounded-md px-1.5 py-0.5 text-xs font-bold ${selected
                                                         ? "bg-[#E62E77] text-white"
                                                         : "bg-gray-200/70 text-gray-500"
-                                                }`}
+                                                    }`}
                                             >
                                                 {loading
                                                     ? "–"
@@ -2016,9 +2008,9 @@ export default function AdminComboPacksTable({
                                                         label="Category"
                                                         value={
                                                             categoryMap[
-                                                                getComboCategoryId(
-                                                                    combo
-                                                                )
+                                                            getComboCategoryId(
+                                                                combo
+                                                            )
                                                             ] ||
                                                             NOT_AVAILABLE
                                                         }

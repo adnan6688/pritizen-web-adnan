@@ -14,9 +14,10 @@ import {
   writeBatch,
 } from "firebase/firestore";
 
-import { db } from "../../firebase/config";
+
 import { uploadImages } from "../../lib/cloudinary/upload";
 import { deleteCategoryCloudinaryImages } from "../../actions/cloudinary";
+import { db } from "../../firebase/config";
 
 const categoriesRef = collection(db, "categories");
 
@@ -42,6 +43,7 @@ export interface CategoryOption {
   id: string;
   name: string;
   order?: number;
+  image? : string;
 }
 
 export enum CategoryStatus {
@@ -288,18 +290,26 @@ export async function updateCategory({
 // GET ALL CATEGORIES
 export async function getAllCategories(): Promise<CategoryOption[]> {
   try {
-    const snapshot = await getDocs(
-      query(
-        categoriesRef,
-        where("categoryStatus", "==", CategoryStatus.active),
-        orderBy("order", "asc")
+    const categoriesRef = collection(db, "categories");
 
-      )
+    const categoriesQuery = query(
+      categoriesRef,
+      where("categoryStatus", "==", CategoryStatus.active),
+      orderBy("order", "asc")
     );
-    return snapshot.docs.map((categoryDoc) => ({
-      id: categoryDoc.id,
-      name: categoryDoc.data().name ?? "",
-    }));
+
+    const snapshot = await getDocs(categoriesQuery);
+
+    return snapshot.docs.map((categoryDoc) => {
+      const data = categoryDoc.data();
+
+      return {
+        id: categoryDoc.id,
+        name: data.name ?? "",
+        image: data.image ?? "",
+        order: data.order ?? 0,
+      };
+    });
   } catch (error) {
     console.error("Get all categories error:", error);
 
@@ -328,7 +338,6 @@ export async function getPaginatedCategories(
       ? Math.max(1, Math.min(100, Math.floor(pageLimit)))
       : PAGE_SIZE;
 
-    const offset = (requestedPage - 1) * perPage;
 
     // Apply status filter first
     const constraints = [

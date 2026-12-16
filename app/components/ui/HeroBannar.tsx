@@ -224,7 +224,7 @@ export default function HeroBanner() {
                   [transform:translate3d(0,var(--hero-text-y,0px),0)]
                 "
               >
-                <h2 className="max-w-md text-xl font-extrabold leading-tight tracking-tight text-white sm:max-w-lg sm:text-3xl">
+                <h2 className="max-w-md text-xl font-extrabold leading-normal tracking-tight text-white sm:max-w-lg sm:text-3xl">
                   {slide.title}
                 </h2>
 
@@ -272,7 +272,7 @@ export default function HeroBanner() {
                     transform: "translate3d(0, 0, 0)",
                   }}
                 >
-                  <h2 className="max-w-md text-xl font-extrabold leading-tight tracking-tight text-white sm:max-w-lg sm:text-3xl">
+                  <h2 className="max-w-md text-xl font-extrabold leading-normal tracking-tight text-white sm:max-w-lg sm:text-3xl">
                     {slide.title}
                   </h2>
 

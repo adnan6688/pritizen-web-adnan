@@ -146,7 +146,7 @@ export default function CartPage() {
                   />
                 </div>
                 <div className="flex items-center justify-between gap-2 px-1 pb-1 pt-2 sm:px-2 sm:pt-3">
-                  <span className="text-[10px] font-bold leading-tight sm:text-xs">{item.name}</span>
+                  <span className="text-[10px] font-bold leading-normal sm:text-xs">{item.name}</span>
                   <span aria-hidden="true" className="text-xs text-[#7e9d38]">↗</span>
                 </div>
               </Link>
