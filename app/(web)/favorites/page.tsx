@@ -20,11 +20,11 @@ export default function FavoritesPage() {
   return (
     <section className="mx-auto min-h-[60vh] max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="mb-8 flex items-center gap-3">
-        <span className="grid size-12 place-items-center rounded-2xl bg-[#eeeddf] text-[#6e7c56]">
+        <span className="grid size-12 place-items-center rounded-2xl bg-[#eeeddf] text-[#364438]">
           <Heart aria-hidden="true" className="size-6" />
         </span>
         <div>
-          <p className="text-xs font-bold uppercase tracking-normal text-[#6e7c56]">Saved for later</p>
+          <p className="text-xs font-bold uppercase tracking-normal text-[#364438]">Saved for later</p>
           <h1 className="mt-1 text-3xl font-extrabold">Your favorites</h1>
         </div>
       </div>

@@ -125,14 +125,14 @@ export default function ShopPage() {
     <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
       <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
         <div className="animate-fade-in">
-          <p className="text-xs font-bold uppercase tracking-normal text-[#6e7c56]">
+          <p className="text-xs font-bold uppercase tracking-normal text-[#364438]">
             Pritizen store
           </p>
           <h1 className="mt-2 text-3xl font-bold tracking-normal sm:text-4xl">
             Shop the collection
           </h1>
         </div>
-        <label className="flex h-12 w-full items-center rounded-full border border-border bg-white px-4 transition-shadow duration-300 focus-within:shadow-[0_0_0_3px_rgba(110,124,86,0.15)] focus-within:border-[#6e7c56] sm:w-72">
+        <label className="flex h-12 w-full items-center rounded-full border border-border bg-white px-4 transition-shadow duration-300 focus-within:shadow-[0_0_0_3px_rgba(110,124,86,0.15)] focus-within:border-[#364438] sm:w-72">
           <span className="mr-2 text-muted">⌕</span>
           <input
             value={search}

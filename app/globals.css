@@ -2,11 +2,11 @@
 
 :root {
   --background: #f7f2e7;
-  --foreground: #414a37;
+  --foreground: #364438;
   --surface: #fffaf0;
-  --navy: #414a37;
+  --navy: #364438;
   --primary: #84916a;
-  --primary-hover: #6e7c56;
+  --primary-hover: #364438;
   --secondary: #b7a16e;
   --blush: #eeeddf;
   --muted: #777767;
@@ -201,7 +201,7 @@ html {
   width: 16px;
   height: 16px;
   border-radius: 999px;
-  background: #6e7c56;
+  background: #364438;
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   box-shadow: 0 0 0 4px rgba(110, 124, 86, 0.15);
@@ -213,7 +213,7 @@ html {
   width: 16px;
   height: 16px;
   border-radius: 999px;
-  background: #6e7c56;
+  background: #364438;
   border: none;
   cursor: pointer;
   transition: transform 0.2s ease;

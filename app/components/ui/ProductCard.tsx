@@ -214,7 +214,7 @@ export default function ProductCard({
 
                 {/* Product Name */}
                 <Link href={href}>
-                    <h3 className="line-clamp-2 min-h-[36px] text-[16px] font-semibold leading-[18px] text-[#414a37] transition-colors duration-200 hover:text-[#84916a]">
+                    <h3 className="line-clamp-2 min-h-[36px] text-[16px] font-semibold leading-[18px] text-[#364438] transition-colors duration-200 hover:text-[#84916a]">
                         {product.name}
                     </h3>
                 </Link>
@@ -224,7 +224,7 @@ export default function ProductCard({
                     <div className="mt-1 flex items-center gap-1 text-[10px]">
                         <span className="text-amber-500">★</span>
 
-                        <span className="font-semibold text-[#414a37]">
+                        <span className="font-semibold text-[#364438]">
                             {product.rating.toFixed(1)}
                         </span>
 
@@ -244,7 +244,7 @@ export default function ProductCard({
 
                         {/* Price */}
                         <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0">
-                            <span className="text-[16px] font-bold text-[#414a37]">
+                            <span className="text-[16px] font-bold text-[#364438]">
                                 ৳{product.price.toLocaleString("en-BD")}
                             </span>
 

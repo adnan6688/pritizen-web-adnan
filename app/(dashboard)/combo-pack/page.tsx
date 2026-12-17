@@ -72,7 +72,7 @@ const ANGLES = [
 const inputClass = `
     w-full rounded-xl border border-[#e8e2d3]
     bg-[#fffdf6] px-4 py-3 text-sm
-    text-[#414a37] outline-none
+    text-[#364438] outline-none
     transition placeholder:text-[#b0ae9e]
     focus:border-[#84916a]
     focus:ring-4 focus:ring-[#84916a]/10
@@ -80,7 +80,7 @@ const inputClass = `
 
 const labelClass = `
     mb-1.5 block text-xs font-bold
-    text-[#6e7c56]
+    text-[#364438]
 `;
 
 type AdminComboPacksPanelProps = {
@@ -885,13 +885,13 @@ export default function AdminComboPacksPanel({
                             </div>
                         )}
 
-                        <div className="absolute bottom-2 right-2 rounded-full bg-white/95 px-2 py-1 text-[10px] font-bold text-[#6e7c56]">
+                        <div className="absolute bottom-2 right-2 rounded-full bg-white/95 px-2 py-1 text-[10px] font-bold text-[#364438]">
                             <GripVertical size={12} className="inline" />
                             {" "}Drag
                         </div>
                     </div>
 
-                    <p className="line-clamp-2 min-h-[38px] px-1 pt-2 text-xs font-semibold leading-[18px] text-[#414a37]">
+                    <p className="line-clamp-2 min-h-[38px] px-1 pt-2 text-xs font-semibold leading-[18px] text-[#364438]">
                         {product.name}
                     </p>
 
@@ -972,7 +972,7 @@ export default function AdminComboPacksPanel({
                             Pritizen Collection
                         </p>
 
-                        <h1 className="text-3xl font-black tracking-tight text-[#414a37] sm:text-4xl">
+                        <h1 className="text-3xl font-black tracking-tight text-[#364438] sm:text-4xl">
                             {activeEditCombo ? "Edit Combo" : "Combo Pack"}{" "}
                             <span className="text-[#84916a]">
                                 Builder
@@ -992,7 +992,7 @@ export default function AdminComboPacksPanel({
                                     Products
                                 </p>
                             </div>
-                            <p className="mt-2 text-2xl font-extrabold text-[#414a37]">
+                            <p className="mt-2 text-2xl font-extrabold text-[#364438]">
                                 {uniqueProducts}
                             </p>
                         </div>
@@ -1015,7 +1015,7 @@ export default function AdminComboPacksPanel({
                 <section className="mb-6 rounded-3xl border border-[#e8e2d3] bg-[#fffaf0] p-4 sm:p-5">
                     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                         <div>
-                            <h2 className="text-sm font-bold text-[#414a37]">Edit an Existing Combo</h2>
+                            <h2 className="text-sm font-bold text-[#364438]">Edit an Existing Combo</h2>
                             <p className="mt-1 text-xs text-[#929584]">
                                 Load a saved combo into this builder, make changes, and preview the updated data.
                             </p>
@@ -1024,7 +1024,7 @@ export default function AdminComboPacksPanel({
                         <button
                             type="button"
                             onClick={handleToggleComboList}
-                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#84916a] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#6e7c56]"
+                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#84916a] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#364438]"
                         >
                             <Pencil size={16} />
                             {showComboList ? "Hide Combo List" : "Edit Combo"}
@@ -1053,9 +1053,9 @@ export default function AdminComboPacksPanel({
                                     {comboList.map((combo) => (
                                         <div key={combo.id} className="flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-[#e8e2d3] bg-[#fffdf6] p-4">
                                             <div className="min-w-0 flex-1">
-                                                <p className="truncate text-sm font-bold text-[#414a37]">{combo.name || "Untitled Combo"}</p>
+                                                <p className="truncate text-sm font-bold text-[#364438]">{combo.name || "Untitled Combo"}</p>
                                                 <p className="mt-1 line-clamp-1 text-xs text-[#929584]">{combo.subtitle || "No subtitle"}</p>
-                                                <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] font-semibold text-[#6e7c56]">
+                                                <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] font-semibold text-[#364438]">
                                                     <span>{combo.products?.length ?? 0} products</span>
                                                     <span>•</span>
                                                     <span>{combo.comboStatus || "Unknown status"}</span>
@@ -1066,7 +1066,7 @@ export default function AdminComboPacksPanel({
                                             <button
                                                 type="button"
                                                 onClick={() => handleSelectComboForEdit(combo)}
-                                                className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#e9eddf] px-3 py-2.5 text-xs font-bold text-[#6e7c56] transition hover:bg-[#dfe5cf]"
+                                                className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#e9eddf] px-3 py-2.5 text-xs font-bold text-[#364438] transition hover:bg-[#dfe5cf]"
                                             >
                                                 <Pencil size={14} />
                                                 Edit
@@ -1082,7 +1082,7 @@ export default function AdminComboPacksPanel({
                 {/* NOTIFICATION */}
 
                 {notice && (
-                    <div className="fixed right-5 top-5 z-[100] flex max-w-[90vw] items-center gap-3 rounded-2xl border border-[#dfe5cf] bg-[#fffaf0] px-5 py-4 text-sm font-semibold text-[#414a37]">
+                    <div className="fixed right-5 top-5 z-[100] flex max-w-[90vw] items-center gap-3 rounded-2xl border border-[#dfe5cf] bg-[#fffaf0] px-5 py-4 text-sm font-semibold text-[#364438]">
                         <Info size={18} className="shrink-0 text-[#84916a]" />
                         {notice}
                         <button
@@ -1106,7 +1106,7 @@ export default function AdminComboPacksPanel({
                         </div>
 
                         <div className="min-w-0">
-                            <h2 className="text-base font-bold text-[#414a37] sm:text-lg">
+                            <h2 className="text-base font-bold text-[#364438] sm:text-lg">
                                 Combo Information
                             </h2>
                             <p className="mt-0.5 text-xs text-[#929584] sm:text-sm">
@@ -1261,7 +1261,7 @@ export default function AdminComboPacksPanel({
                             />
 
                             <div className="min-w-0 flex-1">
-                                <p className="text-sm font-bold text-[#414a37]">
+                                <p className="text-sm font-bold text-[#364438]">
                                     Featured Combo
                                 </p>
 
@@ -1290,7 +1290,7 @@ export default function AdminComboPacksPanel({
                         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#eee9dc] px-6 py-5">
 
                             <div>
-                                <h2 className="text-base font-bold text-[#414a37]">
+                                <h2 className="text-base font-bold text-[#364438]">
                                     Available Products
                                 </h2>
                                 <p className="mt-1 text-xs text-[#969786]">
@@ -1298,7 +1298,7 @@ export default function AdminComboPacksPanel({
                                 </p>
                             </div>
 
-                            <div className="flex items-center gap-2 rounded-full border border-[#dfe5cf] bg-[#eef1e4] px-4 py-2 text-xs font-semibold text-[#6e7c56]">
+                            <div className="flex items-center gap-2 rounded-full border border-[#dfe5cf] bg-[#eef1e4] px-4 py-2 text-xs font-semibold text-[#364438]">
                                 <MousePointer2 size={14} />
                                 Drag or click to add
                             </div>
@@ -1369,7 +1369,7 @@ export default function AdminComboPacksPanel({
 
                                             <p className="text-xs text-[#929584]">
                                                 Page{" "}
-                                                <span className="font-bold text-[#414a37]">
+                                                <span className="font-bold text-[#364438]">
                                                     {currentPage}
                                                 </span>{" "}
                                                 of {totalPages}
@@ -1380,7 +1380,7 @@ export default function AdminComboPacksPanel({
                                                     type="button"
                                                     disabled={currentPage <= 1 || loading}
                                                     onClick={() => fetchProducts(currentPage - 1)}
-                                                    className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e5e1d5] bg-[#fffaf0] text-[#6e7c56] disabled:opacity-40"
+                                                    className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e5e1d5] bg-[#fffaf0] text-[#364438] disabled:opacity-40"
                                                 >
                                                     <ChevronLeft size={18} />
                                                 </button>
@@ -1393,7 +1393,7 @@ export default function AdminComboPacksPanel({
                                                     type="button"
                                                     disabled={currentPage >= totalPages || loading}
                                                     onClick={() => fetchProducts(currentPage + 1)}
-                                                    className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e5e1d5] bg-[#fffaf0] text-[#6e7c56] disabled:opacity-40"
+                                                    className="flex h-10 w-10 items-center justify-center rounded-full border border-[#e5e1d5] bg-[#fffaf0] text-[#364438] disabled:opacity-40"
                                                 >
                                                     <ChevronRight size={18} />
                                                 </button>
@@ -1417,7 +1417,7 @@ export default function AdminComboPacksPanel({
                                 </div>
 
                                 <div>
-                                    <h2 className="font-bold text-[#414a37]">
+                                    <h2 className="font-bold text-[#364438]">
                                         My Combo Basket
                                     </h2>
                                     <p className="text-xs text-[#929584]">
@@ -1522,7 +1522,7 @@ export default function AdminComboPacksPanel({
                                             <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-[#84916a]">
                                                 {isOverBasket ? "Drop here!" : "Combo"}
                                             </p>
-                                            <p className="text-lg font-black text-[#414a37]">
+                                            <p className="text-lg font-black text-[#364438]">
                                                 {totalQuantity}{" "}
                                                 <span className="text-[11px] font-semibold text-[#929584]">
                                                     items
@@ -1575,7 +1575,7 @@ export default function AdminComboPacksPanel({
                                                 </div>
 
                                                 <div className="min-w-0 flex-1">
-                                                    <p className="line-clamp-2 text-xs font-bold leading-4 text-[#414a37]">
+                                                    <p className="line-clamp-2 text-xs font-bold leading-4 text-[#364438]">
                                                         {item.product.name}
                                                     </p>
 
@@ -1583,7 +1583,7 @@ export default function AdminComboPacksPanel({
                                                         {formatPrice(unitPrice)} × {item.quantity}
                                                     </p>
 
-                                                    <p className="mt-0.5 text-[11px] font-bold text-[#414a37]">
+                                                    <p className="mt-0.5 text-[11px] font-bold text-[#364438]">
                                                         {formatPrice(unitPrice * item.quantity)}
                                                     </p>
 
@@ -1592,12 +1592,12 @@ export default function AdminComboPacksPanel({
                                                             type="button"
                                                             onClick={() => decreaseQuantity(item.product.id)}
                                                             aria-label="Decrease quantity"
-                                                            className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#6e7c56]"
+                                                            className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#364438]"
                                                         >
                                                             <Minus size={12} />
                                                         </button>
 
-                                                        <span className="w-7 text-center text-sm font-extrabold text-[#414a37]">
+                                                        <span className="w-7 text-center text-sm font-extrabold text-[#364438]">
                                                             {item.quantity}
                                                         </span>
 
@@ -1606,7 +1606,7 @@ export default function AdminComboPacksPanel({
                                                             disabled={item.quantity >= stock}
                                                             onClick={() => increaseQuantity(item.product.id)}
                                                             aria-label="Increase quantity"
-                                                            className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#6e7c56] disabled:opacity-30"
+                                                            className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-[#364438] disabled:opacity-30"
                                                         >
                                                             <Plus size={12} />
                                                         </button>
@@ -1635,7 +1635,7 @@ export default function AdminComboPacksPanel({
                                     <span className="text-[#929584]">
                                         Unique Products
                                     </span>
-                                    <span className="font-bold text-[#414a37]">
+                                    <span className="font-bold text-[#364438]">
                                         {uniqueProducts}
                                     </span>
                                 </div>
@@ -1653,7 +1653,7 @@ export default function AdminComboPacksPanel({
                                     <span className="text-[#929584]">
                                         Product Total
                                     </span>
-                                    <span className="font-bold text-[#414a37]">
+                                    <span className="font-bold text-[#364438]">
                                         {formatPrice(totalRegularPrice)}
                                     </span>
                                 </div>
@@ -1662,7 +1662,7 @@ export default function AdminComboPacksPanel({
                                     <span className="text-[#929584]">
                                         Available Combos
                                     </span>
-                                    <span className="font-bold text-[#414a37]">
+                                    <span className="font-bold text-[#364438]">
                                         {availableComboStock}
                                     </span>
                                 </div>
@@ -1688,7 +1688,7 @@ export default function AdminComboPacksPanel({
                         </div>
 
                         <div>
-                            <h2 className="font-bold text-[#414a37]">
+                            <h2 className="font-bold text-[#364438]">
                                 Pricing & Discount
                             </h2>
                             <p className="text-xs text-[#929584]">
@@ -1708,7 +1708,7 @@ export default function AdminComboPacksPanel({
                                 }`}
                         >
                             <Package size={21} className="mb-2 text-[#84916a]" />
-                            <p className="text-sm font-bold text-[#414a37]">
+                            <p className="text-sm font-bold text-[#364438]">
                                 Fixed Combo Price
                             </p>
                             <p className="mt-1 text-xs text-[#929584]">
@@ -1725,7 +1725,7 @@ export default function AdminComboPacksPanel({
                                 }`}
                         >
                             <Percent size={21} className="mb-2 text-[#b7a16e]" />
-                            <p className="text-sm font-bold text-[#414a37]">
+                            <p className="text-sm font-bold text-[#364438]">
                                 Percentage Discount
                             </p>
                             <p className="mt-1 text-xs text-[#929584]">
@@ -1798,7 +1798,7 @@ export default function AdminComboPacksPanel({
                                 <p className="text-xs text-[#929584]">
                                     Original Price
                                 </p>
-                                <p className="mt-1 text-xl font-bold text-[#414a37]">
+                                <p className="mt-1 text-xl font-bold text-[#364438]">
                                     {formatPrice(totalRegularPrice)}
                                 </p>
                             </div>
@@ -1819,7 +1819,7 @@ export default function AdminComboPacksPanel({
                                 <p className="mt-1 text-xl font-black text-[#b7a16e]">
                                     {formatPrice(totalSavings)}
                                 </p>
-                                <p className="mt-1 text-[11px] font-bold text-[#6e7c56]">
+                                <p className="mt-1 text-[11px] font-bold text-[#364438]">
                                     {savingsPercentage.toFixed(1)}% OFF
                                 </p>
                             </div>
@@ -1838,7 +1838,7 @@ export default function AdminComboPacksPanel({
                         </div>
 
                         <div>
-                            <h2 className="font-bold text-[#414a37]">
+                            <h2 className="font-bold text-[#364438]">
                                 Availability
                             </h2>
                             <p className="text-xs text-[#929584]">
@@ -1881,7 +1881,7 @@ export default function AdminComboPacksPanel({
                         <Truck size={20} className="mt-0.5 shrink-0 text-[#84916a]" />
 
                         <div>
-                            <p className="text-sm font-bold text-[#414a37]">
+                            <p className="text-sm font-bold text-[#364438]">
                                 Shared Product Inventory
                             </p>
                             <p className="mt-1 text-xs leading-5 text-[#929584]">
@@ -1903,7 +1903,7 @@ export default function AdminComboPacksPanel({
                             </div>
 
                             <div>
-                                <h2 className="font-bold text-[#414a37]">
+                                <h2 className="font-bold text-[#364438]">
                                     Customer Preview
                                 </h2>
                                 <p className="text-xs text-[#929584]">
@@ -1915,7 +1915,7 @@ export default function AdminComboPacksPanel({
                         <button
                             type="button"
                             onClick={() => setShowCustomerPreview((previous) => !previous)}
-                            className="rounded-xl bg-[#84916a] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#6e7c56]"
+                            className="rounded-xl bg-[#84916a] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#364438]"
                         >
                             {showCustomerPreview ? "Hide Preview" : "Show Preview"}
                         </button>
@@ -1953,7 +1953,7 @@ export default function AdminComboPacksPanel({
 
                                     <div className="p-6 sm:p-8">
 
-                                        <h3 className="text-2xl font-black text-[#414a37]">
+                                        <h3 className="text-2xl font-black text-[#364438]">
                                             {comboName || "Your Combo Name"}
                                         </h3>
 
@@ -1987,7 +1987,7 @@ export default function AdminComboPacksPanel({
                                                     </div>
 
                                                     <div className="min-w-0 flex-1">
-                                                        <p className="line-clamp-1 text-xs font-bold text-[#414a37]">
+                                                        <p className="line-clamp-1 text-xs font-bold text-[#364438]">
                                                             {item.product.name}
                                                         </p>
                                                         <p className="text-[10px] text-[#929584]">
@@ -1995,7 +1995,7 @@ export default function AdminComboPacksPanel({
                                                         </p>
                                                     </div>
 
-                                                    <span className="text-xs font-bold text-[#414a37]">
+                                                    <span className="text-xs font-bold text-[#364438]">
                                                         {formatPrice(
                                                             getProductPrice(item.product) * item.quantity
                                                         )}
@@ -2011,7 +2011,7 @@ export default function AdminComboPacksPanel({
                                                     {formatPrice(totalRegularPrice)}
                                                 </span>
 
-                                                <span className="rounded-full bg-[#eef1e4] px-3 py-1 text-[10px] font-bold text-[#6e7c56]">
+                                                <span className="rounded-full bg-[#eef1e4] px-3 py-1 text-[10px] font-bold text-[#364438]">
                                                     Save {savingsPercentage.toFixed(0)}%
                                                 </span>
                                             </div>
@@ -2020,7 +2020,7 @@ export default function AdminComboPacksPanel({
                                                 {formatPrice(finalComboPrice)}
                                             </p>
 
-                                            <p className="mt-1 text-xs font-semibold text-[#6e7c56]">
+                                            <p className="mt-1 text-xs font-semibold text-[#364438]">
                                                 You save {formatPrice(totalSavings)}
                                             </p>
 
@@ -2050,7 +2050,7 @@ export default function AdminComboPacksPanel({
                     <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
 
                         <div>
-                            <h2 className="text-lg font-bold text-[#414a37]">
+                            <h2 className="text-lg font-bold text-[#364438]">
                                 {activeEditCombo ? "Ready to review your changes?" : "Ready to create your combo?"}
                             </h2>
 
@@ -2058,7 +2058,7 @@ export default function AdminComboPacksPanel({
                                 Review your information. Submitting only logs the data in the browser console.
                             </p>
 
-                            <div className="mt-3 flex flex-wrap gap-3 text-xs text-[#6e7c56]">
+                            <div className="mt-3 flex flex-wrap gap-3 text-xs text-[#364438]">
                                 <span>
                                     {uniqueProducts} Products
                                 </span>
@@ -2090,7 +2090,7 @@ export default function AdminComboPacksPanel({
         justify-center gap-2 overflow-hidden rounded-2xl
         bg-[#84916a] px-6 py-4 text-sm font-bold text-white
         transition-all duration-300
-        hover:-translate-y-0.5 hover:bg-[#6e7c56]
+        hover:-translate-y-0.5 hover:bg-[#364438]
         active:scale-[0.98]
         disabled:cursor-not-allowed disabled:bg-[#c7cbbb]
     "
@@ -2104,7 +2104,7 @@ export default function AdminComboPacksPanel({
                                 <button
                                     type="button"
                                     onClick={onCancelEdit}
-                                    className="w-full rounded-xl border border-[#e8e2d3] px-5 py-3 text-sm font-semibold text-[#6e7c56] transition hover:bg-[#f4f5eb]"
+                                    className="w-full rounded-xl border border-[#e8e2d3] px-5 py-3 text-sm font-semibold text-[#364438] transition hover:bg-[#f4f5eb]"
                                 >
                                     Back to Combo Packs
                                 </button>

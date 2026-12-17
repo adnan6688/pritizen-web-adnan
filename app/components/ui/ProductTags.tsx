@@ -5,7 +5,7 @@ const tagStyles: Record<ProductTag, string> = {
   Popular: "border-[#e4d7b4] bg-[#f7f0dc] text-[#77623c]",
   New: "border-[#e8d5ca] bg-[#f8eee7] text-[#835d50]",
   Upcoming: "border-[#d6dec8] bg-[#edf0e3] text-[#596646]",
-  "Best Selling": "border-[#e2d9c9] bg-[#f1ece2] text-[#695c46]",
+  "Best Selling": "border-[#e2d9c9] bg-[#364438] text-[#695c46]",
 };
 
 export default function ProductTags({

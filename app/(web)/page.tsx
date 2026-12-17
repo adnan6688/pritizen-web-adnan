@@ -222,7 +222,7 @@ function SectionHeading({
       {actionLabel && actionHref && (
         <Link
           href={actionHref}
-          className="group inline-flex items-center gap-2 rounded-full border border-[#e3dcc8] bg-[#fffaf0] px-4 py-2 text-xs font-bold text-[#414a37] transition duration-300 hover:border-[#84916a] hover:bg-[#84916a] hover:text-white"
+          className="group inline-flex items-center gap-2 rounded-full border border-[#e3dcc8] bg-[#fffaf0] px-4 py-2 text-xs font-bold text-[#364438] transition duration-300 hover:border-[#84916a] hover:bg-[#84916a] hover:text-white"
         >
           {actionLabel}
           <span
@@ -447,7 +447,7 @@ export default function Home() {
                 </div>
 
                 <div className="absolute bottom-0 right-0 flex size-[76px] items-center justify-center rounded-tl-[2rem] bg-gradient-to-br from-[#fffaf0] via-[#f3eddf] to-[#e8dfca] before:absolute before:-left-5 before:bottom-0 before:size-5 before:rounded-br-[1.5rem] before:shadow-[5px_5px_0_5px_#f3eddf] after:absolute after:-top-5 after:right-0 after:size-5 after:rounded-br-[1.5rem] after:shadow-[5px_5px_0_5px_#f3eddf]">
-                  <span className="grid size-11 place-items-center rounded-full bg-[#84916a] text-white transition duration-300 ease-out group-hover:rotate-45">
+                  <span className="grid size-11 place-items-center rounded-full bg-[#364438] text-white transition duration-300 ease-out group-hover:rotate-45">
                     <ArrowUpRight size={22} strokeWidth={2} />
                   </span>
                 </div>
@@ -509,21 +509,29 @@ export default function Home() {
 
       {/* Special Offer */}
 
+
       <section className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-4xl bg-linear-to-br from-[#84916a] via-[#738059] to-[#5d6a46] px-6 py-12 text-white shadow-[0_24px_50px_rgba(93,106,70,0.28)] sm:px-10 sm:py-14 lg:px-16">
+        <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-linear-to-br from-[#364438] via-[#414f40] to-[#28372d] px-6 py-12 text-white shadow-[0_24px_60px_rgba(54,68,56,0.25)] sm:px-10 sm:py-16 lg:px-16">
+
+          {/* Decorative elements */}
           <div
             aria-hidden="true"
-            className="absolute -right-20 -top-28 h-80 w-80 rounded-full border-36 border-white/10"
+            className="absolute -right-20 -top-28 h-80 w-80 rounded-full border-[35px] border-white/5"
           />
 
           <div
             aria-hidden="true"
-            className="absolute -bottom-24 right-24 h-56 w-56 rounded-full bg-[#b7a16e]/25 blur-2xl"
+            className="absolute -bottom-28 right-20 h-72 w-72 rounded-full bg-[#84916a]/20 blur-3xl"
           />
 
           <div
             aria-hidden="true"
-            className="absolute inset-0 opacity-[0.07]"
+            className="absolute right-[30%] top-0 h-full w-px bg-linear-to-b from-transparent via-white/10 to-transparent"
+          />
+
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 opacity-[0.045]"
             style={{
               backgroundImage: "radial-gradient(#fff 1px, transparent 1px)",
               backgroundSize: "22px 22px",
@@ -531,35 +539,38 @@ export default function Home() {
           />
 
           <div className="relative max-w-xl">
-            <p className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.2em] text-white backdrop-blur">
-              <span
-                aria-hidden="true"
-                className="size-1.5 rounded-full bg-[#f1e2b5]"
-              />
-              Special offer
+
+            <p className="inline-flex items-center gap-2 rounded-full border border-[#b7a16e]/30 bg-[#b7a16e]/10 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#e5d4a9] backdrop-blur">
+              <span className="size-1.5 animate-pulse rounded-full bg-[#d6bd82]" />
+              Special Offer
             </p>
 
-            <h2 className="mt-4 text-3xl font-black leading-normal sm:text-5xl">
-              Make their day special.
+            <h2 className="mt-6 text-3xl font-black leading-tight tracking-tight text-[#fffaf0] sm:text-5xl lg:text-[3.5rem]">
+              Make their day
+              <span className="block text-[#c5b58c]">
+                extra special.
+              </span>
             </h2>
 
-            <p className="mt-4 max-w-md text-sm leading-6 text-white/80">
-              Get 15% off selected handmade gifts and bouquets. A little care,
-              beautifully packed.
+            <p className="mt-5 max-w-md text-sm leading-7 text-white/65 sm:text-base">
+              Get 15% off selected handmade gifts and beautiful bouquets.
+              Thoughtfully created, beautifully packed, and made to bring smiles.
             </p>
 
             <Link
               href="/shop?category=crafts"
-              className="group mt-7 inline-flex items-center gap-2 rounded-full bg-[#fffaf0] px-6 py-3.5 text-sm font-bold text-[#414a37] shadow-lg transition duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-xl"
+              className="group mt-8 inline-flex items-center gap-3 rounded-full bg-[#fffaf0] px-7 py-3.5 text-sm font-bold text-[#364438] shadow-[0_8px_25px_rgba(0,0,0,0.15)] transition-all duration-300 hover:-translate-y-1 hover:bg-[#e9dfc8] hover:shadow-xl"
             >
               Explore the offer
-              <span className="transition-transform duration-300 group-hover:translate-x-1">
+              <span className="text-lg transition-transform duration-300 group-hover:translate-x-1">
                 →
               </span>
             </Link>
+
           </div>
         </div>
       </section>
+
 
       {/* Upcoming */}
 
@@ -587,7 +598,7 @@ export default function Home() {
 
                 <button
                   type="button"
-                  className="mt-6 rounded-full border border-[#2f372a]/15 px-5 py-2.5 text-xs font-bold text-[#414a37] transition duration-300 group-hover:bg-[#84916a] group-hover:text-white"
+                  className="mt-6 rounded-full border border-[#2f372a]/15 px-5 py-2.5 text-xs font-bold text-[#364438] transition duration-300 group-hover:bg-[#84916a] group-hover:text-white"
                 >
                   Notify me
                 </button>
@@ -625,7 +636,7 @@ export default function Home() {
 
           <div className="relative mb-8 flex flex-wrap items-end justify-between gap-5">
             <div className="max-w-2xl">
-              <p className="inline-flex items-center gap-2 rounded-full bg-[#fffaf0] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#6e7c56] shadow-sm">
+              <p className="inline-flex items-center gap-2 rounded-full bg-[#fffaf0] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#364438] shadow-sm">
                 <span
                   aria-hidden="true"
                   className="size-2 rounded-full bg-[#d68c76]"
@@ -644,7 +655,7 @@ export default function Home() {
 
             <Link
               href="/shop?category=crafts"
-              className="group inline-flex items-center gap-2 rounded-full bg-[#414a37] px-5 py-3 text-sm font-bold text-white transition duration-300 hover:-translate-y-0.5 hover:bg-[#84916a]"
+              className="group inline-flex items-center gap-2 rounded-full bg-[#364438] px-5 py-3 text-sm font-bold text-white transition duration-300 hover:-translate-y-0.5 hover:bg-[#84916a]"
             >
               Explore handmade
               <span className="transition-transform duration-300 group-hover:translate-x-1">
@@ -722,10 +733,10 @@ export default function Home() {
                       href={`/shop?category=${encodeURIComponent(
                         category.name
                       )}`}
-                      className="group inline-flex items-center gap-2 text-sm font-bold text-[#414a37] transition hover:text-[#84916a]"
+                      className="group inline-flex items-center gap-2 text-sm font-bold text-[#364438] transition hover:text-[#84916a]"
                     >
                       Browse category
-                      <span className="grid size-7 place-items-center rounded-full bg-[#e9eddf] text-xs text-[#6e7c56] transition duration-300 group-hover:translate-x-1 group-hover:bg-[#84916a] group-hover:text-white">
+                      <span className="grid size-7 place-items-center rounded-full bg-[#e9eddf] text-xs text-[#364438] transition duration-300 group-hover:translate-x-1 group-hover:bg-[#84916a] group-hover:text-white">
                         →
                       </span>
                     </Link>

@@ -7,7 +7,7 @@ export default function Footer() {
   const { user, loading } = useAuth();
 
   return (
-    <footer className="w-full bg-[#414a37] text-[#fffaf0]">
+    <footer className="w-full bg-[#364438] text-[#fffaf0]">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>
