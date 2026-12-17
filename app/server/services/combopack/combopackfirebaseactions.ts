@@ -282,6 +282,7 @@ interface PaginatedComboPackOptions {
     cursor?: QueryDocumentSnapshot<DocumentData> | null;
     status?: string;
     categoryId?: string;
+    web?: "" | "web";
 }
 
 export const getPaginatedComboPacks = async ({
@@ -289,13 +290,22 @@ export const getPaginatedComboPacks = async ({
     cursor = null,
     status,
     categoryId,
+    web
 }: PaginatedComboPackOptions = {}) => {
     try {
         const constraints = [];
 
+        const today = new Date().toISOString().split("T")[0];
+
         if (status) {
             constraints.push(
                 where("comboStatus", "==", status)
+            );
+        }
+
+        if (web === "web") {
+            constraints.push(
+                where("availability.startDate", "<=", today)
             );
         }
 
@@ -320,10 +330,17 @@ export const getPaginatedComboPacks = async ({
 
         const snapshot = await getDocs(comboQuery);
 
-        const combos = snapshot.docs.map((item) => ({
+        let combos = snapshot.docs.map((item) => ({
             id: item.id,
             ...item.data(),
         })) as ComboPack[];
+
+        // Only available combo packs for website
+        if (web === "web") {
+            combos = combos.filter(
+                (item) => item.availability?.endDate >= today
+            );
+        }
 
         const nextCursor =
             snapshot.docs.length === pageSize
@@ -340,7 +357,6 @@ export const getPaginatedComboPacks = async ({
         throw error;
     }
 };
-
 /**
  * DELETE COMBO PACK
  */

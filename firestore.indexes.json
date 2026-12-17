@@ -60,6 +60,52 @@
           "order": "DESCENDING"
         }
       ]
+    },
+    {
+      "collectionGroup": "comboPacks",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "comboStatus",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "createdAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "comboPacks",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "availability.endDate",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "availability.startDate",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "createdAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "comboPacks",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "createdAt",
+          "order": "DESCENDING"
+        },
+        {
+          "fieldPath": "availability.startDate",
+          "order": "DESCENDING"
+        }
+      ]
     }
   ],
   "fieldOverrides": []
