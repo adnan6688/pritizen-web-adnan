@@ -33,7 +33,7 @@ export function PasswordField({
                 <button
                     type="button"
                     onClick={() => setVisible((current) => !current)}
-                    className="absolute inset-y-0 right-3 my-auto h-9 rounded-lg px-2 text-xs font-bold text-[#747a70] transition hover:bg-[#f1f3eb] hover:text-[#252922] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6e7c56]"
+                    className="absolute inset-y-0 right-3 my-auto h-9 rounded-lg px-2 text-xs font-bold text-[#747a70] transition hover:bg-[#f1f3eb] hover:text-[#252922] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#364438]"
                     aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
                 >
                     {visible ? "Hide" : "Show"}

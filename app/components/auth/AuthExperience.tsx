@@ -286,10 +286,10 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
         {/* Hanging brand tag, echoes the hero banner's swing-tag motif */}
         <div className="flex justify-center">
           <div className="flex flex-col items-center">
-            <span aria-hidden="true" className="h-6 w-px bg-[#414a37]/30" />
+            <span aria-hidden="true" className="h-6 w-px bg-[#364438]/30" />
             <Link
               href="/"
-              className="flex items-center gap-2 rounded-full bg-[#414a37] py-2 pl-4 pr-5 text-white shadow-[0_8px_20px_rgba(65,74,55,0.25)] transition-transform duration-300 hover:-translate-y-0.5"
+              className="flex items-center gap-2 rounded-full bg-[#364438] py-2 pl-4 pr-5 text-white shadow-[0_8px_20px_rgba(65,74,55,0.25)] transition-transform duration-300 hover:-translate-y-0.5"
             >
               <span aria-hidden="true" className="size-1.5 rounded-full bg-primary" />
               <span className="font-serif text-sm font-bold tracking-normal">PRITIZEN</span>
@@ -305,7 +305,7 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
           />
 
           <div className="relative text-center">
-            <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#6e7c56]">
+            <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#364438]">
               {copy.eyebrow}
             </p>
             <h1 className="mt-3 text-2xl font-extrabold leading-normal tracking-tight text-[#1b211a] sm:text-[1.9rem]">
@@ -396,7 +396,7 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
               <div className="-mt-1 flex justify-end">
                 <Link
                   href="/forgot-password"
-                  className="text-xs font-bold text-[#6e7c56] transition-colors duration-200 hover:text-[#414a37]"
+                  className="text-xs font-bold text-[#364438] transition-colors duration-200 hover:text-[#364438]"
                 >
                   Forgot password?
                 </Link>
@@ -414,7 +414,7 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
             <button
               type="submit"
               disabled={authSubmitInProgress}
-              className="group flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-extrabold text-[#303929] shadow-[0_8px_20px_rgba(65,74,55,0.12)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-[0_12px_24px_rgba(65,74,55,0.18)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#596646] disabled:cursor-wait disabled:opacity-70"
+              className="group flex h-[52px] w-full items-center justify-center gap-2 rounded-xl bg-[#364438] px-5 text-sm font-extrabold text-[#fffaf0] shadow-[0_8px_20px_rgba(54,68,56,0.22)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#465743] hover:shadow-[0_12px_24px_rgba(54,68,56,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#84916a] disabled:cursor-wait disabled:opacity-70"
             >
               {authSubmitInProgress ? (
                 <>
@@ -427,7 +427,10 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
                   {mode === "register" && "Create account"}
                   {mode === "forgot" && "Continue"}
                   {mode === "reset" && "Reset password"}
-                  <ArrowRight aria-hidden="true" className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+                  <ArrowRight
+                    aria-hidden="true"
+                    className="size-4 transition-transform duration-300 group-hover:translate-x-1"
+                  />
                 </>
               )}
             </button>
@@ -474,14 +477,14 @@ export default function AuthExperience({ mode }: { mode: AuthMode }) {
               <circle cx="7.5" cy="17.5" r="1.5" stroke="currentColor" strokeWidth="1.6" />
               <circle cx="17.5" cy="17.5" r="1.5" stroke="currentColor" strokeWidth="1.6" />
             </svg>
-            <p className="text-xs font-bold text-[#414a37]">Fast delivery, across Bangladesh</p>
+            <p className="text-xs font-bold text-[#364438]">Fast delivery, across Bangladesh</p>
           </div>
           <div className="flex items-center gap-3 rounded-2xl border border-[#e9e9e1] bg-white/70 p-4">
             <svg viewBox="0 0 24 24" fill="none" className="size-5 shrink-0 text-[#7e9d38]">
               <rect x="5" y="11" width="14" height="9" rx="2" stroke="currentColor" strokeWidth="1.6" />
               <path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" strokeWidth="1.6" />
             </svg>
-            <p className="text-xs font-bold text-[#414a37]">Secure, encrypted sign-in</p>
+            <p className="text-xs font-bold text-[#364438]">Secure, encrypted sign-in</p>
           </div>
         </div>
       </div>

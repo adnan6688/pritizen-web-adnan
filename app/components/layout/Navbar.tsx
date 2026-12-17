@@ -130,7 +130,7 @@ function NavbarContent() {
     <>
       <header className="sticky top-0 z-40 w-full border-b border-[#e5dfcf]/90 bg-[#fbf7ed]/90 backdrop-blur-xl transition-all">
         {/* Subtle Top Craft Accent Strip */}
-        <div className="bg-[#414a37] px-4 py-1 text-center text-[11px] font-medium tracking-wider text-[#fbf7ed]/90">
+        <div className="bg-[#364438] px-4 py-1 text-center text-[11px] font-medium tracking-wider text-[#fbf7ed]/90">
           <span className="inline-flex items-center gap-1.5">
             <Sparkles className="size-3 text-[#d4d8b8]" />
             Curated Football Jerseys & Handcrafted Keepsakes
@@ -141,9 +141,9 @@ function NavbarContent() {
           {/* Brand Logo */}
           <Link
             href="/"
-            className="group flex items-center gap-2.5 text-[#414a37] focus:outline-none"
+            className="group flex items-center gap-2.5 text-[#364438] focus:outline-none"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#d9d4c4] bg-[#f3efe2] font-serif text-lg font-bold text-[#414a37] shadow-xs transition-transform duration-300 group-hover:scale-105 group-hover:border-[#414a37]">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#d9d4c4] bg-[#f3efe2] font-serif text-lg font-bold text-[#364438] shadow-xs transition-transform duration-300 group-hover:scale-105 group-hover:border-[#364438]">
               P
             </div>
             <div className="flex flex-col leading-none">
@@ -164,8 +164,8 @@ function NavbarContent() {
                 href={link.href}
                 className={`rounded-full px-4 py-1.5 text-sm font-semibold transition-all duration-200 ${
                   link.active
-                    ? "bg-[#414a37] text-[#fbf7ed] shadow-xs"
-                    : "text-[#5f6552] hover:bg-[#eae4d3] hover:text-[#414a37]"
+                    ? "bg-[#364438] text-[#fbf7ed] shadow-xs"
+                    : "text-[#5f6552] hover:bg-[#eae4d3] hover:text-[#364438]"
                 }`}
               >
                 {link.label}
@@ -176,8 +176,8 @@ function NavbarContent() {
                 href="/admin"
                 className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition-all duration-200 ${
                   pathname.startsWith("/admin")
-                    ? "bg-[#414a37] text-[#fbf7ed] shadow-xs"
-                    : "text-[#5f6552] hover:bg-[#eae4d3] hover:text-[#414a37]"
+                    ? "bg-[#364438] text-[#fbf7ed] shadow-xs"
+                    : "text-[#5f6552] hover:bg-[#eae4d3] hover:text-[#364438]"
                 }`}
               >
                 <ShieldCheck className="size-3.5" />
@@ -195,8 +195,8 @@ function NavbarContent() {
               title="Favorites"
               className={`group relative grid h-10 w-10 place-items-center rounded-full border transition-all ${
                 pathname === "/favorites"
-                  ? "border-[#414a37] bg-[#414a37] text-[#fbf7ed]"
-                  : "border-[#d9d4c4] bg-[#fbf7ed] text-[#414a37] hover:border-[#414a37] hover:bg-[#f2ede0]"
+                  ? "border-[#364438] bg-[#364438] text-[#fbf7ed]"
+                  : "border-[#d9d4c4] bg-[#fbf7ed] text-[#364438] hover:border-[#364438] hover:bg-[#f2ede0]"
               }`}
             >
               <Heart className="size-4 transition-transform duration-200 group-hover:scale-110" />
@@ -206,7 +206,7 @@ function NavbarContent() {
             <Link
               href="/cart"
               data-cart-link="true"
-              className="group relative inline-flex h-10 items-center gap-2 rounded-full border border-[#d9d4c4] bg-[#fbf7ed] px-4 text-sm font-semibold text-[#414a37] transition-all hover:border-[#414a37] hover:bg-[#f2ede0]"
+              className="group relative inline-flex h-10 items-center gap-2 rounded-full border border-[#d9d4c4] bg-[#fbf7ed] px-4 text-sm font-semibold text-[#364438] transition-all hover:border-[#364438] hover:bg-[#f2ede0]"
             >
               <ShoppingBag
                 aria-hidden="true"
@@ -216,7 +216,7 @@ function NavbarContent() {
               <span
                 key={cartAnimationKey}
                 data-cart-count="true"
-                className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#414a37] px-1.5 text-[11px] font-bold text-[#fbf7ed] ${
+                className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#364438] px-1.5 text-[11px] font-bold text-[#fbf7ed] ${
                   cartAnimationKey ? "cart-count-pop" : ""
                 }`}
               >
@@ -234,9 +234,9 @@ function NavbarContent() {
                     type="button"
                     onClick={() => setAccountDropdownOpen((prev) => !prev)}
                     aria-expanded={accountDropdownOpen}
-                    className="inline-flex h-10 items-center gap-2 rounded-full border border-[#d9d4c4] bg-[#f3efe2] pl-1.5 pr-3 text-sm font-semibold text-[#414a37] transition hover:border-[#414a37]"
+                    className="inline-flex h-10 items-center gap-2 rounded-full border border-[#d9d4c4] bg-[#f3efe2] pl-1.5 pr-3 text-sm font-semibold text-[#364438] transition hover:border-[#364438]"
                   >
-                    <span className="grid h-7 w-7 place-items-center rounded-full bg-[#414a37] text-xs font-bold text-[#fbf7ed]">
+                    <span className="grid h-7 w-7 place-items-center rounded-full bg-[#364438] text-xs font-bold text-[#fbf7ed]">
                       {userInitial}
                     </span>
                     <span className="max-w-[90px] truncate">
@@ -253,7 +253,7 @@ function NavbarContent() {
                   {accountDropdownOpen && (
                     <div className="absolute right-0 mt-2.5 w-56 origin-top-right rounded-2xl border border-[#e5dfcf] bg-[#fbf7ed] p-2 shadow-xl ring-1 ring-black/5">
                       <div className="border-b border-[#e5dfcf] px-3 py-2">
-                        <p className="truncate text-xs font-bold text-[#414a37]">
+                        <p className="truncate text-xs font-bold text-[#364438]">
                           {user.displayName || "Pritizen Member"}
                         </p>
                         <p className="truncate text-[11px] text-[#73785e]">
@@ -265,7 +265,7 @@ function NavbarContent() {
                         <Link
                           href="/orders"
                           onClick={() => setAccountDropdownOpen(false)}
-                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-[#414a37] transition hover:bg-[#eeeddf]"
+                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-[#364438] transition hover:bg-[#eeeddf]"
                         >
                           <Package className="size-4 text-[#656b57]" />
                           My Orders
@@ -273,7 +273,7 @@ function NavbarContent() {
                         <Link
                           href="/profile"
                           onClick={() => setAccountDropdownOpen(false)}
-                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-[#414a37] transition hover:bg-[#eeeddf]"
+                          className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-[#364438] transition hover:bg-[#eeeddf]"
                         >
                           <User className="size-4 text-[#656b57]" />
                           Profile Settings
@@ -282,7 +282,7 @@ function NavbarContent() {
                           <Link
                             href="/admin"
                             onClick={() => setAccountDropdownOpen(false)}
-                            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-[#414a37] transition hover:bg-[#eeeddf] lg:hidden"
+                            className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-[#364438] transition hover:bg-[#eeeddf] lg:hidden"
                           >
                             <ShieldCheck className="size-4 text-[#656b57]" />
                             Admin Panel
@@ -308,13 +308,13 @@ function NavbarContent() {
                 <div className="flex items-center gap-2">
                   <Link
                     href="/login"
-                    className="rounded-full px-4 py-2 text-sm font-semibold text-[#5f6552] transition hover:bg-[#eeeddf] hover:text-[#414a37]"
+                    className="rounded-full px-4 py-2 text-sm font-semibold text-[#5f6552] transition hover:bg-[#eeeddf] hover:text-[#364438]"
                   >
                     Login
                   </Link>
                   <Link
                     href="/register"
-                    className="rounded-full bg-[#414a37] px-5 py-2 text-sm font-bold text-[#fbf7ed] shadow-xs transition hover:bg-[#303929]"
+                    className="rounded-full bg-[#364438] px-5 py-2 text-sm font-bold text-[#fbf7ed] shadow-xs transition hover:bg-[#303929]"
                   >
                     Sign Up
                   </Link>
@@ -327,7 +327,7 @@ function NavbarContent() {
             <Link
               href="/favorites"
               aria-label="Favorites"
-              className="grid h-9 w-9 place-items-center rounded-full border border-[#d9d4c4] bg-[#fbf7ed] text-[#414a37]"
+              className="grid h-9 w-9 place-items-center rounded-full border border-[#d9d4c4] bg-[#fbf7ed] text-[#364438]"
             >
               <Heart className="size-4" />
             </Link>
@@ -335,13 +335,13 @@ function NavbarContent() {
             <Link
               href="/cart"
               data-cart-link="true"
-              className="relative inline-flex h-9 items-center gap-1.5 rounded-full border border-[#d9d4c4] bg-[#fbf7ed] px-3 text-xs font-bold text-[#414a37]"
+              className="relative inline-flex h-9 items-center gap-1.5 rounded-full border border-[#d9d4c4] bg-[#fbf7ed] px-3 text-xs font-bold text-[#364438]"
             >
               <ShoppingBag aria-hidden="true" className="size-4" />
               <span
                 key={cartAnimationKey}
                 data-cart-count="true"
-                className={`inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#414a37] px-1 text-[10px] text-[#fbf7ed] ${
+                className={`inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#364438] px-1 text-[10px] text-[#fbf7ed] ${
                   cartAnimationKey ? "cart-count-pop" : ""
                 }`}
               >
@@ -353,7 +353,7 @@ function NavbarContent() {
               type="button"
               onClick={() => setMenuOpen(true)}
               aria-label="Open Menu"
-              className="grid h-9 w-9 place-items-center rounded-full border border-[#d9d4c4] bg-[#f3efe2] text-[#414a37] transition active:scale-95"
+              className="grid h-9 w-9 place-items-center rounded-full border border-[#d9d4c4] bg-[#f3efe2] text-[#364438] transition active:scale-95"
             >
               <Menu aria-hidden="true" className="size-5" />
             </button>
@@ -385,7 +385,7 @@ function NavbarContent() {
               {/* Drawer Header */}
               <div className="flex items-center justify-between border-b border-[#e5dfcf] pb-4">
                 <div>
-                  <span className="font-serif text-lg font-bold tracking-wider text-[#414a37]">
+                  <span className="font-serif text-lg font-bold tracking-wider text-[#364438]">
                     PRITIZEN
                   </span>
                   <p className="font-serif text-[10px] italic text-[#73785e]">
@@ -396,7 +396,7 @@ function NavbarContent() {
                   type="button"
                   onClick={() => setMenuOpen(false)}
                   aria-label="Close Menu"
-                  className="grid h-9 w-9 place-items-center rounded-full border border-[#d9d4c4] text-[#414a37]"
+                  className="grid h-9 w-9 place-items-center rounded-full border border-[#d9d4c4] text-[#364438]"
                 >
                   <X className="size-5" />
                 </button>
@@ -414,8 +414,8 @@ function NavbarContent() {
                     onClick={() => setMenuOpen(false)}
                     className={`rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
                       link.active
-                        ? "bg-[#414a37] text-[#fbf7ed]"
-                        : "text-[#414a37] hover:bg-[#eeeddf]"
+                        ? "bg-[#364438] text-[#fbf7ed]"
+                        : "text-[#364438] hover:bg-[#eeeddf]"
                     }`}
                   >
                     {link.label}
@@ -424,7 +424,7 @@ function NavbarContent() {
                 <Link
                   href="/favorites"
                   onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#414a37] hover:bg-[#eeeddf]"
+                  className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#364438] hover:bg-[#eeeddf]"
                 >
                   <Heart className="size-4 text-[#656b57]" />
                   Favorites
@@ -440,7 +440,7 @@ function NavbarContent() {
                   <Link
                     href="/orders"
                     onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#414a37] hover:bg-[#eeeddf]"
+                    className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#364438] hover:bg-[#eeeddf]"
                   >
                     <Package className="size-4 text-[#656b57]" />
                     My Orders
@@ -448,7 +448,7 @@ function NavbarContent() {
                   <Link
                     href="/profile"
                     onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#414a37] hover:bg-[#eeeddf]"
+                    className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#364438] hover:bg-[#eeeddf]"
                   >
                     <User className="size-4 text-[#656b57]" />
                     Profile
@@ -457,7 +457,7 @@ function NavbarContent() {
                     <Link
                       href="/admin"
                       onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#414a37] hover:bg-[#eeeddf]"
+                      className="flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#364438] hover:bg-[#eeeddf]"
                     >
                       <ShieldCheck className="size-4 text-[#656b57]" />
                       Admin Dashboard
@@ -485,14 +485,14 @@ function NavbarContent() {
                     <Link
                       href="/login"
                       onClick={() => setMenuOpen(false)}
-                      className="rounded-full border border-[#d9d4c4] py-2.5 text-center text-sm font-bold text-[#414a37]"
+                      className="rounded-full border border-[#d9d4c4] py-2.5 text-center text-sm font-bold text-[#364438]"
                     >
                       Login
                     </Link>
                     <Link
                       href="/register"
                       onClick={() => setMenuOpen(false)}
-                      className="rounded-full bg-[#414a37] py-2.5 text-center text-sm font-bold text-[#fbf7ed]"
+                      className="rounded-full bg-[#364438] py-2.5 text-center text-sm font-bold text-[#fbf7ed]"
                     >
                       Create Account
                     </Link>

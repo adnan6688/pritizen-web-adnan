@@ -195,7 +195,7 @@ export default function HeroBanner() {
                 />
 
                 <div
-                  className="flex items-center gap-2 bg-[#414a37] py-2 pl-5 pr-4 shadow-[0_6px_16px_rgba(28,32,22,0.3)]"
+                  className="flex items-center gap-2 bg-[#364438] py-2 pl-5 pr-4 shadow-[0_6px_16px_rgba(28,32,22,0.3)]"
                   style={{
                     clipPath:
                       "polygon(14% 0, 100% 0, 100% 100%, 14% 100%, 0 50%)",
@@ -320,12 +320,12 @@ export default function HeroBanner() {
               aria-label={`Go to slide ${index + 1}`}
               aria-current={isActive ? "true" : undefined}
               onClick={() => goToSlide(index)}
-              className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#414a37]/15 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#414a37]"
+              className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#364438]/15 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#364438]"
             >
               <span
                 key={isActive ? cycle : `static-${index}`}
                 aria-hidden="true"
-                className={`block h-full origin-left rounded-full bg-[#414a37] ${
+                className={`block h-full origin-left rounded-full bg-[#364438] ${
                   isActive ? "pritizen-thread-active" : ""
                 }`}
                 style={{

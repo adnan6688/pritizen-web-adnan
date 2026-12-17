@@ -22,7 +22,7 @@ export function TrendingCategories({
               Curated collections
             </span>
 
-            <h2 className="text-3xl font-bold tracking-tight text-[#414a37] sm:text-5xl">
+            <h2 className="text-3xl font-bold tracking-tight text-[#364438] sm:text-5xl">
               Explore Categories
             </h2>
 
@@ -33,7 +33,7 @@ export function TrendingCategories({
 
           <Link
             href="/shop"
-            className="group hidden items-center gap-2 border-b border-[#84916a] pb-1 text-sm font-semibold text-[#414a37] transition hover:text-[#84916a] sm:flex"
+            className="group hidden items-center gap-2 border-b border-[#84916a] pb-1 text-sm font-semibold text-[#364438] transition hover:text-[#84916a] sm:flex"
           >
             View all
             <span className="transition-transform group-hover:translate-x-1">
@@ -69,7 +69,7 @@ export function TrendingCategories({
                       <div className="absolute inset-0 bg-gradient-to-t from-[#1c2319]/90 via-[#252e21]/25 to-black/10 opacity-85 transition-opacity duration-500 group-hover:opacity-95" />
 
                       {/* Top Floating Action Button */}
-                      <div className="absolute right-3.5 top-5 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/40 bg-[#fffaf0]/90 text-[#414a37] shadow-md backdrop-blur-md transition-all duration-300 group-hover:scale-110 group-hover:rotate-45 group-hover:bg-[#84916a] group-hover:text-white">
+                      <div className="absolute right-3.5 top-5 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/40 bg-[#fffaf0]/90 text-[#364438] shadow-md backdrop-blur-md transition-all duration-300 group-hover:scale-110 group-hover:rotate-45 group-hover:bg-[#84916a] group-hover:text-white">
                         <svg
                           className="h-4 w-4"
                           fill="none"
@@ -127,7 +127,7 @@ export function TrendingCategories({
         <div className="mt-6 text-center sm:hidden">
           <Link
             href="/shop"
-            className="text-sm font-bold text-[#414a37] underline underline-offset-4"
+            className="text-sm font-bold text-[#364438] underline underline-offset-4"
           >
             View all categories →
           </Link>

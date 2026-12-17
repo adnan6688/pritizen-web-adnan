@@ -42,7 +42,7 @@ export default function ProfilePage() {
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-12 sm:px-6">
       <section className="rounded-3xl border border-border bg-white p-6 shadow-sm sm:p-9">
-        <p className="text-xs font-extrabold uppercase tracking-normalst text-[#6e7c56]">Your account</p>
+        <p className="text-xs font-extrabold uppercase tracking-normalst text-[#364438]">Your account</p>
         <h1 className="mt-2 text-3xl font-extrabold text-[#1b211a]">Profile</h1>
         <dl className="mt-8 space-y-5">
           <div>

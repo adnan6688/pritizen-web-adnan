@@ -165,9 +165,9 @@ export default function AdminUsersPanel() {
                       {user.emailVerified && <span className="mt-2 inline-flex rounded-full bg-[#edf4df] px-2.5 py-1 text-[10px] font-bold text-[#506b20]">Email verified</span>}
                       {expandedUid === user.uid && (
                         <div className="mt-3 space-y-1 border-t border-[#eff0eb] pt-3 text-xs leading-5 text-muted">
-                          <p><span className="font-bold text-[#414a37]">UID:</span> {user.uid}</p>
-                          <p><span className="font-bold text-[#414a37]">Phone:</span> {user.phoneNumber || "Not provided"}</p>
-                          <p><span className="font-bold text-[#414a37]">Last sign in:</span> {formatDate(user.lastSignInAt)}</p>
+                          <p><span className="font-bold text-[#364438]">UID:</span> {user.uid}</p>
+                          <p><span className="font-bold text-[#364438]">Phone:</span> {user.phoneNumber || "Not provided"}</p>
+                          <p><span className="font-bold text-[#364438]">Last sign in:</span> {formatDate(user.lastSignInAt)}</p>
                         </div>
                       )}
                     </td>
