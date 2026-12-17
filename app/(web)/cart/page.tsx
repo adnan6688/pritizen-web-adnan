@@ -163,19 +163,24 @@ export default function CartPage() {
               <article
                 key={item.id}
                 aria-busy={removingItemId === item.id}
-                className={`grid grid-cols-[88px_1fr] gap-4 rounded-3xl border border-border bg-white p-3 transition-all duration-300 ease-out sm:grid-cols-[128px_1fr_auto] sm:gap-5 sm:p-5 ${
-                  removingItemId === item.id ? "cart-item-removing" : ""
-                }`}
+                className={`grid grid-cols-[88px_1fr] gap-4 rounded-3xl border border-border bg-white p-3 transition-all duration-300 ease-out sm:grid-cols-[128px_1fr_auto] sm:gap-5 sm:p-5 ${removingItemId === item.id ? "cart-item-removing" : ""
+                  }`}
               >
                 <div className="group relative aspect-square overflow-hidden rounded-2xl bg-[#edf0e9]">
-                  <Image
-                    src={item.image}
-                    alt={item.name}
-                    data-cart-item-image="true"
-                    fill
-                    sizes="(max-width: 640px) 88px, 128px"
-                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                  />
+                  {item.image ? (
+                    <Image
+                      src={item.image}
+                      alt={item.name}
+                      data-cart-item-image="true"
+                      fill
+                      sizes="(max-width: 640px) 88px, 128px"
+                      className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-xs text-gray-400">
+                      No Image
+                    </div>
+                  )}
                 </div>
                 <div className="min-w-0 py-1">
                   <p className="text-[10px] font-bold uppercase tracking-normal text-[#7e9d38]">Your pick</p>
