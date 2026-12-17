@@ -25,6 +25,7 @@ import {
   ProductCardSkeletons,
 } from "../components/skeleton/skeleton";
 import { TrendingCategories } from "../components/ui/TrendingCategories";
+import CombopackShow from "../components/web/CombopackShow";
 
 /* --------------------------------------------------
    Grand Launch Curtain Reveal Component (10 -> 0)
@@ -105,9 +106,8 @@ function LaunchCurtainReveal() {
               style={{
                 transitionDelay: `${sliceIndex * 110}ms`,
               }}
-              className={`relative h-full w-full border-r border-[#b7a16e]/20 bg-gradient-to-b from-[#252c21] via-[#2f372a] to-[#1f261c] shadow-2xl transition-transform duration-[1100ms] ease-[cubic-bezier(0.77,0,0.175,1)] last:border-r-0 ${
-                isOpening ? openTransform : "translate-y-0"
-              }`}
+              className={`relative h-full w-full border-r border-[#b7a16e]/20 bg-gradient-to-b from-[#252c21] via-[#2f372a] to-[#1f261c] shadow-2xl transition-transform duration-[1100ms] ease-[cubic-bezier(0.77,0,0.175,1)] last:border-r-0 ${isOpening ? openTransform : "translate-y-0"
+                }`}
             >
               {/* পর্দার কাপড়ের হালকা টেক্সচার ও ভাঁজ (Fabric Fold Effect) */}
               <div
@@ -127,9 +127,8 @@ function LaunchCurtainReveal() {
 
       {/* মাঝখানের কাউন্টডাউন ও লঞ্চ কন্টেন্ট */}
       <div
-        className={`pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4 text-center transition-all duration-500 ${
-          isOpening ? "scale-110 opacity-0" : "scale-100 opacity-100"
-        }`}
+        className={`pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-4 text-center transition-all duration-500 ${isOpening ? "scale-110 opacity-0" : "scale-100 opacity-100"
+          }`}
       >
         {/* Ambient Glow */}
         <div
@@ -199,15 +198,13 @@ function SectionHeading({
 }) {
   return (
     <div
-      className={`mb-8 flex flex-wrap items-end gap-4 ${
-        center ? "justify-center text-center" : "justify-between"
-      }`}
+      className={`mb-8 flex flex-wrap items-end gap-4 ${center ? "justify-center text-center" : "justify-between"
+        }`}
     >
       <div className="max-w-xl">
         <p
-          className={`inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#84916a] ${
-            center ? "justify-center" : ""
-          }`}
+          className={`inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#84916a] ${center ? "justify-center" : ""
+            }`}
         >
           <span aria-hidden="true" className="h-px w-6 bg-[#b7a16e]" />
           {eyebrow}
@@ -460,9 +457,9 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Trending Categories */}
 
-      <TrendingCategories categories={categorieshome} storeReady={storeReady} />
+
+
 
       {/* Popular Products */}
 
@@ -500,6 +497,15 @@ export default function Home() {
           </p>
         )}
       </section>
+
+      <div>
+        <CombopackShow></CombopackShow>
+      </div>
+
+      {/* Trending Categories */}
+
+      <TrendingCategories categories={categorieshome} storeReady={storeReady} />
+
 
       {/* Special Offer */}
 
@@ -765,11 +771,10 @@ export default function Home() {
                 <Link
                   key={product.id}
                   href={`/product/${encodeURIComponent(product.id)}`}
-                  className={`group relative mx-auto block aspect-square w-full max-w-[220px] overflow-hidden rounded-full border-[5px] border-[#fffaf0] bg-[#2f372a] shadow-[0_14px_38px_rgba(65,74,55,0.16)] transition duration-300 hover:-translate-y-2 hover:shadow-[0_26px_56px_rgba(65,74,55,0.26)] ${
-                    circleProducts.length === 5 && index === 4
-                      ? "col-span-2 sm:col-span-1"
-                      : ""
-                  }`}
+                  className={`group relative mx-auto block aspect-square w-full max-w-[220px] overflow-hidden rounded-full border-[5px] border-[#fffaf0] bg-[#2f372a] shadow-[0_14px_38px_rgba(65,74,55,0.16)] transition duration-300 hover:-translate-y-2 hover:shadow-[0_26px_56px_rgba(65,74,55,0.26)] ${circleProducts.length === 5 && index === 4
+                    ? "col-span-2 sm:col-span-1"
+                    : ""
+                    }`}
                 >
                   <Image
                     src={product.image}
