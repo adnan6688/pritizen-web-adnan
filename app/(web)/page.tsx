@@ -26,6 +26,7 @@ import {
 } from "../components/skeleton/skeleton";
 import { TrendingCategories } from "../components/ui/TrendingCategories";
 import CombopackShow from "../components/web/CombopackShow";
+import HandMade from "../components/web/HandMade";
 
 /* --------------------------------------------------
    Grand Launch Curtain Reveal Component (10 -> 0)
@@ -622,77 +623,7 @@ export default function Home() {
 
       {/* Handmade */}
 
-      <section className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-[2.25rem] border border-[#e8e2d3] bg-[#efe9d8] p-5 sm:p-8 lg:p-10">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#dce3cb]/70 blur-3xl"
-          />
-
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-20 -left-10 h-56 w-56 rounded-full bg-[#e5d3a8]/60 blur-3xl"
-          />
-
-          <div className="relative mb-8 flex flex-wrap items-end justify-between gap-5">
-            <div className="max-w-2xl">
-              <p className="inline-flex items-center gap-2 rounded-full bg-[#fffaf0] px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.18em] text-[#364438] shadow-sm">
-                <span
-                  aria-hidden="true"
-                  className="size-2 rounded-full bg-[#d68c76]"
-                />
-                Made with care
-              </p>
-
-              <h2 className="mt-4 text-2xl font-black tracking-tight text-[#2f372a] sm:text-3xl">
-                Handmade, from our hearts.
-              </h2>
-
-              <p className="mt-2 max-w-xl text-sm leading-6 text-[#7b7f72]">
-                Thoughtful little finds, made to brighten someone&apos;s day.
-              </p>
-            </div>
-
-            <Link
-              href="/shop?category=crafts"
-              className="group inline-flex items-center gap-2 rounded-full bg-[#364438] px-5 py-3 text-sm font-bold text-white transition duration-300 hover:-translate-y-0.5 hover:bg-[#84916a]"
-            >
-              Explore handmade
-              <span className="transition-transform duration-300 group-hover:translate-x-1">
-                →
-              </span>
-            </Link>
-          </div>
-
-          <div className="relative">
-            {storeReady ? (
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4">
-                {freshProducts.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    href={`/product/${encodeURIComponent(product.id)}`}
-                    cartId={`product-${product.id}`}
-                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-                    animationDelay={0}
-                  />
-                ))}
-              </div>
-            ) : (
-              <ProductCardSkeletons
-                count={8}
-                className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4"
-              />
-            )}
-
-            {storeReady && freshProducts.length === 0 && (
-              <p className="rounded-3xl border border-dashed border-[#d9d4c0] bg-[#fffaf0] p-8 text-center text-sm text-[#929584]">
-                Newly tagged products will appear here.
-              </p>
-            )}
-          </div>
-        </div>
-      </section>
+      <HandMade />
 
       {/* Browse Collection */}
 
