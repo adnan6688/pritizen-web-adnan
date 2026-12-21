@@ -180,7 +180,7 @@ function FeaturedTile({
 
   return (
     <article className="col-span-2 flex flex-col lg:row-span-2">
-      <div className="group relative aspect-[4/3] w-full overflow-hidden rounded-3xl bg-stone-200 sm:aspect-[16/10] lg:aspect-auto lg:min-h-[520px] lg:flex-1">
+      <div className="group relative aspect-4/3 w-full overflow-hidden rounded-3xl bg-stone-200 sm:aspect-16/10 lg:aspect-auto lg:min-h-130 lg:flex-1">
         {product.image ? (
           <Image
             src={product.image}
@@ -206,7 +206,7 @@ function FeaturedTile({
         />
 
         {/* Readability gradient */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-linear-to-t from-black/75 via-black/25 to-transparent" />
 
         <Badges {...pricing} />
 
@@ -283,7 +283,7 @@ function ProductTile({
 
   return (
     <article className="group flex flex-col">
-      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-stone-100">
+      <div className="relative aspect-4/5 w-full overflow-hidden rounded-2xl bg-stone-100">
         <Link
           href={href}
           aria-label={`View ${productName}`}
@@ -365,11 +365,11 @@ function GridSkeleton() {
   return (
     <>
       <div className="col-span-2 lg:row-span-2">
-        <div className="aspect-[4/3] w-full animate-pulse rounded-3xl bg-stone-200 sm:aspect-[16/10] lg:aspect-auto lg:h-full lg:min-h-[520px]" />
+        <div className="aspect-4/3 w-full animate-pulse rounded-3xl bg-stone-200 sm:aspect-16/10 lg:aspect-auto lg:h-full lg:min-h-130" />
       </div>
       {Array.from({ length: 4 }).map((_, i) => (
         <div key={i} className="space-y-3">
-          <div className="aspect-[4/5] w-full animate-pulse rounded-2xl bg-stone-200" />
+          <div className="aspect-4/5 w-full animate-pulse rounded-2xl bg-stone-200" />
           <div className="h-3 w-1/3 animate-pulse rounded bg-stone-200" />
           <div className="h-4 w-4/5 animate-pulse rounded bg-stone-200" />
           <div className="h-4 w-1/2 animate-pulse rounded bg-stone-200" />
