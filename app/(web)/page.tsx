@@ -27,6 +27,7 @@ import {
 import { TrendingCategories } from "../components/ui/TrendingCategories";
 import CombopackShow from "../components/web/CombopackShow";
 import HandMade from "../components/web/HandMade";
+import JarseyCollections from "../components/web/JarseyCollections";
 
 /* --------------------------------------------------
    Grand Launch Curtain Reveal Component (10 -> 0)
@@ -511,67 +512,8 @@ export default function Home() {
       {/* Special Offer */}
 
 
-      <section className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-[2rem] border border-white/10 bg-linear-to-br from-[#364438] via-[#414f40] to-[#28372d] px-6 py-12 text-white shadow-[0_24px_60px_rgba(54,68,56,0.25)] sm:px-10 sm:py-16 lg:px-16">
 
-          {/* Decorative elements */}
-          <div
-            aria-hidden="true"
-            className="absolute -right-20 -top-28 h-80 w-80 rounded-full border-[35px] border-white/5"
-          />
-
-          <div
-            aria-hidden="true"
-            className="absolute -bottom-28 right-20 h-72 w-72 rounded-full bg-[#84916a]/20 blur-3xl"
-          />
-
-          <div
-            aria-hidden="true"
-            className="absolute right-[30%] top-0 h-full w-px bg-linear-to-b from-transparent via-white/10 to-transparent"
-          />
-
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 opacity-[0.045]"
-            style={{
-              backgroundImage: "radial-gradient(#fff 1px, transparent 1px)",
-              backgroundSize: "22px 22px",
-            }}
-          />
-
-          <div className="relative max-w-xl">
-
-            <p className="inline-flex items-center gap-2 rounded-full border border-[#b7a16e]/30 bg-[#b7a16e]/10 px-4 py-2 text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#e5d4a9] backdrop-blur">
-              <span className="size-1.5 animate-pulse rounded-full bg-[#d6bd82]" />
-              Special Offer
-            </p>
-
-            <h2 className="mt-6 text-3xl font-black leading-tight tracking-tight text-[#fffaf0] sm:text-5xl lg:text-[3.5rem]">
-              Make their day
-              <span className="block text-[#c5b58c]">
-                extra special.
-              </span>
-            </h2>
-
-            <p className="mt-5 max-w-md text-sm leading-7 text-white/65 sm:text-base">
-              Get 15% off selected handmade gifts and beautiful bouquets.
-              Thoughtfully created, beautifully packed, and made to bring smiles.
-            </p>
-
-            <Link
-              href="/shop?category=crafts"
-              className="group mt-8 inline-flex items-center gap-3 rounded-full bg-[#fffaf0] px-7 py-3.5 text-sm font-bold text-[#364438] shadow-[0_8px_25px_rgba(0,0,0,0.15)] transition-all duration-300 hover:-translate-y-1 hover:bg-[#e9dfc8] hover:shadow-xl"
-            >
-              Explore the offer
-              <span className="text-lg transition-transform duration-300 group-hover:translate-x-1">
-                →
-              </span>
-            </Link>
-
-          </div>
-        </div>
-      </section>
-
+      <FeaturedBanner></FeaturedBanner>
 
       {/* Upcoming */}
 
@@ -625,76 +567,8 @@ export default function Home() {
 
       <HandMade />
 
-      {/* Browse Collection */}
 
-      <section className="relative mx-auto max-w-7xl px-4 pb-12 pt-14 sm:px-6 lg:px-8">
-        <SectionHeading eyebrow="Discover more" title="Browse the collection" />
-
-        {storeReady ? (
-          <div className="space-y-16">
-            {categoryCollections
-              .filter((collection) => collection.products.length > 0)
-              .map(({ category, products: categoryProducts }) => (
-                <section
-                  key={category.id}
-                  aria-labelledby={`category-${category.id}`}
-                >
-                  <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex items-center gap-4">
-                      <span
-                        aria-hidden="true"
-                        className="h-10 w-1.5 rounded-full bg-linear-to-b from-[#84916a] to-[#b7a16e]"
-                      />
-
-                      <div>
-                        <p className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-[#84916a]">
-                          Store category
-                        </p>
-
-                        <h3
-                          id={`category-${category.id}`}
-                          className="mt-1 text-xl font-extrabold text-[#2f372a] sm:text-2xl"
-                        >
-                          {category.name}
-                        </h3>
-                      </div>
-                    </div>
-
-                    <Link
-                      href={`/shop?category=${encodeURIComponent(
-                        category.name
-                      )}`}
-                      className="group inline-flex items-center gap-2 text-sm font-bold text-[#364438] transition hover:text-[#84916a]"
-                    >
-                      Browse category
-                      <span className="grid size-7 place-items-center rounded-full bg-[#e9eddf] text-xs text-[#364438] transition duration-300 group-hover:translate-x-1 group-hover:bg-[#84916a] group-hover:text-white">
-                        →
-                      </span>
-                    </Link>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-3 sm:gap-5 md:grid-cols-4">
-                    {categoryProducts.slice(0, 4).map((product) => (
-                      <ProductCard
-                        key={product.id}
-                        product={product}
-                        href={`/product/${encodeURIComponent(product.id)}`}
-                        cartId={`product-${product.id}`}
-                        sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                        animationDelay={0}
-                      />
-                    ))}
-                  </div>
-                </section>
-              ))}
-          </div>
-        ) : (
-          <ProductCardSkeletons
-            count={4}
-            className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-4"
-          />
-        )}
-      </section>
+      <JarseyCollections></JarseyCollections>
 
       {/* Circle Picks */}
 
@@ -775,5 +649,57 @@ export default function Home() {
         )}
       </section>
     </div>
+  );
+}
+
+
+
+function FeaturedBanner() {
+  return (
+    <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-20">
+      <div className="relative isolate overflow-hidden rounded-[2rem] bg-[#414a37]">
+        <div className="absolute inset-0 -z-10">
+          <Image
+            src="/images/image copy 4.png"
+            alt="Thoughtful gifts and flowers"
+            fill
+            sizes="100vw"
+            className="object-cover opacity-35"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#273024] via-[#273024]/90 to-[#273024]/30" />
+        </div>
+
+        <div className="relative max-w-2xl px-6 py-16 sm:px-12 sm:py-20 lg:px-16">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#b7a16e]/40 bg-white/5 px-4 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#e5d4a9]">
+            <Sparkles size={14} />
+            A little something special
+          </span>
+
+          <h2 className="mt-7 text-4xl font-black leading-[1.12] tracking-[-0.04em] text-[#fffaf0] sm:text-6xl">
+            Give a little
+            <span className="block text-[#c9b88e]">more happiness.</span>
+          </h2>
+
+          <p className="mt-5 max-w-md text-sm leading-7 text-white/70">
+            Discover thoughtful gifts, beautiful flowers and handmade pieces
+            that make every moment memorable.
+          </p>
+
+          <Link
+            href="/shop?category=crafts"
+            className="group mt-8 inline-flex items-center gap-3 rounded-full bg-[#fffaf0] px-7 py-4 text-xs font-extrabold uppercase tracking-wider text-[#414a37] transition hover:-translate-y-1 hover:bg-[#e9dfc8]"
+          >
+            Discover gifts
+            <ArrowUpRight
+              size={17}
+              className="transition-transform group-hover:translate-x-1"
+            />
+          </Link>
+        </div>
+
+        <div className="pointer-events-none absolute -bottom-28 -right-20 size-80 rounded-full border border-white/10 sm:size-[450px]" />
+        <div className="pointer-events-none absolute -bottom-16 -right-8 size-60 rounded-full border border-white/10 sm:size-[350px]" />
+      </div>
+    </section>
   );
 }

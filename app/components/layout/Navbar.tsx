@@ -150,9 +150,7 @@ function NavbarContent() {
               <span className="font-serif text-lg font-bold tracking-wider sm:text-xl">
                 PRITIZEN
               </span>
-              <span className="mt-0.5 font-serif text-[10px] italic tracking-wide text-[#73785e]">
-                by Prity & Diya
-              </span>
+
             </div>
           </Link>
 
@@ -388,9 +386,7 @@ function NavbarContent() {
                   <span className="font-serif text-lg font-bold tracking-wider text-[#364438]">
                     PRITIZEN
                   </span>
-                  <p className="font-serif text-[10px] italic text-[#73785e]">
-                    by Prity & Diya
-                  </p>
+  
                 </div>
                 <button
                   type="button"
