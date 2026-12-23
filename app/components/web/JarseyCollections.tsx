@@ -26,7 +26,6 @@ const formatPrice = (price?: number | string | null) => {
 };
 
 
-
 export default function JarseyCollections() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
