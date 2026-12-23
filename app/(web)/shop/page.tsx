@@ -1,8 +1,13 @@
+/* eslint-disable react-hooks/set-state-in-effect */
+
 "use client";
 
-import { useEffect, useMemo, useState, useDeferredValue } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import ProductCard from "@/app/components/ui/ProductCard";
-import { useStore } from "@/app/context/StoreContext";
+import { getPaginatedProducts } from "@/app/server/services/product/productfirebaseactions";
+import { ProductPublishStatus } from "@/app/server/services/product/productType";
+import { CategoryOption, getAllCategories } from "@/app/server/services/category/categoriesaction";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 
 type ProductTagFilter =
   | "All"
@@ -18,308 +23,561 @@ const tags: ProductTagFilter[] = [
   "New",
   "Best Selling",
 ];
-const clubs = ["All Clubs"];
+
+const PRODUCTS_PER_PAGE = 12;
 
 export default function ShopPage() {
-  const { products, categories } = useStore();
-  const [category, setCategory] = useState("All");
-  const [subcategory, setSubcategory] = useState("All");
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const [products, setProducts] = useState<any[]>([]);
+  const [totalProducts, setTotalProducts] = useState(0);
+  const [totalPages, setTotalPages] = useState(0);
+
+  const [currentPage, setCurrentPage] = useState(1);
   const [tag, setTag] = useState<ProductTagFilter>("All");
-  const [sort, setSort] = useState("Popular");
-  const [maxPrice, setMaxPrice] = useState(10000);
-  const [search, setSearch] = useState("");
-  const [club, setClub] = useState("All Clubs");
+
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
 
-  // Smooths out re-filtering while the user is still typing
-  const deferredSearch = useDeferredValue(search);
+  // Fetch products from Firestore
+  const fetchProducts = async (page: number) => {
+    try {
+      setLoading(true);
+      setError("");
 
-  const availableClubs = useMemo(
-    () => [
-      ...clubs,
-      ...new Set(
-        products
-          .map((product) => product.club)
-          .filter((value): value is string => Boolean(value)),
-      ),
-    ],
-    [products],
-  );
-  const categoryNames = ["All", ...categories.map((item) => item.name)];
-  const subcategories =
-    categories.find((item) => item.name === category)?.subcategories ?? [];
+      const result = await getPaginatedProducts(
+        page,
+        PRODUCTS_PER_PAGE,
+        ProductPublishStatus.PUBLISH,
+        "all"
+      );
+
+      setProducts(result.products);
+      setTotalProducts(result.totalProducts);
+      setTotalPages(result.totalPages);
+      setCurrentPage(result.currentPage);
+
+
+    } catch (err) {
+      console.error("Shop products fetch error:", err);
+      setError("Unable to load products. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const queryCategory = params.get("category");
-    const matchingCategory = categories.find(
-      (item) =>
-        item.name.toLowerCase() === queryCategory?.toLowerCase() ||
-        item.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") ===
-          queryCategory?.toLowerCase(),
-    );
-    if (matchingCategory) queueMicrotask(() => setCategory(matchingCategory.name));
+    fetchProducts(1);
+  }, []);
 
-    const queryClub = params.get("club");
-    if (queryClub && availableClubs.includes(queryClub))
-      queueMicrotask(() => setClub(queryClub));
-  }, [categories, availableClubs]);
-
-  const filtered = useMemo(() => {
-    const result = products.filter((product) => {
-      const categoryMatch = category === "All" || product.category === category;
-      const subcategoryMatch =
-        subcategory === "All" || product.subcategory === subcategory;
-      const tagMatch = tag === "All" || product.tags.includes(tag);
-      const priceMatch = product.price <= maxPrice;
-      const clubMatch = club === "All Clubs" || product.club === club;
-      const searchMatch = `${product.name} ${product.category} ${product.subcategory} ${
-        product.subtitle ?? ""
-      }`
-        .toLowerCase()
-        .includes(deferredSearch.toLowerCase());
-      return (
-        categoryMatch &&
-        subcategoryMatch &&
-        tagMatch &&
-        priceMatch &&
-        clubMatch &&
-        searchMatch
+  // Tag filtering
+  const filteredProducts =
+    tag === "All"
+      ? products
+      : products.filter(
+        (product) =>
+          Array.isArray(product.tags) &&
+          product.tags.includes(tag)
       );
+
+  // Display count for currently fetched page
+  const startItem =
+    totalProducts === 0
+      ? 0
+      : (currentPage - 1) * PRODUCTS_PER_PAGE + 1;
+
+  const endItem = Math.min(
+    currentPage * PRODUCTS_PER_PAGE,
+    totalProducts
+  );
+
+  const changePage = (page: number) => {
+    if (page < 1 || page > totalPages || loading) return;
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
     });
 
-    return [...result].sort((a, b) => {
-      if (sort === "Price: Low") return a.price - b.price;
-      if (sort === "Price: High") return b.price - a.price;
-      if (sort === "Newest")
-        return (
-          (b.createdAt ? Date.parse(b.createdAt) : Number(b.id)) -
-          (a.createdAt ? Date.parse(a.createdAt) : Number(a.id))
-        );
-      if (sort === "Trending")
-        return (
-          Number(b.tags.includes("Trending")) - Number(a.tags.includes("Trending"))
-        );
-      if (sort === "Discount")
-        return (
-          (b.oldPrice ? b.oldPrice - b.price : 0) -
-          (a.oldPrice ? a.oldPrice - a.price : 0)
-        );
-      return (
-        Number(b.tags.includes("Popular") || b.tags.includes("Best Selling")) -
-        Number(a.tags.includes("Popular") || a.tags.includes("Best Selling"))
-      );
-    });
-  }, [products, category, subcategory, tag, maxPrice, club, deferredSearch, sort]);
+    fetchProducts(page);
+  };
 
-  const resetFilters = () => {
-    setCategory("All");
-    setSubcategory("All");
-    setTag("All");
-    setMaxPrice(10000);
-    setSearch("");
-    setClub("All Clubs");
+
+
+  const [categories, setCategories] = useState<CategoryOption[]>([]);
+  const [activeCategory, setActiveCategory] = useState("All");
+  const [categoryLoading, setCategoryLoading] = useState(true);
+
+  const categoryScrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        setCategoryLoading(true);
+
+        const result = await getAllCategories();
+        setCategories(result);
+      } catch (error) {
+        console.error("Failed to load categories:", error);
+      } finally {
+        setCategoryLoading(false);
+      }
+    };
+
+    fetchCategories();
+  }, []);
+
+  const scrollCategories = (direction: "left" | "right") => {
+    if (!categoryScrollRef.current) return;
+
+    categoryScrollRef.current.scrollBy({
+      left: direction === "left" ? -250 : 250,
+      behavior: "smooth",
+    });
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
-      <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <div className="animate-fade-in">
-          <p className="text-xs font-bold uppercase tracking-normal text-[#364438]">
-            Pritizen store
-          </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-normal sm:text-4xl">
-            Shop the collection
-          </h1>
-        </div>
-        <label className="flex h-12 w-full items-center rounded-full border border-border bg-white px-4 transition-shadow duration-300 focus-within:shadow-[0_0_0_3px_rgba(110,124,86,0.15)] focus-within:border-[#364438] sm:w-72">
-          <span className="mr-2 text-muted">⌕</span>
-          <input
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder="Search products"
-            className="min-w-0 flex-1 bg-transparent text-sm outline-none"
-          />
-        </label>
-      </div>
+    <div className="min-h-screen bg-[#f7f2e7] text-[#414a37]">
 
-      <div className="mb-5 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {categoryNames.map((item) => (
+
+
+      <section className="mx-auto max-w-7xl pt-5 px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-3">
+
+          {/* Left Arrow */}
           <button
-            key={item}
             type="button"
-            onClick={() => {
-              setCategory(item);
-              setSubcategory("All");
-            }}
-            className={`shrink-0 rounded-full px-4 py-2.5 text-sm font-bold transition-all duration-300 ease-out ${
-              category === item
-                ? "scale-[1.02] bg-[#171b18] text-white shadow-md"
-                : "border border-border bg-white hover:border-primary hover:-translate-y-0.5"
-            }`}
+            onClick={() => scrollCategories("left")}
+            aria-label="Scroll categories left"
+            className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#414a37]/15 bg-[#fffaf0] text-[#414a37] transition hover:bg-[#414a37] hover:text-white sm:flex"
           >
-            {item}
+            <ChevronLeft size={20} strokeWidth={2} />
           </button>
-        ))}
-      </div>
 
-      {subcategories.length > 0 && (
-        <div className="mb-5 flex gap-2 overflow-x-auto pb-2 animate-fade-in [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {["All", ...subcategories].map((item) => (
+          {/* Categories Slider */}
+          <div
+            ref={categoryScrollRef}
+            className="flex min-w-0 flex-1 cursor-grab gap-2 overflow-x-auto scroll-smooth pb-3 active:cursor-grabbing [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            style={{
+              WebkitOverflowScrolling: "touch",
+              touchAction: "pan-x",
+            }}
+          >
+            {/* All Category */}
             <button
-              key={item}
               type="button"
-              onClick={() => setSubcategory(item)}
-              className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-bold transition-all duration-300 ease-out ${
-                subcategory === item
-                  ? "bg-primary text-[#171b18] shadow-sm"
-                  : "border border-border bg-white text-muted hover:border-primary"
-              }`}
+              onClick={() => setActiveCategory("All")}
+              className={`shrink-0 rounded-full px-5 py-2.5 text-xs font-bold transition ${activeCategory === "All"
+                  ? "bg-[#414a37] text-white"
+                  : "border border-[#414a37]/15 bg-[#fffaf0] text-[#414a37] hover:border-[#84916a]"
+                }`}
             >
-              {item === "All" ? "All subcategories" : item}
+              All
             </button>
-          ))}
-        </div>
-      )}
 
-      {(category === "All" || category === "Jerseys") && availableClubs.length > 1 && (
-        <div className="mb-6 flex gap-2 overflow-x-auto pb-2 animate-fade-in [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {availableClubs.map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => setClub(item)}
-              className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-bold transition-all duration-300 ease-out ${
-                club === item
-                  ? "bg-primary text-[#171b18] shadow-sm"
-                  : "border border-border bg-white text-muted hover:border-primary"
-              }`}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {/* Mobile filter toggle */}
-      <button
-        type="button"
-        onClick={() => setFiltersOpen((open) => !open)}
-        className="mb-4 flex w-full items-center justify-between rounded-2xl border border-border bg-white px-5 py-3 text-sm font-bold transition-colors duration-200 lg:hidden"
-      >
-        Filters
-        <span
-          className={`transition-transform duration-300 ${
-            filtersOpen ? "rotate-180" : ""
-          }`}
-        >
-          ⌄
-        </span>
-      </button>
-
-      <div className="grid gap-8 lg:grid-cols-[220px_1fr]">
-        <aside
-          className={`h-fit overflow-hidden rounded-2xl border border-border bg-white transition-all duration-300 ease-out lg:sticky lg:top-24 lg:!max-h-none lg:!opacity-100 ${
-            filtersOpen ? "max-h-[600px] p-5 opacity-100" : "max-h-0 p-0 opacity-0 lg:p-5"
-          }`}
-        >
-          <h2 className="text-sm font-bold">Filter products</h2>
-          <div className="mt-5">
-            <p className="mb-3 text-xs font-bold uppercase tracking-normal text-muted">
-              Tags
-            </p>
-            <div className="flex flex-wrap gap-2 lg:flex-col">
-              {tags.map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => setTag(item)}
-                  className={`rounded-lg px-3 py-2 text-left text-sm transition-all duration-200 ${
-                    tag === item
-                      ? "bg-[#edf4df] font-bold text-[#181a18]"
-                      : "text-muted hover:bg-[#f5f5f2]"
+            {categories.map((category) => (
+              <button
+                key={category.id}
+                type="button"
+                onClick={() => setActiveCategory(category.id)}
+                className={`shrink-0 whitespace-nowrap rounded-full px-5 py-2.5 text-xs font-bold transition ${activeCategory === category.id
+                    ? "bg-[#414a37] text-white"
+                    : "border border-[#414a37]/15 bg-[#fffaf0] text-[#414a37] hover:border-[#84916a]"
                   }`}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
+              >
+                {category.name}
+              </button>
+            ))}
           </div>
-          <div className="mt-6">
-            <div className="mb-3 flex items-center justify-between">
-              <p className="text-xs font-bold uppercase tracking-normal text-muted">
-                Price up to
-              </p>
-              <span className="text-xs font-bold tabular-nums">
-                ৳{maxPrice.toLocaleString("en-US")}
+
+          {/* Right Arrow */}
+          <button
+            type="button"
+            onClick={() => scrollCategories("right")}
+            aria-label="Scroll categories right"
+            className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#414a37]/15 bg-[#fffaf0] text-[#414a37] transition hover:bg-[#414a37] hover:text-white sm:flex"
+          >
+            <ChevronRight size={20} strokeWidth={2} />
+          </button>
+
+        </div>
+      </section>
+
+
+      {/* SUBCATEGORY FILTER - DISPLAY ONLY */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex gap-2 overflow-x-auto pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {["All Subcategories", "Men", "Women", "Unisex"].map(
+            (item, index) => (
+              <button
+                key={item}
+                type="button"
+                className={`shrink-0 rounded-lg px-3.5 py-2 text-xs font-semibold ${index === 0
+                  ? "bg-[#e8eddd] text-[#414a37]"
+                  : "bg-[#fffaf0] text-[#747968] hover:bg-[#e8eddd]"
+                  }`}
+              >
+                {item}
+              </button>
+            )
+          )}
+        </div>
+      </section>
+
+      {/* CLUB FILTER - DISPLAY ONLY */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex gap-2 overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {["All Clubs", "Club One", "Club Two"].map(
+            (club, index) => (
+              <button
+                key={club}
+                type="button"
+                className={`shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold ${index === 0
+                  ? "bg-[#84916a] text-white"
+                  : "border border-[#414a37]/10 bg-[#fffaf0] text-[#747968]"
+                  }`}
+              >
+                {club}
+              </button>
+            )
+          )}
+        </div>
+      </section>
+
+      {/* MAIN SHOP CONTENT */}
+      <section className="mx-auto max-w-7xl px-4 pb-16 pt-3 sm:px-6 lg:px-8">
+
+        {/* MOBILE FILTER TOGGLE */}
+        <button
+          type="button"
+          onClick={() => setFiltersOpen((open) => !open)}
+          className="mb-5 flex w-full items-center justify-between rounded-xl border border-[#414a37]/15 bg-[#fffaf0] px-5 py-3.5 text-sm font-bold lg:hidden"
+        >
+          <span className="flex items-center gap-2">
+            <span>☷</span>
+            Filters & Tags
+          </span>
+
+          <span
+            className={`transition-transform ${filtersOpen ? "rotate-180" : ""
+              }`}
+          >
+            ⌄
+          </span>
+        </button>
+
+        <div className="grid gap-7 lg:grid-cols-[230px_minmax(0,1fr)]">
+
+          {/* SIDEBAR */}
+          <aside
+            className={`h-fit rounded-2xl border border-[#414a37]/10 bg-[#fffaf0] p-5 lg:sticky lg:top-24 ${filtersOpen ? "block" : "hidden lg:block"
+              }`}
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-extrabold">
+                Filter Products
+              </h2>
+
+              <span className="text-xs text-[#929687]">
+                Refine
               </span>
             </div>
-            <input
-              type="range"
-              min="0"
-              max="10000"
-              step="100"
-              value={maxPrice}
-              onChange={(event) => setMaxPrice(Number(event.target.value))}
-              className="range-smooth w-full"
-            />
-          </div>
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="mt-6 w-full rounded-full border border-border py-2.5 text-xs font-bold transition-colors duration-200 hover:border-primary hover:bg-[#f5f5f2]"
-          >
-            Reset filters
-          </button>
-        </aside>
 
-        <main>
-          <div className="mb-5 flex items-center justify-between">
-            <p className="text-sm text-muted">
-              <span className="font-bold text-[#181a18] tabular-nums">
-                {filtered.length}
-              </span>{" "}
-              products
-            </p>
-            <select
-              value={sort}
-              onChange={(event) => setSort(event.target.value)}
-              className="rounded-full border border-border bg-white px-3 py-2 text-sm font-bold outline-none transition-colors duration-200 hover:border-primary"
+            {/* TAG FILTER - FUNCTIONAL */}
+            <div className="mt-7">
+              <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.15em] text-[#84916a]">
+                Product Tags
+              </p>
+
+              <div className="flex flex-wrap gap-2 lg:flex-col">
+                {tags.map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => setTag(item)}
+                    aria-pressed={tag === item}
+                    className={`rounded-lg px-3.5 py-2.5 text-left text-sm transition-all ${tag === item
+                      ? "bg-[#414a37] font-bold text-white shadow-sm"
+                      : "bg-[#f7f2e7] text-[#747968] hover:bg-[#e8eddd] hover:text-[#414a37]"
+                      }`}
+                  >
+                    <span className="flex items-center justify-between">
+                      {item}
+
+                      {tag === item && (
+                        <span className="ml-3">✓</span>
+                      )}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* PRICE FILTER - DISPLAY ONLY */}
+            <div className="mt-8 border-t border-[#414a37]/10 pt-6">
+              <div className="mb-3 flex items-center justify-between">
+                <p className="text-[11px] font-extrabold uppercase tracking-[0.15em] text-[#84916a]">
+                  Price Range
+                </p>
+
+                <span className="text-xs font-bold">
+                  ৳10,000
+                </span>
+              </div>
+
+              <input
+                type="range"
+                min="0"
+                max="10000"
+                defaultValue="10000"
+                className="w-full cursor-pointer accent-[#84916a]"
+              />
+
+              <div className="mt-2 flex justify-between text-[11px] text-[#929687]">
+                <span>৳0</span>
+                <span>৳10,000+</span>
+              </div>
+            </div>
+
+            {/* AVAILABILITY - DISPLAY ONLY */}
+            <div className="mt-8 border-t border-[#414a37]/10 pt-6">
+              <p className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.15em] text-[#84916a]">
+                Availability
+              </p>
+
+              <label className="flex items-center gap-2.5 text-sm text-[#747968]">
+                <input
+                  type="checkbox"
+                  className="accent-[#84916a]"
+                />
+                In Stock
+              </label>
+
+              <label className="mt-3 flex items-center gap-2.5 text-sm text-[#747968]">
+                <input
+                  type="checkbox"
+                  className="accent-[#84916a]"
+                />
+                Out of Stock
+              </label>
+            </div>
+
+            {/* RESET DISPLAY ONLY */}
+            <button
+              type="button"
+              className="mt-7 w-full rounded-full border border-[#414a37]/20 py-3 text-xs font-bold uppercase tracking-wider text-[#414a37] transition hover:bg-[#f7f2e7]"
             >
-              <option>Popular</option>
-              <option>Newest</option>
-              <option>Trending</option>
-              <option>Price: Low</option>
-              <option>Price: High</option>
-              <option>Discount</option>
-            </select>
-          </div>
+              Reset Filters
+            </button>
+          </aside>
 
-          {filtered.length ? (
-            <div className="grid grid-cols-1 gap-1 sm:gap-3 md:grid-cols-3">
-              {filtered.map((product, index) => (
-                <div
-                  key={product.id}
-                  className="animate-rise"
-                  style={{ animationDelay: `${Math.min(index, 9) * 40}ms` }}
+          {/* PRODUCT AREA */}
+          <main className="min-w-0">
+
+            {/* TOOLBAR */}
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[#414a37]/10 pb-4">
+
+              <div>
+                <p className="text-sm font-bold text-[#414a37]">
+                  {totalProducts} Products
+                </p>
+
+                <p className="mt-1 text-xs text-[#929687]">
+                  Showing {startItem}-{endItem} of {totalProducts}
+                </p>
+              </div>
+
+              {/* SORT UI - DISPLAY ONLY */}
+              <select
+                defaultValue="Popular"
+                aria-label="Sort products"
+                className="rounded-full border border-[#414a37]/15 bg-[#fffaf0] px-4 py-2.5 text-xs font-bold text-[#414a37] outline-none"
+              >
+                <option value="Popular">Sort: Popular</option>
+                <option value="Newest">Newest</option>
+                <option value="Trending">Trending</option>
+                <option value="Price: Low">Price: Low to High</option>
+                <option value="Price: High">Price: High to Low</option>
+                <option value="Discount">Biggest Discount</option>
+              </select>
+            </div>
+
+            {/* ACTIVE TAG */}
+            {tag !== "All" && (
+              <div className="mb-5 flex items-center gap-2">
+                <span className="text-xs text-[#747968]">
+                  Active tag:
+                </span>
+
+                <span className="rounded-full bg-[#e8eddd] px-3 py-1.5 text-xs font-bold text-[#414a37]">
+                  {tag}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => setTag("All")}
+                  className="text-xs font-bold text-[#84916a] underline underline-offset-2"
                 >
-                  <ProductCard
-                    product={product}
-                    href={`/product/${encodeURIComponent(product.id)}`}
-                    cartId={`product-${product.id}`}
-                    sizes="(max-width: 768px) 50vw, 25vw"
-                  />
+                  Clear
+                </button>
+              </div>
+            )}
+
+            {/* LOADING */}
+            {loading ? (
+              <div className="flex min-h-[350px] items-center justify-center">
+                <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#e8eddd] border-t-[#84916a]" />
+              </div>
+            ) : error ? (
+              <div className="flex min-h-[350px] flex-col items-center justify-center rounded-2xl bg-[#fffaf0] px-5 text-center">
+                <h3 className="text-lg font-extrabold">
+                  Something went wrong
+                </h3>
+
+                <p className="mt-2 text-sm text-[#929687]">
+                  {error}
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => fetchProducts(currentPage)}
+                  className="mt-6 rounded-full bg-[#414a37] px-7 py-3 text-xs font-bold text-white"
+                >
+                  Try Again
+                </button>
+              </div>
+            ) : filteredProducts.length > 0 ? (
+
+              /* PRODUCT GRID */
+              <div className="grid grid-cols-2 gap-x-2 gap-y-5 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 xl:grid-cols-3">
+                {filteredProducts.map((product, index) => (
+                  <div
+                    key={product.id}
+                    className="min-w-0 animate-rise"
+                    style={{
+                      animationDelay: `${Math.min(index, 11) * 35}ms`,
+                    }}
+                  >
+                    <ProductCard
+                      product={product}
+                      href={`/product/${encodeURIComponent(product.id)}`}
+                      cartId={`product-${product.id}`}
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                    />
+                  </div>
+                ))}
+              </div>
+
+            ) : (
+
+              /* EMPTY STATE */
+              <div className="flex min-h-[350px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#414a37]/20 bg-[#fffaf0] px-5 text-center">
+                <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#e8eddd] text-3xl text-[#84916a]">
+                  ♡
                 </div>
-              ))}
-            </div>
-          ) : (
-            <div className="animate-fade-in rounded-2xl border border-dashed border-border bg-white py-20 text-center">
-              <p className="font-bold">No matching products</p>
-              <p className="mt-1 text-sm text-muted">Try changing your filters.</p>
-            </div>
-          )}
-        </main>
-      </div>
+
+                <h3 className="text-lg font-extrabold text-[#414a37]">
+                  No Products Found
+                </h3>
+
+                <p className="mt-2 max-w-sm text-sm leading-6 text-[#929687]">
+                  There are no products available with this tag right now.
+                  Explore all products instead.
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => setTag("All")}
+                  className="mt-6 rounded-full bg-[#414a37] px-7 py-3 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#84916a]"
+                >
+                  View All Products
+                </button>
+              </div>
+            )}
+
+            {/* PAGINATION */}
+            {!loading && !error && totalProducts > 0 && (
+              <div className="mt-12 flex flex-col items-center justify-between gap-5 border-t border-[#414a37]/10 pt-7 sm:flex-row">
+
+                <p className="text-xs text-[#929687]">
+                  Showing{" "}
+                  <span className="font-bold text-[#414a37]">
+                    {startItem}-{endItem}
+                  </span>{" "}
+                  of{" "}
+                  <span className="font-bold text-[#414a37]">
+                    {totalProducts}
+                  </span>{" "}
+                  products
+                </p>
+
+                <div className="flex items-center gap-2">
+
+                  {/* PREVIOUS */}
+                  <button
+                    type="button"
+                    onClick={() => changePage(currentPage - 1)}
+                    disabled={currentPage === 1 || loading}
+                    aria-label="Previous page"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-[#414a37]/15 bg-[#fffaf0] text-sm font-bold transition hover:bg-[#e8eddd] disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    ←
+                  </button>
+
+                  {/* PAGE NUMBERS */}
+                  {Array.from(
+                    { length: totalPages },
+                    (_, index) => index + 1
+                  )
+                    .filter(
+                      (page) =>
+                        page === 1 ||
+                        page === totalPages ||
+                        Math.abs(page - currentPage) <= 1
+                    )
+                    .map((page, index, visiblePages) => (
+                      <React.Fragment key={page}>
+                        {index > 0 &&
+                          page - visiblePages[index - 1] > 1 && (
+                            <span className="px-1 text-sm text-[#929687]">
+                              ...
+                            </span>
+                          )}
+
+                        <button
+                          type="button"
+                          onClick={() => changePage(page)}
+                          disabled={loading}
+                          aria-label={`Page ${page}`}
+                          aria-current={
+                            currentPage === page ? "page" : undefined
+                          }
+                          className={`h-10 min-w-10 rounded-full px-3 text-xs font-bold transition ${currentPage === page
+                            ? "bg-[#414a37] text-white shadow-md"
+                            : "border border-[#414a37]/15 bg-[#fffaf0] text-[#414a37] hover:bg-[#e8eddd]"
+                            }`}
+                        >
+                          {page}
+                        </button>
+                      </React.Fragment>
+                    ))}
+
+                  {/* NEXT */}
+                  <button
+                    type="button"
+                    onClick={() => changePage(currentPage + 1)}
+                    disabled={currentPage === totalPages || loading}
+                    aria-label="Next page"
+                    className="flex h-10 w-10 items-center justify-center rounded-full border border-[#414a37]/15 bg-[#fffaf0] text-sm font-bold transition hover:bg-[#e8eddd] disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    →
+                  </button>
+                </div>
+              </div>
+            )}
+          </main>
+        </div>
+      </section>
     </div>
   );
 }
