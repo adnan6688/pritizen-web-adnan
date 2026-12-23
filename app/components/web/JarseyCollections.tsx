@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { getPublishedProductsByFilter } from "@/app/server/services/product/productfirebaseactions";
@@ -25,22 +25,7 @@ const formatPrice = (price?: number | string | null) => {
   return `৳${numeric.toLocaleString("en-BD")}`;
 };
 
-const getDiscountPercent = (
-  price?: number | string | null,
-  oldPrice?: number | string | null
-) => {
-  const current = Number(price);
-  const previous = Number(oldPrice);
-  if (
-    Number.isNaN(current) ||
-    Number.isNaN(previous) ||
-    previous <= current ||
-    previous <= 0
-  ) {
-    return null;
-  }
-  return Math.round(((previous - current) / previous) * 100);
-};
+
 
 export default function JarseyCollections() {
   const [products, setProducts] = useState<Product[]>([]);
