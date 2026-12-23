@@ -19,7 +19,6 @@ import { uploadImages } from "../../lib/cloudinary/upload";
 import { deleteCategoryCloudinaryImages } from "../../actions/cloudinary";
 import { db } from "../../firebase/config";
 
-const categoriesRef = collection(db, "categories");
 
 const PAGE_SIZE = 10;
 
@@ -43,7 +42,7 @@ export interface CategoryOption {
   id: string;
   name: string;
   order?: number;
-  image? : string;
+  image?: string;
 }
 
 export enum CategoryStatus {
@@ -92,6 +91,9 @@ export async function createCategory({
   let uploadedImage: CloudinaryImage | null = null;
 
   try {
+
+    const categoriesRef = collection(db, "categories");
+
     const categoryName = name.trim();
 
     if (!categoryName || !image) {
@@ -180,6 +182,7 @@ export async function updateCategory({
 }): Promise<CategoryListItem & { cleanupWarning?: string }> {
   let uploadedImage: CloudinaryImage | null = null;
   let updateCompleted = false;
+  const categoriesRef = collection(db, "categories");
 
   try {
     const categoryName = name.trim();
@@ -330,6 +333,8 @@ export async function getPaginatedCategories(
   search: string = ""
 ): Promise<PaginatedCategories> {
   try {
+    const categoriesRef = collection(db, "categories");
+
     const requestedPage = Number.isFinite(page)
       ? Math.max(1, Math.floor(page))
       : 1;
@@ -422,6 +427,9 @@ export async function handleMoveCategory(
   newOrder: number
 ): Promise<void> {
   try {
+
+    const categoriesRef = collection(db, "categories");
+
     if (!Number.isInteger(newOrder) || newOrder < 1) {
       throw new Error("Please enter a valid order number.");
     }

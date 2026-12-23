@@ -302,26 +302,8 @@ export default function Home() {
     };
   }, []);
 
-  /* Category Collections */
 
-  const categoryCollections = categories.map((category) => {
-    const categoryProducts = products.filter(
-      (product) => product.category === category.name
-    );
 
-    return {
-      category,
-      products: categoryProducts,
-      image:
-        category.image ?? categoryProducts[0]?.image ?? "/images/craft.svg",
-    };
-  });
-
-  /* Fresh Products */
-
-  const freshProducts = products
-    .filter((product) => product.tags.includes("New"))
-    .slice(0, 8);
 
   /* Circle Products */
 
@@ -384,10 +366,9 @@ export default function Home() {
 
   return (
     <div className="relative overflow-hidden bg-[#f7f2e7]">
-      {/* ৪-স্লাইস লঞ্চ পর্দা (4-Slice Curtain Overlay) */}
+
       <LaunchCurtainReveal />
 
-      {/* Ambient Background */}
 
       <div
         aria-hidden="true"
@@ -415,40 +396,43 @@ export default function Home() {
             <Link
               key={item.label}
               href={item.href}
-              className="group relative isolate flex min-h-[270px] overflow-hidden rounded-[2rem] bg-[#2f372a] shadow-[0_10px_30px_rgba(65,74,55,0.12)] transition duration-300 ease-out hover:-translate-y-1.5 hover:shadow-[0_26px_54px_rgba(65,74,55,0.24)] sm:min-h-[310px] lg:min-h-[360px]"
+              className="group relative isolate flex min-h-[270px] overflow-hidden rounded-[2rem] border-0 outline-none ring-0 transition duration-300 ease-out hover:-translate-y-1.5 hover:shadow-[0_26px_54px_rgba(65,74,55,0.24)] focus:outline-none sm:min-h-[310px] lg:min-h-[360px]"
             >
               <Image
                 src={item.image}
                 alt={item.label}
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                className="object-cover transition duration-500 ease-out group-hover:scale-110"
+                className="object-cover transition duration-700 ease-out group-hover:scale-105"
               />
 
-              <div className="absolute inset-0 bg-linear-to-t from-[#1f261c]/90 via-[#1f261c]/15 to-transparent transition duration-300 group-hover:from-[#1f261c]/95" />
+              {/* Light bottom gradient */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/5 to-transparent transition duration-300 group-hover:from-black/75" />
 
+              {/* Top Information */}
               <div className="absolute inset-x-0 top-0 flex items-center justify-between p-4 sm:p-5">
-                <span className="rounded-full bg-white/15 px-3 py-1.5 text-[9px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
+                <span className="rounded-full border border-white/30 bg-black/20 px-3 py-1.5 text-[9px] font-bold uppercase tracking-wider text-white backdrop-blur-md">
                   {item.note}
                 </span>
 
-                <span className="text-xs font-semibold tracking-[0.16em] text-white/75">
+                <span className="text-xs font-semibold tracking-[0.16em] text-white drop-shadow-md">
                   0{index + 1}
                 </span>
               </div>
 
+              {/* Bottom Content */}
               <div className="relative mt-auto flex w-full items-end justify-between gap-3 p-5 text-white sm:p-6">
-                <div>
-                  <h3 className="text-xl font-extrabold tracking-tight sm:text-2xl">
+                <div className="max-w-[80%]">
+                  <h3 className="text-xl font-extrabold tracking-tight drop-shadow-md sm:text-2xl">
                     {item.label}
                   </h3>
 
-                  <p className="mt-1.5 text-xs leading-5 text-white/75 sm:text-sm">
+                  <p className="mt-1.5 text-xs leading-5 text-white/90 drop-shadow sm:text-sm">
                     {item.detail}
                   </p>
                 </div>
-
-                <div className="absolute bottom-0 right-0 flex size-[76px] items-center justify-center rounded-tl-[2rem] bg-gradient-to-br from-[#fffaf0] via-[#f3eddf] to-[#e8dfca] before:absolute before:-left-5 before:bottom-0 before:size-5 before:rounded-br-[1.5rem] before:shadow-[5px_5px_0_5px_#f3eddf] after:absolute after:-top-5 after:right-0 after:size-5 after:rounded-br-[1.5rem] after:shadow-[5px_5px_0_5px_#f3eddf]">
+                {/* Arrow Design */}
+                <div className="absolute bottom-0 right-0 flex size-19 items-center justify-center rounded-tl-4xl bg-[#f7f2e7] before:absolute before:-left-5 before:bottom-0 before:size-5 before:rounded-br-3xl before:shadow-[5px_5px_0_5px_#ffffff] after:absolute after:-top-5 after:right-0 after:size-5 after:rounded-br-3xl after:shadow-[5px_5px_0_5px_#ffffff]">
                   <span className="grid size-11 place-items-center rounded-full bg-[#364438] text-white transition duration-300 ease-out group-hover:rotate-45">
                     <ArrowUpRight size={22} strokeWidth={2} />
                   </span>
