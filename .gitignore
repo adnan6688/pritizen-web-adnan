@@ -55,3 +55,4 @@ firebase-debug.*.log
 
 # Environment variables
 !.env.example
+.env
